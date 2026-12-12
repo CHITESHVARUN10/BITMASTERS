@@ -23,6 +23,7 @@ import { foreground, type Site, type Exhibit } from '@/lib/content'
 
 const editions: Record<string, React.ComponentType<EditionProps>> = {
   Contour: dynamic(() => import('./editions/Contour')),
+  Grove: dynamic(() => import('./editions/Grove')),
   Odyssey: dynamic(() => import('./editions/Odyssey')),
 }
 function Inquiry({

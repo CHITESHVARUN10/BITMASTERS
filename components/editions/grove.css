@@ -1,0 +1,195 @@
+.garden {
+  position: relative;
+  min-height: max(560px, 100svh);
+  background: #8bd3da;
+  isolation: isolate;
+}
+.garden canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.garden-nav,
+.garden-map,
+.plant-list,
+.garden-member {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.garden-nav {
+  position: absolute;
+  right: 4vw;
+  top: 4svh;
+}
+.pixel,
+.garden-map,
+.garden .edition-sheet {
+  color: #322743;
+  background: #fff3ce;
+  border-radius: 0;
+  border: 3px solid #322743;
+  box-shadow:
+    0 4px #322743,
+    inset 0 -4px #e0bb8e,
+    inset 0 4px #fff9e8;
+}
+.pixel {
+  padding: 11px 15px 13px;
+  font-weight: 820;
+}
+.garden-nav button {
+  padding-inline: 11px;
+}
+.pixel.peach,
+.garden .plant-list [aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--contrast);
+  box-shadow:
+    0 4px #322743,
+    inset 0 -5px #41183729,
+    inset 0 4px #fff5;
+}
+.garden button:hover,
+.garden a:hover {
+  opacity: 1;
+  transform: translateY(-3px);
+}
+.garden-title {
+  padding: clamp(90px, 12vh, 190px) 0 0 5vw;
+  width: 51%;
+  pointer-events: none;
+}
+.garden-title button {
+  pointer-events: auto;
+}
+.garden h1 {
+  font-size: 6.7vw;
+  text-transform: uppercase;
+  letter-spacing: -0.104em;
+  color: #322743;
+  text-shadow: 0 0.055em #fff6cb;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.garden-title p {
+  font-weight: 800;
+  color: #203c4a;
+  max-width: min(26em, 36vw);
+  font-size: clamp(16px, 1.28vw, 25px);
+  line-height: 1.48;
+  margin: 1.25em 0;
+  text-shadow: 0 1px #ffffff8c;
+}
+.moonlit .garden-title :is(h1, p) {
+  color: #fff5d2;
+  text-shadow: 0 0.055em #362245;
+}
+.garden-map {
+  position: absolute;
+  bottom: 4.5svh;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 0;
+  padding: 12px 0;
+}
+.garden-map button {
+  padding: 6px 2.3vw;
+  justify-content: center;
+  font: 400 clamp(15px, 1.2vw, 24px) var(--display);
+  letter-spacing: -0.08em;
+}
+.garden-map button + button {
+  border-left: 2px solid #32274347;
+}
+.garden .edition-sheet {
+  max-width: 90vw;
+  --paper: #fff3ce;
+  --ink: #322743;
+  --gray: #44364e;
+}
+.garden .sheetbar {
+  font: 700 clamp(17px, 2.2vw, 26px) var(--display);
+  letter-spacing: -0.08em;
+  border-bottom: 3px dashed #49395955;
+  padding-bottom: 14px;
+}
+.garden .edition-sheet h2 {
+  font:
+    800 clamp(25px, 3vw, 42px) 'Manrope Variable',
+    sans-serif;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+.plant-list {
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+.plant-list [aria-pressed] {
+  padding: 10px;
+  border: 2px solid;
+}
+.garden-member {
+  padding: 15px 0;
+  border-top: 2px dotted #3227435e;
+}
+.garden-member img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+}
+.garden-member svg {
+  flex-shrink: 0;
+}
+.garden-member p {
+  margin: 3px 0;
+}
+.garden .edition-sheet > div > p {
+  margin: 24px 0;
+}
+@media (max-aspect-ratio: 106/100), (max-width: 740px) {
+  .garden {
+    min-height: max(720px, 100svh);
+  }
+  .garden-nav {
+    top: 22px;
+    right: 6%;
+  }
+  .garden-title {
+    padding: clamp(96px, 12svh, 200px) 0 0;
+    margin: auto;
+    width: 90%;
+    text-align: center;
+  }
+  .garden h1 {
+    font-size: 11.8vw;
+  }
+  .garden-title p {
+    max-width: 30em;
+    margin: 15px auto;
+    font-size: 16px;
+  }
+  .garden-map {
+    width: 92%;
+    bottom: 4svh;
+    justify-content: space-evenly;
+  }
+  .garden-map button {
+    flex-direction: column;
+    font-size: clamp(11px, 3vw, 18px);
+    width: 25%;
+    padding: 2px 0;
+  }
+  .pixel {
+    font-size: 14px;
+    padding: 8px 12px 10px;
+  }
+}
+@media (min-aspect-ratio: 106/100) and (max-aspect-ratio: 14/10) and (min-width: 741px) {
+  .garden-title {
+    padding-top: 14vh;
+  }
+}

@@ -67,3 +67,10 @@
   --line: #1b1c2040;
   --display: 'Bodoni Moda Variable', serif;
 }
+.Grove {
+  --paper: #fff3ce;
+  --ink: #322743;
+  --gray: #453952;
+  --line: #32274344;
+  --display: 'Silkscreen', monospace;
+}
