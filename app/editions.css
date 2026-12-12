@@ -1,0 +1,62 @@
+.edition-sheet {
+  width: min(680px, 94vw);
+  max-height: 85svh;
+  overflow: auto;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+.edition-sheet > div {
+  padding: clamp(22px, 4vw, 46px);
+}
+.sheetbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 20px;
+  margin-bottom: 24px;
+}
+.edition-details details {
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+}
+.edition-details summary {
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 650;
+}
+.edition-details blockquote {
+  font-size: 24px;
+  margin: 28px 0;
+}
+.edition-details cite {
+  display: block;
+  font-size: 14px;
+  margin-top: 12px;
+}
+.edition-details a,
+.edition-details span {
+  margin: 6px;
+}
+.Odyssey .edition-sheet {
+  background: #14151f;
+  color: #fff;
+  --gray: #d8d9e5;
+  --line: #ffffff40;
+}
+.public:is(.Odyssey, .Contour, .Grove) .inquiry {
+  --display: 'Inter Tight Variable', sans-serif;
+  letter-spacing: -0.015em;
+  font-family: 'Manrope Variable', sans-serif;
+}
+.public:is(.Odyssey, .Contour, .Grove) .gallery {
+  color: inherit;
+}
+.Odyssey {
+  --paper: #090b18;
+  --ink: #fff9ec;
+  --gray: #eae4df;
+  --line: #ffffff50;
+  --display: 'Outfit Variable', sans-serif;
+}

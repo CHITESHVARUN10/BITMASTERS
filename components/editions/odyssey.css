@@ -1,0 +1,344 @@
+.filmroll {
+  height: 600vh;
+  position: relative;
+}
+.projection {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--ink);
+  background: linear-gradient(#131425, #9c5841 56%, #090b18);
+  font-family: var(--display);
+  isolation: isolate;
+}
+.projection canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.film-nav,
+.film-deck {
+  position: absolute;
+  inset-inline: 5%;
+  z-index: 3;
+}
+.film-nav,
+.film-nav > div,
+.film-actions,
+.film-caption,
+.timeline,
+.film-tabs {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+.film-nav,
+.film-caption {
+  justify-content: space-between;
+}
+.film-nav {
+  top: 5svh;
+}
+.film-nav .brand {
+  font-size: 25px;
+}
+.film-nav button {
+  border: 1px solid #fff6;
+  border-radius: 28px;
+  padding: 12px 20px;
+  background: #08091536;
+}
+.film-nav button,
+.film-nav a:not(.brand),
+.film-actions button,
+.film-shot button {
+  font-weight: 480;
+}
+.film-shot {
+  position: absolute;
+  left: 7%;
+  width: 49%;
+  top: 22%;
+  height: 58%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  transform-origin: left center;
+  text-shadow: 0 2px 28px #04061580;
+}
+.film-shot h1,
+.film-shot h2 {
+  font-weight: 410;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  font-size: clamp(68px, min(9.1vw, 15vh), 220px);
+  text-wrap: balance;
+}
+.film-shot h2 {
+  font-size: clamp(51px, 6.3vw, 142px);
+}
+.film-shot p {
+  font-size: clamp(16px, 1.35vw, 25px);
+  max-width: 25em;
+  font-weight: 390;
+  line-height: 1.5;
+  margin: 26px 0 32px;
+  color: #fff7ec;
+}
+.film-actions {
+  flex-wrap: wrap;
+  gap: 19px 30px;
+}
+.film-actions button:first-child,
+.film-actions a:first-child {
+  background: var(--accent);
+  color: var(--contrast);
+  text-shadow: none;
+  border-radius: 40px;
+  padding: 16px 24px;
+  font-weight: 550;
+}
+.shot1,
+.shot3 {
+  left: 52%;
+  width: 43%;
+  text-shadow: 0 1px 10px #040613;
+}
+.cue {
+  margin-bottom: 1.4rem;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  font-size: 15px;
+}
+.film-tabs {
+  gap: 10px;
+  margin-bottom: 26px;
+}
+.film-tabs button {
+  border: 1px solid #fff6;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  background: #0004;
+}
+.film-tabs button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--contrast);
+  text-shadow: none;
+}
+.credits {
+  width: 100%;
+}
+.credits > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid #fff4;
+  padding: 18px 0;
+}
+.credits img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.credits strong,
+.credits a {
+  font-size: clamp(18px, 1.65vw, 32px);
+  font-weight: 520;
+}
+.credits span {
+  margin-left: auto;
+  font-size: 14px;
+  max-width: 36%;
+  font-weight: 400;
+}
+.shot2 p {
+  overflow: auto;
+  max-height: 19vh;
+  white-space: pre-wrap;
+}
+.film-shot .feature {
+  position: absolute;
+  left: 100%;
+  width: 78%;
+}
+.feature .cover img {
+  max-height: 40vh;
+}
+.film-caption {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  letter-spacing: 0.045em;
+  font-weight: 440;
+}
+.film-deck {
+  bottom: 4.5svh;
+}
+.timeline {
+  gap: 20px;
+  margin-top: 12px;
+}
+.timeline button {
+  min-height: 34px;
+}
+.track {
+  position: relative;
+  height: 3px;
+  flex: 1;
+  background: #fff4;
+  border-radius: 10px;
+}
+.track div {
+  height: 100%;
+  background: var(--accent);
+}
+.track b {
+  position: absolute;
+  height: 7px;
+  width: 7px;
+  top: -2px;
+  margin-left: -3px;
+  background: white;
+  border-radius: 50%;
+}
+.track input {
+  position: absolute;
+  inset: -17px -5px;
+  height: 37px;
+  width: calc(100% + 10px);
+  max-width: none;
+  opacity: 0;
+  cursor: ew-resize;
+  margin: 0;
+  padding: 0;
+}
+.track:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.film-menu > * {
+  border-top: 1px solid #fff4;
+  width: 100%;
+  padding: 15px 0;
+  justify-content: space-between;
+  font-size: clamp(18px, 3vw, 32px);
+}
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .film-nav > div > a {
+    display: none;
+  }
+  .film-nav .brand {
+    font-size: 22px;
+  }
+  .film-nav {
+    top: 24px;
+  }
+  .film-nav button {
+    padding: 9px 14px;
+  }
+  .film-shot {
+    left: 6%;
+    width: 88%;
+    top: 18%;
+    height: 64%;
+    justify-content: center;
+  }
+  .shot0,
+  .shot4 {
+    justify-content: flex-end;
+  }
+  .film-shot:not(.shot0):not(.shot4) {
+    background: #07091999;
+    padding: 18px;
+    border-radius: 10px;
+  }
+  .film-shot h1,
+  .film-shot h2 {
+    font-size: clamp(45px, min(13vw, 9svh), 96px);
+  }
+  .film-shot p {
+    font-size: 16px;
+    margin: 15px 0 22px;
+  }
+  .film-actions {
+    font-size: 14px;
+    gap: 14px;
+  }
+  .film-actions button:first-child {
+    padding: 13px 18px;
+  }
+  .film-tabs {
+    gap: 6px;
+  }
+  .film-tabs button {
+    width: clamp(31px, 10vw, 48px);
+    height: clamp(31px, 10vw, 48px);
+  }
+  .credits > div {
+    padding: 12px 0;
+  }
+  .credits span {
+    font-size: 12px;
+  }
+  .credits strong,
+  .credits a {
+    font-size: 16px;
+  }
+  .film-deck {
+    bottom: 3svh;
+  }
+  .film-caption {
+    font-size: 12px;
+  }
+  .timeline {
+    gap: 13px;
+  }
+  .film-shot .feature {
+    position: static;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .feature .cover img {
+    max-height: 16svh;
+  }
+  .feature .gallery .row:not(.viewer-controls, .between) {
+    display: none;
+  }
+  .film-shot.shot2:has(.feature) h2 {
+    font-size: 32px;
+  }
+}
+@media (max-height: 690px) {
+  .film-shot {
+    top: 15%;
+    height: 67%;
+    overflow-y: auto;
+    justify-content: safe center;
+  }
+  .film-shot h1,
+  .film-shot h2 {
+    font-size: clamp(36px, 9svh, 64px);
+  }
+  .film-shot p {
+    margin: 10px 0 14px;
+    font-size: 14px;
+  }
+  .film-deck {
+    bottom: 1.5svh;
+  }
+  .cue {
+    margin-bottom: 12px;
+  }
+  .shot2 .feature {
+    position: static;
+    max-width: 70%;
+  }
+  .feature .cover img {
+    max-height: 15vh;
+  }
+}

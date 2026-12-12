@@ -4,6 +4,8 @@ import './globals.css'
 import '@fontsource-variable/space-grotesk'
 import '@fontsource/barlow-condensed/latin-800.css'
 import './themes.css'
+import '@fontsource-variable/outfit'
+import './editions.css'
 export const metadata = {
   title: 'BitMasters — Independent software studio',
   description: 'Three engineers in India building websites, mobile apps and custom software.',

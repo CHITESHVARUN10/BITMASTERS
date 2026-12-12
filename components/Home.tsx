@@ -11,6 +11,8 @@ import {
   ArrowLeft,
   Check,
 } from 'lucide-react'
+import dynamic from 'next/dynamic'
+import { type EditionProps } from './editions/shared'
 import Lab from './Lab'
 import Gallery from './Gallery'
 import Assembly from './Assembly'
@@ -19,6 +21,9 @@ import Switch from './Switch'
 import { Brand, Mark } from './Mark'
 import { foreground, type Site, type Exhibit } from '@/lib/content'
 
+const editions: Record<string, React.ComponentType<EditionProps>> = {
+  Odyssey: dynamic(() => import('./editions/Odyssey')),
+}
 function Inquiry({
   close,
   review,
@@ -241,7 +246,7 @@ export default function Home({
         cursor.current.style.opacity = (e.target as Element).closest('button,a') ? '1' : '0'
       }
     }
-    if (site.cursor && site.motion) window.addEventListener('pointermove', move)
+    if (!editions[site.theme] && site.cursor && site.motion) window.addEventListener('pointermove', move)
     const hide = () => {
       if (cursor.current) cursor.current.style.opacity = '0'
     }
@@ -254,6 +259,7 @@ export default function Home({
       document.removeEventListener('pointerleave', hide)
     }
   }, [site])
+  const Edition = editions[site.theme]
   function start() {
     setMenu(false)
     setModal('project')
@@ -264,307 +270,325 @@ export default function Home({
       style={{ '--accent': site.accent, '--contrast': foreground(site.accent) } as CSSProperties}
     >
       <div className="pointer" ref={cursor} />
-      <div
-        className={site.theme === 'Halo' || site.theme === 'Switch' ? 'sculpture' : 'sequence'}
-        id="top"
-      >
-        <section className="hero">
-          <header className="wrap">
-            <Brand />
-            <nav className={menu ? 'show' : ''} onClick={() => setMenu(false)}>
-              <a href="#work">Work</a>
-              <a href="#services">Services</a>
-              <a href="#studio">Studio</a>
-              <a className="mobile" href="/portal">
-                Client portal
-              </a>
-            </nav>
-            <div className="row actions">
-              <a href="/portal">Client portal</a>
-              <button className="pill" onClick={start}>
-                Let’s talk <ArrowUpRight size={18} />
-              </button>
-              <button
-                aria-label="Menu"
-                aria-expanded={menu}
-                className="mobile"
-                onClick={() => setMenu(!menu)}
-              >
-                {menu ? <X /> : <Menu />}
-              </button>
-            </div>
-          </header>
-          {site.theme === 'Halo' ? (
-            <Halo site={site} start={start} />
-          ) : site.theme === 'Switch' ? (
-            <Switch site={site} start={start} activate={selectService} chosen={selectedService} />
-          ) : (
-            <>
-              <div className="stage wrap">
-                <div className="lead">
-                  <div className="available">
-                    <b />
-                    {site.available ? 'Available for new projects' : 'Booking future projects'}
-                  </div>
-                  <h1 onDoubleClick={() => flip(!reveal)}>
-                    {site.headline}
-                    <span>.</span>
-                  </h1>
-                  <p>{site.intro}</p>
-                  <div className="row buttons">
-                    <button className="pill hot" onClick={start}>
-                      Start a project <ArrowUpRight size={21} />
-                    </button>
-                    <a href="#work">
-                      Our work <ArrowDown size={17} />
-                    </a>
-                  </div>
-                </div>
-                <div className="cutaway" aria-hidden>
-                  <div>
-                    <span>01</span> Interface
-                  </div>
-                  <div>
-                    <span>02</span> Logic
-                  </div>
-                  <div>
-                    <span>03</span> Infrastructure
-                  </div>
-                </div>
-                <Assembly accent={site.accent} motion={site.motion} />
-              </div>
-              <div className="wrap footline">
-                <a href="#work">
-                  <span className="scroll">
-                    <ArrowDown size={16} />
-                  </span>
-                  Scroll to explore
-                </a>
-                <span className="spec">
-                  <i /> {reveal ? 'Three minds. One machine.' : 'Fig. 01 — The Assembly'}
-                </span>
-              </div>
-            </>
-          )}
-        </section>
-      </div>
-      <section id="work" className="section night">
-        <div className="wrap">
-          <div className="between row">
-            <h2>{item ? 'Selected work' : 'Inside the mark'}</h2>
-            {work.length > 1 && (
-              <div className="row">
-                <button
-                  aria-label="Previous project"
-                  onClick={() => choose((index + work.length - 1) % work.length)}
-                >
-                  <ArrowLeft />
-                </button>
-                {index + 1} / {work.length}
-                <button aria-label="Next project" onClick={() => choose((index + 1) % work.length)}>
-                  <ArrowRight />
-                </button>
-              </div>
-            )}
-          </div>
-          {item ? (
-            <article className="project" key={item._id}>
-              <Gallery item={item} />
-              <div>
-                <small>{[item.category, item.credit].filter(Boolean).join(' / ')}</small>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-                {item.url && (
-                  <a className="pill hot" href={item.url} target="_blank" rel="noreferrer">
-                    View project <ArrowUpRight />
+      {Edition ? (
+        <Edition
+          site={site}
+          work={work}
+          quotes={quotes}
+          partners={partners}
+          inquire={(i = -1) => {
+            activate(i)
+            start()
+          }}
+          review={() => setModal('review')}
+        />
+      ) : (
+        <>
+          <div
+            className={site.theme === 'Halo' || site.theme === 'Switch' ? 'sculpture' : 'sequence'}
+            id="top"
+          >
+            <section className="hero">
+              <header className="wrap">
+                <Brand />
+                <nav className={menu ? 'show' : ''} onClick={() => setMenu(false)}>
+                  <a href="#work">Work</a>
+                  <a href="#services">Services</a>
+                  <a href="#studio">Studio</a>
+                  <a className="mobile" href="/portal">
+                    Client portal
                   </a>
-                )}
-              </div>
-            </article>
-          ) : (
-            <article className="project">
-              <button
-                className={'markStudy ' + (reveal ? 'unfold' : '')}
-                onClick={() => flip(!reveal)}
-                aria-label={reveal ? 'Reassemble the BitMasters mark' : 'Separate the BitMasters mark'}
-                aria-pressed={reveal}
-              >
-                <Mark />
-                <Mark />
-                <Mark />
-              </button>
-              <div>
-                <small>In-house design study</small>
-                <h3>
-                  Three parts.
-                  <br />
-                  One BitMasters.
-                </h3>
-                <p>
-                  Our symbol starts with three individual pieces, one for each engineer.{' '}
-                  {site.theme === 'Halo'
-                    ? 'The three loops of our sculpture follow the same idea.'
-                    : site.theme === 'Switch'
-                      ? 'Look for our mark above the six service keys.'
-                      : 'The same shapes form the machine on our homepage.'}
-                </p>
-                <button className="textlink" onClick={() => flip(!reveal)}>
-                  {reveal ? 'Bring together' : 'Take apart'} <ArrowUpRight size={18} />
-                </button>
-              </div>
-            </article>
-          )}
-        </div>
-      </section>
-      <section className="wrap section split" id="services">
-        <div>
-          <h2>What we build</h2>
-          <div className="visual">
-            <Lab active={active} accent={site.accent} motion={site.motion} />
-          </div>
-        </div>
-        <div>
-          {site.services.map(([title, body], i) => (
-            <div className="service" key={i}>
-              <button
-                aria-expanded={!collapsed && active === i}
-                onClick={() => (active === i && !collapsed ? collapse(true) : selectService(i))}
-              >
-                {title}
-                {!collapsed && active === i ? <Minus /> : <Plus />}
-              </button>
-              {!collapsed && active === i && (
-                <div className="service-body">
-                  <p>{body}</p>
+                </nav>
+                <div className="row actions">
+                  <a href="/portal">Client portal</a>
+                  <button className="pill" onClick={start}>
+                    Let’s talk <ArrowUpRight size={18} />
+                  </button>
                   <button
-                    className="service-cta"
-                    onClick={() => {
-                      selectService(i)
-                      start()
-                    }}
+                    aria-label="Menu"
+                    aria-expanded={menu}
+                    className="mobile"
+                    onClick={() => setMenu(!menu)}
                   >
-                    Discuss a project <ArrowUpRight size={17} />
+                    {menu ? <X /> : <Menu />}
                   </button>
                 </div>
+              </header>
+              {site.theme === 'Halo' ? (
+                <Halo site={site} start={start} />
+              ) : site.theme === 'Switch' ? (
+                <Switch site={site} start={start} activate={selectService} chosen={selectedService} />
+              ) : (
+                <>
+                  <div className="stage wrap">
+                    <div className="lead">
+                      <div className="available">
+                        <b />
+                        {site.available ? 'Available for new projects' : 'Booking future projects'}
+                      </div>
+                      <h1 onDoubleClick={() => flip(!reveal)}>
+                        {site.headline}
+                        <span>.</span>
+                      </h1>
+                      <p>{site.intro}</p>
+                      <div className="row buttons">
+                        <button className="pill hot" onClick={start}>
+                          Start a project <ArrowUpRight size={21} />
+                        </button>
+                        <a href="#work">
+                          Our work <ArrowDown size={17} />
+                        </a>
+                      </div>
+                    </div>
+                    <div className="cutaway" aria-hidden>
+                      <div>
+                        <span>01</span> Interface
+                      </div>
+                      <div>
+                        <span>02</span> Logic
+                      </div>
+                      <div>
+                        <span>03</span> Infrastructure
+                      </div>
+                    </div>
+                    <Assembly accent={site.accent} motion={site.motion} />
+                  </div>
+                  <div className="wrap footline">
+                    <a href="#work">
+                      <span className="scroll">
+                        <ArrowDown size={16} />
+                      </span>
+                      Scroll to explore
+                    </a>
+                    <span className="spec">
+                      <i /> {reveal ? 'Three minds. One machine.' : 'Fig. 01 — The Assembly'}
+                    </span>
+                  </div>
+                </>
               )}
-            </div>
-          ))}
-        </div>
-      </section>
-      <section id="studio" className="section studio">
-        <div className="wrap">
-          <div className="split">
-            <h2>The studio</h2>
-            <p>
-              We earned our diplomas in Information Technology at Vidyalankar Polytechnic. Now in our
-              third year of BTech, the three of us started BitMasters to build dependable software for
-              people and businesses across India.
-            </p>
+            </section>
           </div>
-          <div className="members">
-            {site.founders.map((f, i) => (
-              <article key={i}>
-                {f.image ? (
-                  <img src={f.image} alt={f.name} />
-                ) : (
-                  <div className={'monogram m' + i}>
-                    {f.name
-                      .split(' ')
-                      .map((x) => x[0])
-                      .join('')}
+          <section id="work" className="section night">
+            <div className="wrap">
+              <div className="between row">
+                <h2>{item ? 'Selected work' : 'Inside the mark'}</h2>
+                {work.length > 1 && (
+                  <div className="row">
+                    <button
+                      aria-label="Previous project"
+                      onClick={() => choose((index + work.length - 1) % work.length)}
+                    >
+                      <ArrowLeft />
+                    </button>
+                    {index + 1} / {work.length}
+                    <button aria-label="Next project" onClick={() => choose((index + 1) % work.length)}>
+                      <ArrowRight />
+                    </button>
                   </div>
                 )}
-                <h3>{f.name}</h3>
-                <p>{f.field}</p>
-                {f.url && (
-                  <a href={f.url} target="_blank" rel="noreferrer">
-                    Portfolio <ArrowUpRight size={16} />
-                  </a>
-                )}
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-      {quotes.length > 0 && (
-        <section className="wrap section">
-          {quotes.map((q) => (
-            <blockquote key={q._id}>
-              “{q.body}”
-              <p>
-                {q.title} / {q.credit}
-              </p>
-            </blockquote>
-          ))}
-        </section>
+              </div>
+              {item ? (
+                <article className="project" key={item._id}>
+                  <Gallery item={item} />
+                  <div>
+                    <small>{[item.category, item.credit].filter(Boolean).join(' / ')}</small>
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                    {item.url && (
+                      <a className="pill hot" href={item.url} target="_blank" rel="noreferrer">
+                        View project <ArrowUpRight />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ) : (
+                <article className="project">
+                  <button
+                    className={'markStudy ' + (reveal ? 'unfold' : '')}
+                    onClick={() => flip(!reveal)}
+                    aria-label={
+                      reveal ? 'Reassemble the BitMasters mark' : 'Separate the BitMasters mark'
+                    }
+                    aria-pressed={reveal}
+                  >
+                    <Mark />
+                    <Mark />
+                    <Mark />
+                  </button>
+                  <div>
+                    <small>In-house design study</small>
+                    <h3>
+                      Three parts.
+                      <br />
+                      One BitMasters.
+                    </h3>
+                    <p>
+                      Our symbol starts with three individual pieces, one for each engineer.{' '}
+                      {site.theme === 'Halo'
+                        ? 'The three loops of our sculpture follow the same idea.'
+                        : site.theme === 'Switch'
+                          ? 'Look for our mark above the six service keys.'
+                          : 'The same shapes form the machine on our homepage.'}
+                    </p>
+                    <button className="textlink" onClick={() => flip(!reveal)}>
+                      {reveal ? 'Bring together' : 'Take apart'} <ArrowUpRight size={18} />
+                    </button>
+                  </div>
+                </article>
+              )}
+            </div>
+          </section>
+          <section className="wrap section split" id="services">
+            <div>
+              <h2>What we build</h2>
+              <div className="visual">
+                <Lab active={active} accent={site.accent} motion={site.motion} />
+              </div>
+            </div>
+            <div>
+              {site.services.map(([title, body], i) => (
+                <div className="service" key={i}>
+                  <button
+                    aria-expanded={!collapsed && active === i}
+                    onClick={() => (active === i && !collapsed ? collapse(true) : selectService(i))}
+                  >
+                    {title}
+                    {!collapsed && active === i ? <Minus /> : <Plus />}
+                  </button>
+                  {!collapsed && active === i && (
+                    <div className="service-body">
+                      <p>{body}</p>
+                      <button
+                        className="service-cta"
+                        onClick={() => {
+                          selectService(i)
+                          start()
+                        }}
+                      >
+                        Discuss a project <ArrowUpRight size={17} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+          <section id="studio" className="section studio">
+            <div className="wrap">
+              <div className="split">
+                <h2>The studio</h2>
+                <p>
+                  We earned our diplomas in Information Technology at Vidyalankar Polytechnic. Now in our
+                  third year of BTech, the three of us started BitMasters to build dependable software
+                  for people and businesses across India.
+                </p>
+              </div>
+              <div className="members">
+                {site.founders.map((f, i) => (
+                  <article key={i}>
+                    {f.image ? (
+                      <img src={f.image} alt={f.name} />
+                    ) : (
+                      <div className={'monogram m' + i}>
+                        {f.name
+                          .split(' ')
+                          .map((x) => x[0])
+                          .join('')}
+                      </div>
+                    )}
+                    <h3>{f.name}</h3>
+                    <p>{f.field}</p>
+                    {f.url && (
+                      <a href={f.url} target="_blank" rel="noreferrer">
+                        Portfolio <ArrowUpRight size={16} />
+                      </a>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+          {quotes.length > 0 && (
+            <section className="wrap section">
+              {quotes.map((q) => (
+                <blockquote key={q._id}>
+                  “{q.body}”
+                  <p>
+                    {q.title} / {q.credit}
+                  </p>
+                </blockquote>
+              ))}
+            </section>
+          )}
+          {partners.length > 0 && (
+            <section className="wrap section">
+              <h3>Partners</h3>
+              <div className="row">
+                {partners.map((p) => (
+                  <p key={p._id}>
+                    {p.url ? (
+                      <a href={p.url}>
+                        {p.title}
+                        <ArrowUpRight size={16} />
+                      </a>
+                    ) : (
+                      p.title
+                    )}
+                  </p>
+                ))}
+              </div>
+            </section>
+          )}
+          <section className="wrap section split questions">
+            <h2>Working with us</h2>
+            <div>
+              {[
+                [
+                  'How do we get started?',
+                  'Send us a short brief and a time to call. We’ll discuss what you need, then agree on the scope, milestones and quote together.',
+                ],
+                [
+                  'Can you improve an existing website?',
+                  'Yes. Request a review and include your current website. Tell us where customers get stuck and what you’d like them to do instead.',
+                ],
+                [
+                  'What will it cost?',
+                  'We quote in rupees after reviewing the work involved. A rough budget helps us suggest what to tackle first.',
+                ],
+                [
+                  'How will I see progress?',
+                  'Your private project space holds screenshots, milestones, questions and documents. You can leave feedback and approve work there.',
+                ],
+              ].map(([q, a]) => (
+                <details key={q}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+          <footer id="contact" className="night section">
+            <div className="wrap">
+              <h2>
+                Let’s build together<span>.</span>
+              </h2>
+              <div className="row buttons">
+                <button className="pill hot" onClick={start}>
+                  Start a project <ArrowUpRight size={20} />
+                </button>
+                <button onClick={() => setModal('review')}>
+                  Request a website review <ArrowUpRight size={17} />
+                </button>
+              </div>
+              <div className="row between end">
+                <Brand />
+                <a href="/portal">Client portal</a>
+                <a href="#top">Back to top ↑</a>
+              </div>
+            </div>
+          </footer>
+        </>
       )}
-      {partners.length > 0 && (
-        <section className="wrap section">
-          <h3>Partners</h3>
-          <div className="row">
-            {partners.map((p) => (
-              <p key={p._id}>
-                {p.url ? (
-                  <a href={p.url}>
-                    {p.title}
-                    <ArrowUpRight size={16} />
-                  </a>
-                ) : (
-                  p.title
-                )}
-              </p>
-            ))}
-          </div>
-        </section>
-      )}
-      <section className="wrap section split questions">
-        <h2>Working with us</h2>
-        <div>
-          {[
-            [
-              'How do we get started?',
-              'Send us a short brief and a time to call. We’ll discuss what you need, then agree on the scope, milestones and quote together.',
-            ],
-            [
-              'Can you improve an existing website?',
-              'Yes. Request a review and include your current website. Tell us where customers get stuck and what you’d like them to do instead.',
-            ],
-            [
-              'What will it cost?',
-              'We quote in rupees after reviewing the work involved. A rough budget helps us suggest what to tackle first.',
-            ],
-            [
-              'How will I see progress?',
-              'Your private project space holds screenshots, milestones, questions and documents. You can leave feedback and approve work there.',
-            ],
-          ].map(([q, a]) => (
-            <details key={q}>
-              <summary>{q}</summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-      <footer id="contact" className="night section">
-        <div className="wrap">
-          <h2>
-            Let’s build together<span>.</span>
-          </h2>
-          <div className="row buttons">
-            <button className="pill hot" onClick={start}>
-              Start a project <ArrowUpRight size={20} />
-            </button>
-            <button onClick={() => setModal('review')}>
-              Request a website review <ArrowUpRight size={17} />
-            </button>
-          </div>
-          <div className="row between end">
-            <Brand />
-            <a href="/portal">Client portal</a>
-            <a href="#top">Back to top ↑</a>
-          </div>
-        </div>
-      </footer>
       {modal && (
         <Inquiry
           service={selectedService}
