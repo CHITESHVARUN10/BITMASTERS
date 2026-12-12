@@ -250,14 +250,23 @@
   --turn: drift-case 0.75s both;
 }
 .Halo .portfolio {
-  --surface: #161539;
+  --surface: #151525;
   --print: #f6f6ff;
-  --stage: radial-gradient(ellipse at bottom, #cefaff, #9279fc 55%, #251c6f);
-  --radius: clamp(22px, 4vw, 64px);
+  --stage:
+    repeating-radial-gradient(
+      ellipse 130% 84% at 28% 10%,
+      transparent 0 7px,
+      #e4e4ff33 8px,
+      transparent 9px
+    ),
+    radial-gradient(ellipse at 62% 125%, #ccedff, #746acb 36%, #302952 62%, #121220);
+  --radius: clamp(18px, 2vw, 36px);
   --turn: orbit-case 0.7s both;
 }
 .Halo .product-window {
-  box-shadow: 0 0 8cqw #ede4ffab;
+  box-shadow:
+    0 3cqw 8cqw #05031687,
+    inset 0 0 4cqw #a79cff20;
   border: 1px solid #d5dbff88;
 }
 .Switch .portfolio {

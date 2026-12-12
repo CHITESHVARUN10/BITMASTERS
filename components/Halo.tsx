@@ -1,55 +1,78 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowUpRight, ArrowDown, Pause, Play, Rotate3D } from 'lucide-react'
+import { useMotion } from './editions/shared'
 import type { Site } from '@/lib/content'
+export function HaloRings() {
+  return (
+    <div className="halo-rings" aria-hidden>
+      {Array.from({ length: 14 }, (_, i) => (
+        <i key={i} style={{ '--rib': i } as CSSProperties} />
+      ))}
+    </div>
+  )
+}
+
 export default function Halo({ site, start }: { site: Site; start: () => void }) {
   const host = useRef<HTMLDivElement>(null)
+  const motion = useMotion(site.motion)
+  const [finish, setFinish] = useState(0)
   const [paused, pause] = useState(false),
-    [failed, fallback] = useState(false)
+    [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading')
   const send = (detail: string) => host.current?.dispatchEvent(new CustomEvent('halo', { detail }))
   useEffect(() => {
     let dispose = () => {},
       done = false
-    fallback(false)
+    setStatus('loading')
     pause(false)
+    setFinish(0)
     import('./haloScene')
       .then(({ createHalo }) => {
-        if (!done && host.current) dispose = createHalo(host.current, site.motion, site.accent)
+        if (!done && host.current) {
+          dispose = createHalo(host.current, motion, site.accent)
+          setStatus('ready')
+        }
       })
       .catch(() => {
-        if (!done) fallback(true)
+        if (!done) setStatus('fallback')
       })
     return () => {
       done = true
       dispose()
     }
-  }, [site.motion, site.accent])
-  const words = site.headline.trim().split(/\s+/)
-  const split = site.headline.includes('\n')
-    ? site.headline.indexOf('\n')
-    : words.slice(0, Math.ceil(words.length / 2)).join(' ').length
-  const left = site.headline.slice(0, split),
-    right = site.headline.slice(split).trim()
+  }, [motion, site.accent])
   return (
-    <>
-      <div className="halo-stage">
-        <div className="halo-field" aria-hidden>
-          <i />
-          <i />
-          <i />
+    <div className="halo-stage wrap">
+      <div className="halo-copy">
+        <div className="available">
+          <b />
+          {site.available ? 'Available for new projects' : 'Booking future projects'}
         </div>
-        <h1 className={Math.max(left.length, right.length) > 10 ? 'long' : ''}>
-          <span>{left}</span>{' '}
-          <span>
-            {right}
-            <b>.</b>
-          </span>
+        <h1 className={site.headline.length > 22 ? 'long' : ''}>
+          {site.headline}
+          <span>.</span>
         </h1>
+        <p>{site.intro}</p>
+        <div className="buttons row">
+          <button className="pill hot" onClick={start}>
+            Start a project <ArrowUpRight size={20} />
+          </button>
+          <a href="#work">
+            Our work <ArrowDown size={18} />
+          </a>
+        </div>
+      </div>
+      <div className="halo-exhibit">
+        <div className="halo-floor" aria-hidden />
         <div
           className="knot"
           ref={host}
           role="group"
-          aria-label="Chrome knot. Drag or use the arrow keys to rotate, Home to reset."
-          tabIndex={failed ? undefined : 0}
+          aria-label={
+            status === 'ready'
+              ? 'Trefoil sculpture. Drag or use the arrow keys to rotate, Home to reset.'
+              : 'Trefoil sculpture'
+          }
+          tabIndex={status === 'ready' ? 0 : undefined}
           onKeyDown={(e) => {
             if (e.key.startsWith('Arrow') || e.key === 'Home') {
               e.preventDefault()
@@ -57,7 +80,7 @@ export default function Halo({ site, start }: { site: Site; start: () => void })
             }
           }}
         >
-          {failed && (
+          {status !== 'ready' && (
             <svg className="fallback-knot" viewBox="-4 -4 8 8" aria-hidden>
               <defs>
                 <linearGradient id="band" x2="1" y2=".4">
@@ -72,9 +95,9 @@ export default function Halo({ site, start }: { site: Site; start: () => void })
                   const a = (i * Math.PI * 2) / 259
                   return (
                     (i ? 'L' : 'M') +
-                    (Math.sin(a) + 2 * Math.sin(a * 2)) +
+                    (Math.sin(a) + 2 * Math.sin(a * 2)).toFixed(4) +
                     ' ' +
-                    (Math.cos(a) - 2 * Math.cos(a * 2) + 0.5)
+                    (Math.cos(a) - 2 * Math.cos(a * 2) + 0.5).toFixed(4)
                   )
                 }).join(' ')}
                 stroke="url(#band)"
@@ -84,29 +107,28 @@ export default function Halo({ site, start }: { site: Site; start: () => void })
             </svg>
           )}
         </div>
-      </div>
-      <div className="halo-copy">
-        <p>{site.intro}</p>
-        <div className="buttons row">
-          <button className="pill hot" onClick={start}>
-            Start a project <ArrowUpRight size={20} />
-          </button>
-          <a href="#work">
-            Our work <ArrowDown size={18} />
-          </a>
-        </div>
-      </div>
-      <div className="wrap halo-base">
-        <div className="available">
-          <b />
-          {site.available ? 'Available for new projects' : 'Booking future projects'}
-        </div>
-        {!failed && (
-          <div className="row">
-            <button onClick={() => send('spin')}>
+        {status === 'ready' && (
+          <div className="halo-controls">
+            <div className="finishes" role="group" aria-label="Sculpture finish">
+              {['Iris', 'Silver', 'Ember'].map((name, i) => (
+                <button
+                  key={name}
+                  aria-label={name}
+                  title={name}
+                  aria-pressed={finish === i}
+                  onClick={() => {
+                    setFinish(i)
+                    send('finish' + i)
+                  }}
+                >
+                  <i />
+                </button>
+              ))}
+            </div>
+            <button className="turn-halo" onClick={() => send('spin')}>
               <Rotate3D size={18} /> Turn sculpture
             </button>
-            {site.motion && (
+            {motion && (
               <button
                 className="pause"
                 aria-label={paused ? 'Play motion' : 'Pause motion'}
@@ -115,12 +137,12 @@ export default function Halo({ site, start }: { site: Site; start: () => void })
                   pause(!paused)
                 }}
               >
-                {paused ? <Play size={15} /> : <Pause size={15} />}
+                {paused ? <Play size={16} /> : <Pause size={16} />}
               </button>
             )}
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 }

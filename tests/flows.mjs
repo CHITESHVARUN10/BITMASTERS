@@ -121,6 +121,13 @@ try {
     assert.match(preview, /class="portfolio"/)
     assert.match(preview, /Project details/)
     assert.match(preview, /In-house/)
+    if (theme === 'Halo') {
+      assert.match(preview, /Trefoil sculpture/)
+      assert.match(preview, /class="halo-rings"/)
+      for (const section of ['work', 'services', 'studio', 'contact']) {
+        assert.ok(preview.includes('id="' + section + '"'))
+      }
+    }
     if (theme === 'Contour') {
       assert.match(preview, /Redraw/)
       assert.doesNotMatch(preview, /Line study/)

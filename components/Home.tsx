@@ -6,7 +6,7 @@ import { type EditionProps } from './editions/shared'
 import Lab from './Lab'
 import Portfolio from './Portfolio'
 import Assembly from './Assembly'
-import Halo from './Halo'
+import Halo, { HaloRings } from './Halo'
 import Switch from './Switch'
 import { Brand } from './Mark'
 import { foreground, type Site, type Exhibit } from '@/lib/content'
@@ -416,6 +416,7 @@ export default function Home({
                       <img src={f.image} alt={f.name} />
                     ) : (
                       <div className={'monogram m' + i}>
+                        {site.theme === 'Halo' && <HaloRings />}
                         {f.name
                           .split(' ')
                           .map((x) => x[0])
@@ -494,6 +495,7 @@ export default function Home({
             </div>
           </section>
           <footer id="contact" className="night section">
+            {site.theme === 'Halo' && <HaloRings />}
             <div className="wrap">
               <h2>
                 Let’s build together<span>.</span>

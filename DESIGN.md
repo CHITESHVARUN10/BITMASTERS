@@ -17,12 +17,12 @@ Scroll pulls the layers apart, then the work stage takes over. Use one full-widt
 The brief calls for three founders to express themselves through motion. Keep each visual playable. Extra palette presets alone would leave the same experience in place. The two additional themes have their own composition and their own scenes.
 
     Assembly   left-aligned studio brief     /   three machined layers and a calibration grid
-    Halo       We build      (light knot)        software.
-                          centred brief and actions
+    Halo       studio brief and actions      /   illuminated glass trefoil
+               availability and links        /   material and rotation controls
     Switch     condensed poster type         /   physical shortcut board with six keys
                direct contact                /   service readout
 
-Assembly gains a controlled arrival, alignment marks, a reset control, and a view into the traces on the lower board. Halo uses three intertwined lobes, midnight #090920, moonlight #F6F6FF, periwinkle #ADAEFF, violet #744CFB and ice #73EFFB. Space Grotesk gives its headlines open, geometric forms. Switch uses soft lemon #FFF4A8, cobalt #2929D9, ink #17171C, enamel #FFFDF0 and coral #FF6247. Barlow Condensed carries poster display type, with Manrope for labels. Original service content, founder profiles and the inquiry flow must stay usable across all themes.
+Assembly gains a controlled arrival, alignment marks, a reset control, and a view into the traces on the lower board. Halo suspends a fluted trefoil above a pool of light. Use Space Grotesk in moonlight #FAF9FF on graphite #090910, with periwinkle #BDB1FF and ice #9EDFFF reflections. Carry the three finishes through to the founder rings. Switch uses soft lemon #FFF4A8, cobalt #2929D9, ink #17171C, enamel #FFFDF0 and coral #FF6247. Barlow Condensed carries poster display type, with Manrope for labels. Original service content, founder profiles and the inquiry flow must stay usable across all themes.
 
 ## Three independent editions
 
