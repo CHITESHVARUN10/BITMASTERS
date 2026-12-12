@@ -106,9 +106,13 @@ try {
   await founder('site', { ...state.site, theme: 'Glacier' })
   assert.equal((await guest('theme')).theme, 'Glacier')
   assert.match(await (await fetch(base)).text(), /Glacier/)
-  for (const theme of ['Assembly', 'Nocturne', 'Glacier', 'Halo', 'Switch', 'Odyssey']) {
+  for (const theme of ['Assembly', 'Nocturne', 'Glacier', 'Halo', 'Switch', 'Odyssey', 'Contour']) {
     const preview = await (await fetch(base + '/?theme=' + theme.toLowerCase())).text()
     assert.match(preview, new RegExp('class="public ' + theme + '"'))
+    if (theme === 'Contour') {
+      assert.match(preview, /Redraw/)
+      assert.doesNotMatch(preview, /Inside the mark/i)
+    }
     if (theme === 'Odyssey') {
       assert.match(preview, /Film position/)
       assert.doesNotMatch(preview, /Inside the mark/i)

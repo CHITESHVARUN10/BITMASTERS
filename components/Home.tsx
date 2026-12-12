@@ -22,6 +22,7 @@ import { Brand, Mark } from './Mark'
 import { foreground, type Site, type Exhibit } from '@/lib/content'
 
 const editions: Record<string, React.ComponentType<EditionProps>> = {
+  Contour: dynamic(() => import('./editions/Contour')),
   Odyssey: dynamic(() => import('./editions/Odyssey')),
 }
 function Inquiry({

@@ -60,3 +60,10 @@
   --line: #ffffff50;
   --display: 'Outfit Variable', sans-serif;
 }
+.Contour {
+  --paper: #f8f7ee;
+  --ink: #1b1c20;
+  --gray: #34333b;
+  --line: #1b1c2040;
+  --display: 'Bodoni Moda Variable', serif;
+}

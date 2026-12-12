@@ -10,7 +10,7 @@ export type EditionProps = {
   review: () => void
 }
 export const studioStory =
-  'We met at Vidyalankar Polytechnic, where all three of us earned diplomas in Information Technology. Now in our third year of engineering, we’re building BitMasters together in India.'
+  'All three of us earned diplomas in Information Technology at Vidyalankar Polytechnic. Now in our third year of engineering, we’re building BitMasters together in India.'
 export const answers = [
   [
     'How does a project start?',
