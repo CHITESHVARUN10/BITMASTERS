@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useRef, CSSProperties, FormEvent } from 'react'
+import { useState, useEffect, useCallback, useRef, CSSProperties, FormEvent } from 'react'
 import {
   ArrowUpRight,
   ArrowDown,
@@ -12,13 +12,28 @@ import {
   Check,
 } from 'lucide-react'
 import Lab from './Lab'
+import Gallery from './Gallery'
 import Assembly from './Assembly'
 import Halo from './Halo'
 import Switch from './Switch'
 import { Brand, Mark } from './Mark'
 import { foreground, type Site, type Exhibit } from '@/lib/content'
 
-function Inquiry({ close, review }: { close: () => void; review: boolean }) {
+function Inquiry({
+  close,
+  review,
+  service,
+  services,
+}: {
+  close: () => void
+  review: boolean
+  service: number
+  services: Site['services']
+}) {
+  const options = Array.from(
+    new Set([...services.map(([name]) => name), 'Website review', 'Something else']),
+  )
+  const initial = review ? 'Website review' : services[Math.max(service, 0)][0]
   const [step, setStep] = useState(0),
     [error, err] = useState(''),
     [busy, sending] = useState(false),
@@ -76,22 +91,16 @@ function Inquiry({ close, review }: { close: () => void; review: boolean }) {
         </>
       ) : (
         <form onSubmit={submit}>
-          <p>Project inquiry / {step + 1} of 3</p>
+          <div className="progress-track" aria-hidden>
+            <i style={{ width: ((step + 1) / 3) * 100 + '%' }} />
+          </div>
+          <p aria-live="polite">Project inquiry / {step + 1} of 3</p>
           <fieldset disabled={step !== 0} hidden={step !== 0}>
             <h2>What’s the idea?</h2>
             <label>
               What do you need?
-              <select name="type" defaultValue={review ? 'Website review' : 'Website'}>
-                {[
-                  'Website',
-                  'Website review',
-                  'Mobile app',
-                  'Custom software',
-                  'AI & data',
-                  'Design & 3D',
-                  'Automation',
-                  'Something else',
-                ].map((s) => (
+              <select name="type" defaultValue={initial}>
+                {options.map((s) => (
                   <option key={s}>{s}</option>
                 ))}
               </select>
@@ -173,33 +182,6 @@ function Inquiry({ close, review }: { close: () => void; review: boolean }) {
   )
 }
 
-function Gallery({ item }: { item: Exhibit }) {
-  const [selected, show] = useState(0)
-  const images = [item.image, ...item.gallery].filter(Boolean)
-  return images.length ? (
-    <div className="gallery">
-      <img key={selected} src={images[selected]} alt={item.title + ' screenshot ' + (selected + 1)} />
-      {images.length > 1 && (
-        <div className="row">
-          {images.map((path, i) => (
-            <button
-              key={path}
-              aria-pressed={i === selected}
-              aria-label={'Screenshot ' + (i + 1)}
-              onClick={() => show(i)}
-            >
-              <img src={path} alt="" />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  ) : (
-    <div className="workType">
-      <Mark />
-    </div>
-  )
-}
 export default function Home({
   site: initial,
   preview,
@@ -219,6 +201,11 @@ export default function Home({
     [index, choose] = useState(0),
     [reveal, flip] = useState(false)
   const active = Math.max(0, selectedService)
+  const [collapsed, collapse] = useState(false)
+  const selectService = useCallback((i: number) => {
+    activate(i)
+    collapse(false)
+  }, [])
   const [site, setSite] = useState(initial)
   useEffect(() => {
     if (modal || preview) return
@@ -310,7 +297,7 @@ export default function Home({
           {site.theme === 'Halo' ? (
             <Halo site={site} start={start} />
           ) : site.theme === 'Switch' ? (
-            <Switch site={site} start={start} activate={activate} chosen={selectedService} />
+            <Switch site={site} start={start} activate={selectService} chosen={selectedService} />
           ) : (
             <>
               <div className="stage wrap">
@@ -399,7 +386,8 @@ export default function Home({
               <button
                 className={'markStudy ' + (reveal ? 'unfold' : '')}
                 onClick={() => flip(!reveal)}
-                aria-label="Reassemble the BitMasters mark"
+                aria-label={reveal ? 'Reassemble the BitMasters mark' : 'Separate the BitMasters mark'}
+                aria-pressed={reveal}
               >
                 <Mark />
                 <Mark />
@@ -438,11 +426,27 @@ export default function Home({
         <div>
           {site.services.map(([title, body], i) => (
             <div className="service" key={i}>
-              <button aria-expanded={active === i} onClick={() => activate(i)}>
+              <button
+                aria-expanded={!collapsed && active === i}
+                onClick={() => (active === i && !collapsed ? collapse(true) : selectService(i))}
+              >
                 {title}
-                {active === i ? <Minus /> : <Plus />}
+                {!collapsed && active === i ? <Minus /> : <Plus />}
               </button>
-              {active === i && <p>{body}</p>}
+              {!collapsed && active === i && (
+                <div className="service-body">
+                  <p>{body}</p>
+                  <button
+                    className="service-cta"
+                    onClick={() => {
+                      selectService(i)
+                      start()
+                    }}
+                  >
+                    Discuss a project <ArrowUpRight size={17} />
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -561,7 +565,14 @@ export default function Home({
           </div>
         </div>
       </footer>
-      {modal && <Inquiry review={modal === 'review'} close={() => setModal('')} />}
+      {modal && (
+        <Inquiry
+          service={selectedService}
+          services={site.services}
+          review={modal === 'review'}
+          close={() => setModal('')}
+        />
+      )}
     </main>
   )
 }

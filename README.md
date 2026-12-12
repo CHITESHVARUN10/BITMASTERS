@@ -60,3 +60,12 @@ Tests launch the built server with an isolated temporary MongoDB instance and no
 ## Deployment checklist
 
 Use a Node-capable host and persistent MongoDB. Run `npm run build` and `npm start` with the production environment. Configure the real origin, HTTPS, request limits and a trusted proxy that sets the client IP header. Keep secrets server-side. Test backups, recovery, email and access boundaries before onboarding clients. Localhost links and files do not deploy with Git. The application has no payment processor or revenue split.
+
+## Compare the five themes
+
+With the local server running, choose [Assembly](http://localhost:3000/?theme=Assembly), [Nocturne](http://localhost:3000/?theme=Nocturne), [Glacier](http://localhost:3000/?theme=Glacier), [Halo](http://localhost:3000/?theme=Halo) or [Switch](http://localhost:3000/?theme=Switch). These URLs preview the preset on published content. They do not change the database. Remove the query string to return to the live selection. In the founder studio, Appearance lets you preview the theme and accent in a separate tab. Use Publish settings to apply the selected design to the public site.
+
+- Assembly and its two colour variants support dragging, arrow keys, Home to reset, and an exploded view.
+- Halo has a rotating trefoil with a pause control. Drag or use the arrow keys to turn it. Home resets the viewing angle.
+- Switch has six shortcuts. Click a 3D key, tap a numbered button, or press 1–6 while the keypad is in view. Follow the resulting link to read about the service or open the inquiry form with that service selected.
+- Published project screenshots open in a full-screen viewer. Swipe or use the arrow keys to change the image. Escape closes it.

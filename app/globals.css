@@ -868,14 +868,15 @@ textarea {
 .gallery {
   min-width: 0;
 }
-.gallery > img {
+.gallery .cover img,
+.gallery .frame img {
   animation: enter 0.5s both;
 }
 .gallery .row {
   margin-top: 16px;
   gap: 8px;
 }
-.gallery button {
+.gallery .row:not(.between, .viewer-controls) button {
   width: 15%;
   opacity: 0.5;
 }
@@ -883,7 +884,7 @@ textarea {
   opacity: 1;
   outline: 2px solid var(--accent);
 }
-.gallery button img {
+.gallery .row button img {
   aspect-ratio: 1.5;
   object-fit: cover;
 }
@@ -982,5 +983,121 @@ textarea {
   }
   .model-tools button {
     padding: 9px 11px;
+  }
+}
+.inquiry .progress-track {
+  height: 4px;
+  border-radius: 8px;
+  background: #ececef;
+  margin-top: 32px;
+  overflow: hidden;
+}
+.inquiry .progress-track i {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.32s;
+}
+.inquiry fieldset:not([hidden]),
+.service-body {
+  animation: enter 0.32s both;
+}
+.service-body p {
+  margin-bottom: 15px;
+}
+.service .service-cta {
+  justify-content: flex-start;
+  width: auto;
+  font:
+    700 15px 'Manrope Variable',
+    sans-serif;
+  letter-spacing: -0.02em;
+  padding: 4px 0 24px;
+}
+.service-cta svg {
+  transition: transform 0.25s;
+}
+.service-cta:hover svg {
+  transform: translate(2px, -3px);
+}
+.gallery .cover {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  cursor: zoom-in;
+}
+.gallery .cover img {
+  display: block;
+  transition: scale 0.65s;
+}
+.gallery .cover:hover {
+  opacity: 1;
+}
+.gallery .cover:hover img {
+  scale: 1.03;
+}
+.gallery .cover span,
+.viewer button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #1a1a1fec;
+  color: white;
+  border: 1px solid #ffffff52;
+}
+.gallery .cover span {
+  position: absolute;
+  bottom: 6%;
+  right: 6%;
+}
+.viewer[open] {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  padding: clamp(18px, 3vw, 52px);
+  background: #080812ee;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.viewer .frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y pinch-zoom;
+}
+.gallery .frame img {
+  height: 100%;
+  width: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+.viewer-controls {
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.viewer button:hover {
+  background: var(--accent);
+  color: var(--contrast);
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public:not(.still) .markStudy {
+    perspective: 1100px;
+  }
+  .public:not(.still) .markStudy.unfold svg:first-child {
+    transform: translate(25%, -26%) rotateX(30deg) rotateY(-26deg) translateZ(55px);
+  }
+  .public:not(.still) .markStudy.unfold svg:last-child {
+    transform: translate(-27%, 26%) rotateX(-26deg) rotateY(-26deg) translateZ(55px);
   }
 }

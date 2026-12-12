@@ -166,7 +166,7 @@
 }
 .Halo .markStudy,
 .Halo .workType,
-.Halo .gallery > img {
+.Halo .gallery .cover {
   border-radius: 6vw;
 }
 .Halo .markStudy {
@@ -377,7 +377,7 @@
   pointer-events: auto;
 }
 .Switch .poster h1,
-.Switch h2,
+.Switch section h2,
 .Switch .project h3,
 .Switch .monogram,
 .sample.Switch h4 {
@@ -517,7 +517,7 @@
   color: var(--accent);
 }
 .Switch .markStudy,
-.Switch .gallery > img {
+.Switch .gallery .cover {
   border: 2px solid var(--ink);
   border-radius: 18px;
   box-shadow: 6px 7px #15151b;
@@ -525,7 +525,8 @@
 .Switch .project .hot {
   box-shadow: 3px 4px var(--ink);
 }
-.Switch h2 {
+.Switch section h2,
+.Switch footer h2 {
   font-size: clamp(56px, 7.6vw, 150px);
 }
 .Switch .service button {
@@ -656,4 +657,32 @@
   .selector strong {
     display: none;
   }
+}
+.Switch footer h2 {
+  font-family: var(--poster);
+  font-weight: 800;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+.Switch .inquiry {
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 7px 7px #121212;
+}
+.Switch .inquiry h2 {
+  font-family: var(--poster);
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.Halo .inquiry {
+  background: #f5f3ff;
+  color: #111126;
+}
+.Halo .inquiry .progress-track {
+  background: #dbd9f2;
+}
+.Halo .inquiry h2 {
+  letter-spacing: -0.045em;
 }
