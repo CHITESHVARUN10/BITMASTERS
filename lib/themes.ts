@@ -1,9 +1,10 @@
-export const names = ['Assembly', 'Nocturne', 'Glacier', 'Halo'] as const
+export const names = ['Assembly', 'Nocturne', 'Glacier', 'Halo', 'Switch'] as const
 export type ThemeName = (typeof names)[number]
 export const presets: Record<ThemeName, { accent: string; description: string }> = {
   Assembly: { accent: '#ff5b1a', description: 'Machined aluminium with an illuminated core' },
   Nocturne: { accent: '#ffab42', description: 'Assembly in graphite and amber' },
   Glacier: { accent: '#68ccec', description: 'Assembly in cool silver and blue' },
+  Switch: { accent: '#2929d9', description: 'Six tactile shortcuts on a lemon poster' },
   Halo: { accent: '#bdb1ff', description: 'Iridescent sculpture in a midnight sky' },
 }
 export function findTheme(query?: string | string[]) {

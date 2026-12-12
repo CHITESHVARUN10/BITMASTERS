@@ -106,7 +106,7 @@ try {
   await founder('site', { ...state.site, theme: 'Glacier' })
   assert.equal((await guest('theme')).theme, 'Glacier')
   assert.match(await (await fetch(base)).text(), /Glacier/)
-  for (const theme of ['Assembly', 'Nocturne', 'Glacier', 'Halo']) {
+  for (const theme of ['Assembly', 'Nocturne', 'Glacier', 'Halo', 'Switch']) {
     const preview = await (await fetch(base + '/?theme=' + theme.toLowerCase())).text()
     assert.match(preview, new RegExp('class="public ' + theme + '"'))
     assert.equal((await guest('theme')).theme, 'Glacier')

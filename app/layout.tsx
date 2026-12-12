@@ -2,6 +2,7 @@ import '@fontsource-variable/inter-tight/index.css'
 import '@fontsource-variable/manrope/index.css'
 import './globals.css'
 import '@fontsource-variable/space-grotesk'
+import '@fontsource/barlow-condensed/latin-800.css'
 import './themes.css'
 export const metadata = {
   title: 'BitMasters — Independent software studio',

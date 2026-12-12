@@ -14,6 +14,7 @@ import {
 import Lab from './Lab'
 import Assembly from './Assembly'
 import Halo from './Halo'
+import Switch from './Switch'
 import { Brand, Mark } from './Mark'
 import { foreground, type Site, type Exhibit } from '@/lib/content'
 
@@ -214,9 +215,10 @@ export default function Home({
 }) {
   const [menu, setMenu] = useState(false),
     [modal, setModal] = useState(''),
-    [active, activate] = useState(0),
+    [selectedService, activate] = useState(-1),
     [index, choose] = useState(0),
     [reveal, flip] = useState(false)
+  const active = Math.max(0, selectedService)
   const [site, setSite] = useState(initial)
   useEffect(() => {
     if (modal || preview) return
@@ -275,7 +277,10 @@ export default function Home({
       style={{ '--accent': site.accent, '--contrast': foreground(site.accent) } as CSSProperties}
     >
       <div className="pointer" ref={cursor} />
-      <div className={site.theme === 'Halo' ? 'sculpture' : 'sequence'} id="top">
+      <div
+        className={site.theme === 'Halo' || site.theme === 'Switch' ? 'sculpture' : 'sequence'}
+        id="top"
+      >
         <section className="hero">
           <header className="wrap">
             <Brand />
@@ -304,6 +309,8 @@ export default function Home({
           </header>
           {site.theme === 'Halo' ? (
             <Halo site={site} start={start} />
+          ) : site.theme === 'Switch' ? (
+            <Switch site={site} start={start} activate={activate} chosen={selectedService} />
           ) : (
             <>
               <div className="stage wrap">
@@ -409,7 +416,9 @@ export default function Home({
                   Our symbol starts with three individual pieces, one for each engineer.{' '}
                   {site.theme === 'Halo'
                     ? 'The three loops of our sculpture follow the same idea.'
-                    : 'The same shapes form the machine on our homepage.'}
+                    : site.theme === 'Switch'
+                      ? 'Look for our mark above the six service keys.'
+                      : 'The same shapes form the machine on our homepage.'}
                 </p>
                 <button className="textlink" onClick={() => flip(!reveal)}>
                   {reveal ? 'Bring together' : 'Take apart'} <ArrowUpRight size={18} />
