@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, type CSSProperties } from 'react'
 import {
   ArrowUpRight,
   ArrowLeft,
@@ -9,53 +9,75 @@ import {
   ChevronDown,
   RotateCcw,
 } from 'lucide-react'
-import { Brand } from '../Mark'
-import Gallery from '../Gallery'
+import { Brand, Mark } from '../Mark'
+import Portfolio from '../Portfolio'
 import { Sheet, StudioDetails, studioStory, useMotion, type EditionProps } from './shared'
+import { FlightModel } from './FlightModel'
+import './flightModel.css'
 import './odyssey.css'
-const labels = ['Opening', 'Capabilities', 'Screening room', 'Credits', 'Contact']
-const seconds = 42
+
+const secondsPerScene = 6
+const clock = (seconds: number) =>
+  [Math.floor(seconds / 60), Math.floor(seconds % 60)].map((n) => String(n).padStart(2, '0')).join(':')
+const number = (n: number) => String(n).padStart(2, '0')
+const clamp = (n: number) => Math.min(1, Math.max(0, n))
+
 export default function Odyssey({ site, work, partners, quotes, inquire, review }: EditionProps) {
   const root = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null)
   const motion = useMotion(site.motion)
   const [playing, play] = useState(false),
     [sheet, set] = useState(''),
-    [p, update] = useState(0),
-    [service, pick] = useState(0),
-    [index, show] = useState(0)
+    [p, update] = useState(0)
+  const labels = ['Opening', ...site.services.map(([title]) => title), 'Our studio', 'Contact']
+  const count = labels.length,
+    seconds = count * secondsPerScene
+  const chapter = Math.min(count - 1, Math.floor(p * count))
+  const local = motion ? p * count - chapter : 0.5
+  const service = chapter - 1,
+    capability = site.services[service]
+  const ending = chapter === count - 1
   const running = useRef(false)
-  useEffect(() => {
-    running.current = playing
-  }, [playing])
-  const chapter = Math.round(p * 4),
-    item = work[index]
-  const distance = () => Math.max(1, root.current!.offsetHeight - window.innerHeight)
+  function playback(on: boolean) {
+    running.current = on
+    play(on)
+  }
+  // The gallery is outside this distance. Scrolling past the last frame must
+  // never seek the film, even when the project gallery changes height.
+  function distance() {
+    return Math.max(1, root.current!.offsetHeight - canvas.current!.clientHeight)
+  }
   function seek(v: number) {
-    play(false)
+    playback(false)
     window.scrollTo({ top: v * distance(), behavior: 'instant' })
     update(v)
   }
   function jump(i: number) {
     set('')
-    play(false)
-    window.scrollTo({ top: (i * distance()) / 4, behavior: motion ? 'smooth' : 'instant' })
+    playback(false)
+    const target = i === 0 ? 0 : (i + 0.5) / count
+    window.scrollTo({ top: target * distance(), behavior: motion ? 'smooth' : 'instant' })
+  }
+  function projects() {
+    set('')
+    playback(false)
+    document.getElementById('work')?.scrollIntoView({ behavior: motion ? 'smooth' : 'instant' })
   }
   useEffect(() => {
+    if (!motion) playback(false)
     let frame = 0,
       last = 0,
-      playback = scrollY / distance(),
+      position = clamp(scrollY / distance()),
       phase = 0,
       done = false,
       dirty = true,
       render: ReturnType<typeof import('./odysseyFilm').makeFilm> | undefined
     const el = canvas.current!
     function resize() {
-      const scale = Math.min(1.5, 1700 / innerWidth, 1400 / innerHeight, devicePixelRatio)
-      el.width = Math.round(innerWidth * scale)
-      el.height = Math.round(innerHeight * scale)
-      dirty = true
-      wake()
+      const scale = Math.min(1.5, 1700 / el.clientWidth, 1400 / el.clientHeight, devicePixelRatio)
+      el.width = Math.round(el.clientWidth * scale)
+      el.height = Math.round(el.clientHeight * scale)
+      change()
     }
     function wake() {
       if (!frame && !done) frame = requestAnimationFrame(tick)
@@ -63,34 +85,44 @@ export default function Odyssey({ site, work, partners, quotes, inquire, review 
     function tick(now: number) {
       frame = 0
       if (document.hidden || done) return
+      const length = distance()
       const elapsed = last ? Math.min(0.1, (now - last) / 1000) : 0
-      let position = Math.min(1, Math.max(0, scrollY / distance()))
-      const idle = document.querySelector('dialog[open]') !== null
+      const idle = !!document.querySelector('dialog[open]')
       if (running.current && !idle) {
-        if (Math.abs(playback - position) * distance() > 1) playback = position
-        playback = position = Math.min(1, playback + elapsed / seconds)
-        window.scrollTo({ top: position * distance(), behavior: 'instant' })
-        if (position >= 1) play(false)
-      } else playback = position
+        if (Math.abs(position * length - scrollY) > 1) position = clamp(scrollY / length)
+        position = Math.min(1, position + elapsed / seconds)
+        window.scrollTo({ top: position * length, behavior: 'instant' })
+        if (position === 1) playback(false)
+      } else position = clamp(scrollY / length)
       if (!idle && (dirty || now - last > 40 || running.current)) {
         phase += motion ? elapsed : 0
-        render?.(motion ? position : Math.round(position * 4) / 4, phase)
+        const still = Math.min(count - 1, Math.floor(position * count))
+        render?.(motion ? position : still === 0 ? 0 : (still + 0.5) / count, phase)
         update(position)
         last = now
         dirty = false
       }
-      if (motion) wake()
+      if (motion && scrollY < root.current!.offsetHeight) wake()
     }
     function change() {
       dirty = true
       wake()
     }
     function stop() {
-      play(false)
+      if (running.current) playback(false)
+    }
+    function key(e: KeyboardEvent) {
+      if (
+        ['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key) ||
+        (e.key === ' ' && !(e.target instanceof HTMLButtonElement))
+      )
+        stop()
     }
     const controller = new AbortController(),
       opts = { signal: controller.signal, passive: true }
-    for (const type of ['wheel', 'touchstart', 'keydown']) window.addEventListener(type, stop, opts)
+    window.addEventListener('wheel', stop, opts)
+    window.addEventListener('touchmove', stop, opts)
+    window.addEventListener('keydown', key, opts)
     window.addEventListener('scroll', change, opts)
     window.addEventListener('resize', resize, opts)
     document.addEventListener('visibilitychange', change, opts)
@@ -106,257 +138,258 @@ export default function Odyssey({ site, work, partners, quotes, inquire, review 
       cancelAnimationFrame(frame)
       controller.abort()
     }
-  }, [motion])
-  const local = p * 4 - chapter
+  }, [motion, count, seconds])
   const open = (mode: string) => {
-    play(false)
+    playback(false)
     set(mode)
   }
   const contact = (i?: number) => {
-    play(false)
+    playback(false)
     inquire(i)
   }
-  const opacity = motion ? 1 - Math.pow(Math.abs(local) * 2, 6) * 0.68 : 1
+  const enter = chapter === 0 ? 1 : clamp(local * 7)
+  const leave = ending ? 1 : clamp((1 - local) * 7)
+  const style = {
+    '--travel': local - 0.5,
+    opacity: motion ? 0.6 + 0.4 * Math.min(enter, leave) : 1,
+    transform: motion ? `translateY(${(leave - enter) * 3}vh)` : undefined,
+  } as CSSProperties
   return (
-    <div className="filmroll" ref={root} id="top">
-      <div className="projection">
-        <canvas ref={canvas} aria-hidden />
-        <div className="film-nav">
-          <Brand />
-          <div>
-            <a href="/portal">Client portal</a>
-            <button onClick={() => open('Chapters')}>
-              Chapters <Menu size={18} />
-            </button>
+    <>
+      <div
+        className="filmroll"
+        ref={root}
+        id="top"
+        style={{ height: `calc(100dvh + ${count * 85}svh)` }}
+      >
+        <div className="projection">
+          <canvas ref={canvas} aria-hidden />
+          <div className="film-nav">
+            <Brand />
+            <div>
+              <button className="film-work" onClick={projects}>
+                Projects
+              </button>
+              <a href="/portal">Client portal</a>
+              <button className="chapter-button" onClick={() => open('Chapters')}>
+                Chapters <Menu size={18} />
+              </button>
+            </div>
           </div>
-        </div>
-        <div
-          className={'film-shot shot' + chapter}
-          style={{
-            opacity,
-            transform: motion
-              ? 'translate3d(0,' + -local * 14 + 'vh,0) scale(' + (1 + local * 0.12) + ')'
-              : undefined,
-          }}
-          key={chapter}
-        >
-          {chapter === 0 && (
-            <>
-              <h1>{site.headline}.</h1>
-              <p>{site.intro}</p>
-              <div className="film-actions">
-                <button onClick={() => contact()}>
-                  Start a project <ArrowUpRight size={20} />
-                </button>
-                <button onClick={() => jump(1)}>
+          <div
+            className={
+              'film-shot ' +
+              (capability
+                ? 'flight-service'
+                : ending
+                  ? 'flight-contact'
+                  : chapter
+                    ? 'flight-team'
+                    : 'flight-intro')
+            }
+            key={chapter}
+            style={style}
+          >
+            {chapter === 0 && (
+              <div className="film-copy">
+                <h1>{site.headline}.</h1>
+                <p>{site.intro}</p>
+                <div className="film-actions">
+                  {motion && (
+                    <button onClick={() => playback(!playing)}>
+                      {playing ? <Pause size={17} /> : <Play fill="currentColor" size={16} />}{' '}
+                      {playing ? 'Pause tour' : 'Play studio tour'}
+                    </button>
+                  )}
+                  <button onClick={() => contact()}>
+                    Start a project <ArrowUpRight size={19} />
+                  </button>
+                </div>
+                <button className="explore-film" onClick={() => jump(1)}>
                   Scroll to explore <ChevronDown size={17} />
                 </button>
               </div>
-            </>
-          )}
-          {chapter === 1 && (
-            <>
-              <div className="cue">Choose a service</div>
-              <h2>{site.services[service][0]}</h2>
-              <p>{site.services[service][1]}</p>
-              <div className="film-tabs">
-                {site.services.map(([title], i) => (
+            )}
+            {capability && (
+              <>
+                <FlightModel scene={service} progress={local} />
+                <div className="film-copy">
+                  <div className="cue">
+                    Capabilities &nbsp; / &nbsp; {number(chapter)} of {number(site.services.length)}
+                  </div>
+                  <h2>{capability[0]}</h2>
+                  <p>{capability[1]}</p>
+                  <button className="discuss-flight" onClick={() => contact(service)}>
+                    Discuss this service <ArrowUpRight size={18} />
+                  </button>
+                </div>
+              </>
+            )}
+            {chapter === count - 2 && (
+              <>
+                <div className="studio-orbit" aria-hidden>
+                  <Mark />
+                  <Mark />
+                  <Mark />
+                </div>
+                <div className="film-copy">
+                  <div className="cue">The people behind the work</div>
+                  <h2>We’re BitMasters.</h2>
+                  <p>{studioStory}</p>
+                  <div className="credits">
+                    {site.founders.map((f, i) => (
+                      <div key={i}>
+                        {f.image ? (
+                          <img src={f.image} alt="" />
+                        ) : (
+                          <i>
+                            {f.name
+                              .split(' ')
+                              .map((w) => w[0])
+                              .join('')
+                              .slice(0, 3)}
+                          </i>
+                        )}
+                        <strong>
+                          {f.url ? (
+                            <a href={f.url} target="_blank" rel="noreferrer">
+                              {f.name}
+                              <ArrowUpRight size={15} />
+                            </a>
+                          ) : (
+                            f.name
+                          )}
+                        </strong>
+                        <span>{f.field}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+            {ending && (
+              <div className="film-copy">
+                <div className="cue">
+                  {site.available ? 'Available for new projects' : 'Booking future projects'}
+                </div>
+                <h2>What’s your story?</h2>
+                <p>Tell us about the product you want to make.</p>
+                <div className="film-actions">
+                  <button onClick={() => contact()}>
+                    Start a project <ArrowUpRight size={18} />
+                  </button>
                   <button
-                    aria-label={title}
-                    aria-pressed={service === i}
-                    key={i}
                     onClick={() => {
-                      play(false)
-                      pick(i)
+                      playback(false)
+                      review()
                     }}
                   >
-                    0{i + 1}
+                    Website review
                   </button>
-                ))}
-              </div>
-              <button onClick={() => contact(service)}>
-                Discuss this service <ArrowUpRight size={17} />
-              </button>
-            </>
-          )}
-          {chapter === 2 && (
-            <>
-              {item ? (
-                <>
-                  <div className="feature">
-                    <Gallery key={item._id} item={item} />
-                  </div>
-                  <div className="cue">
-                    {item.category} {item.credit}
-                  </div>
-                  <h2>{item.title}</h2>
-                  <p>{item.body}</p>
-                  <div className="film-actions">
-                    {item.url && (
-                      <a href={item.url} target="_blank" rel="noreferrer">
-                        View project <ArrowUpRight size={18} />
-                      </a>
-                    )}
-                    {work.length > 1 && (
-                      <>
-                        <button
-                          aria-label="Previous project"
-                          onClick={() => show((index + work.length - 1) % work.length)}
-                        >
-                          <ArrowLeft />
-                        </button>
-                        {index + 1}/{work.length}
-                        <button
-                          aria-label="Next project"
-                          onClick={() => show((index + 1) % work.length)}
-                        >
-                          <ArrowRight />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="cue">In production at BitMasters</div>
-                  <h2>Behind the screen</h2>
-                  <p>
-                    This flight is drawn in your browser. Scrub the timeline to see the valley, eclipse
-                    and star field move at different speeds.
-                  </p>
-                  <button onClick={() => open('Production notes')}>
-                    Read production notes <ArrowUpRight size={18} />
-                  </button>
-                </>
-              )}
-            </>
-          )}
-          {chapter === 3 && (
-            <>
-              <div className="cue">A film by</div>
-              <h2>BitMasters</h2>
-              <p>{studioStory}</p>
-              <div className="credits">
-                {site.founders.map((f, i) => (
-                  <div key={i}>
-                    {f.image && <img src={f.image} alt="" />}
-                    <strong>
-                      {f.url ? (
-                        <a href={f.url} target="_blank" rel="noreferrer">
-                          {f.name}
-                          <ArrowUpRight size={16} />
-                        </a>
-                      ) : (
-                        f.name
-                      )}
-                    </strong>
-                    <span>{f.field}</span>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-          {chapter === 4 && (
-            <>
-              <div className="cue">
-                {site.available ? 'Available for new projects' : 'Booking future projects'}
-              </div>
-              <h2>What’s your story?</h2>
-              <p>Tell us about the product you want to make.</p>
-              <div className="film-actions">
-                <button onClick={() => contact()}>
-                  Start a project <ArrowUpRight size={18} />
+                  <button onClick={() => open('Working together')}>Studio FAQ</button>
+                </div>
+                <button className="explore-film" onClick={projects}>
+                  Scroll to projects <ChevronDown size={18} />
                 </button>
+              </div>
+            )}
+          </div>
+          <div className="film-deck">
+            <div className="film-caption">
+              <span>
+                {number(chapter + 1)} / {number(count)} &nbsp; {labels[chapter]}
+              </span>
+              <span>
+                {clock(p * seconds)} &nbsp;/&nbsp; {clock(seconds)}
+              </span>
+            </div>
+            <div className="timeline">
+              {motion && (
                 <button
+                  aria-label={playing ? 'Pause film' : p === 1 ? 'Replay film' : 'Play film'}
                   onClick={() => {
-                    play(false)
-                    review()
+                    if (p === 1) seek(0)
+                    playback(!playing)
                   }}
                 >
-                  Website review
+                  {playing ? (
+                    <Pause />
+                  ) : p === 1 ? (
+                    <RotateCcw />
+                  ) : (
+                    <Play fill="currentColor" size={20} />
+                  )}
                 </button>
-                <button onClick={() => open('Working together')}>Studio FAQ</button>
+              )}
+              <div className="track">
+                <div style={{ width: p * 100 + '%' }} />
+                {labels.map((l, i) => (
+                  <b key={i} style={{ left: (i / count) * 100 + '%' }} />
+                ))}
+                <input
+                  aria-label="Film position"
+                  aria-valuetext={labels[chapter] + ', ' + clock(p * seconds)}
+                  type="range"
+                  min={0}
+                  max={motion ? count * 100 : count - 1}
+                  value={motion ? Math.round(p * count * 100) : chapter}
+                  onChange={(e) =>
+                    motion ? seek(+e.target.value / (count * 100)) : jump(+e.target.value)
+                  }
+                />
               </div>
-            </>
-          )}
-        </div>
-        <div className="film-deck">
-          <div className="film-caption">
-            <span>
-              0{chapter + 1} / 05 &nbsp; {labels[chapter]}
-            </span>
-            <span>00:{String(Math.floor(p * seconds)).padStart(2, '0')} &nbsp;/&nbsp; 00:42</span>
-          </div>
-          <div className="timeline">
-            {motion && (
               <button
-                aria-label={playing ? 'Pause film' : p === 1 ? 'Replay film' : 'Play film'}
-                onClick={() => {
-                  if (p === 1) seek(0)
-                  play(!playing)
-                }}
+                aria-label="Previous chapter"
+                disabled={chapter === 0}
+                onClick={() => jump(chapter - 1)}
               >
-                {playing ? <Pause /> : p === 1 ? <RotateCcw /> : <Play fill="currentColor" size={20} />}
+                <ArrowLeft size={18} />
               </button>
-            )}
-            <div className="track">
-              <div style={{ width: p * 100 + '%' }} />
-              {labels.map((l, i) => (
-                <b key={l} style={{ left: i * 25 + '%' }} />
-              ))}
-              <input
-                aria-label="Film position"
-                type="range"
-                min={0}
-                max={1000}
-                step={motion ? 1 : 250}
-                value={motion ? Math.round(p * 1000) : chapter * 250}
-                onChange={(e) => seek(+e.target.value / 1000)}
-              />
+              <button
+                aria-label={ending ? 'View projects' : 'Next chapter'}
+                onClick={() => (ending ? projects() : jump(chapter + 1))}
+              >
+                {ending ? <ChevronDown size={20} /> : <ArrowRight size={18} />}
+              </button>
             </div>
-            <button aria-label="Previous chapter" onClick={() => jump(Math.max(0, chapter - 1))}>
-              <ArrowLeft size={18} />
-            </button>
-            <button
-              aria-label={chapter === 4 ? 'Restart' : 'Next chapter'}
-              onClick={() => jump((chapter + 1) % 5)}
-            >
-              {chapter === 4 ? <RotateCcw size={18} /> : <ArrowRight size={18} />}
-            </button>
           </div>
         </div>
       </div>
+      <section className="odyssey-work" id="work" aria-label="Selected projects">
+        <div className="wrap">
+          <h2>Selected projects</h2>
+          <Portfolio work={work} />
+          <div className="film-actions">
+            <button onClick={() => contact()}>
+              Start a project <ArrowUpRight size={18} />
+            </button>
+            <button onClick={() => jump(0)}>
+              <RotateCcw size={16} /> Back to the opening
+            </button>
+          </div>
+        </div>
+      </section>
       {sheet && (
         <Sheet title={sheet} close={() => set('')}>
           {sheet === 'Chapters' ? (
             <div className="film-menu">
-              {labels.map((l, i) => (
-                <button key={l} onClick={() => jump(i)}>
-                  0{i + 1} &nbsp; {l}
+              {labels.map((label, i) => (
+                <button key={i} onClick={() => jump(i)}>
+                  {number(i + 1)} &nbsp; {label}
                   <ArrowUpRight />
                 </button>
               ))}
+              <button onClick={projects}>
+                Selected projects <ChevronDown />
+              </button>
               <a href="/portal">Client portal</a>
               <button onClick={() => set('Working together')}>Studio FAQ</button>
             </div>
-          ) : sheet === 'Production notes' ? (
-            <>
-              <p>
-                We built this page as a 42-second sequence. The progress bar and your scroll position
-                control the same camera.
-              </p>
-              <p>
-                The valley has five ridges, each shaped by a mathematical noise field. The lake reflects
-                the sky one strip at a time. As you pass the eclipse, the landscape gives way to more
-                than a thousand projected stars.
-              </p>
-              <button onClick={() => jump(0)}>Back to the opening</button>
-            </>
           ) : (
             <StudioDetails partners={partners} quotes={quotes} />
           )}
         </Sheet>
       )}
-    </div>
+    </>
   )
 }

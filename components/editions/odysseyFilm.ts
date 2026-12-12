@@ -266,21 +266,21 @@ export function makeFilm(canvas: HTMLCanvasElement) {
     const w = canvas.width,
       h = canvas.height,
       small = w / h < 0.93
-    const go = smooth(0, 0.54, progress),
-      back = smooth(0.68, 1, progress)
-    const tunnel = smooth(0.29, 0.49, progress) * (1 - smooth(0.7, 0.91, progress))
+    const go = smooth(0, 0.24, progress),
+      back = smooth(0.79, 0.98, progress)
+    const tunnel = smooth(0.09, 0.21, progress) * (1 - smooth(0.83, 0.95, progress))
     const x =
       w *
       (small
         ? 0.5
         : 0.705 -
-          0.39 * smooth(0.04, 0.26, progress) +
-          0.185 * smooth(0.26, 0.48, progress) +
+          0.39 * smooth(0.035, 0.18, progress) +
+          0.185 * smooth(0.2, 0.38, progress) +
           0.18 * back)
     const y = h * (small ? 0.295 : 0.348) + h * 0.118 * go - h * 0.14 * back
     const r =
       Math.min(h * 0.164, w * 0.246) *
-      (1 + 0.36 * go + 5.2 * smooth(0.28, 0.54, progress)) *
+      (1 + 0.36 * go + 5.2 * smooth(0.11, 0.24, progress)) *
       (1 - 0.885 * back)
     if (tunnel < 1) valley(w, h, x, y, r, go * (1 - back), back > 0.03 ? 1 : 0, time)
     if (tunnel > 0) {
@@ -288,8 +288,8 @@ export function makeFilm(canvas: HTMLCanvasElement) {
       c.globalAlpha = tunnel
       c.fillStyle = '#060814'
       c.fillRect(0, 0, w, h)
-      const cx = w * (0.5 + 0.16 * Math.sin((progress - 0.49) * 21)),
-        cy = h * (0.46 + 0.09 * Math.sin(progress * 15))
+      const cx = w * ((small ? 0.5 : 0.285) + 0.065 * Math.sin((progress - 0.49) * 21)),
+        cy = h * ((small ? 0.3 : 0.46) + 0.06 * Math.sin(progress * 15))
       radial(c, cx, cy, Math.max(w, h) * 0.7, [
         [0, '#bc828875'],
         [0.3, '#38386971'],
@@ -332,7 +332,7 @@ export function makeFilm(canvas: HTMLCanvasElement) {
       small
         ? '#08071428'
         : 'rgba(6,9,19,' +
-            (0.68 - 0.47 * smooth(0.07, 0.23, progress) + 0.47 * smooth(0.48, 0.62, progress)) +
+            (0.68 - 0.55 * smooth(0.07, 0.16, progress) + 0.55 * smooth(0.83, 0.91, progress)) +
             ')',
     )
     shade.addColorStop(0.53, small ? '#09081641' : '#08091400')

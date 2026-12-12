@@ -1,5 +1,4 @@
 .filmroll {
-  height: 600vh;
   position: relative;
 }
 .projection {
@@ -28,8 +27,7 @@
 .film-nav > div,
 .film-actions,
 .film-caption,
-.timeline,
-.film-tabs {
+.timeline {
   display: flex;
   align-items: center;
   gap: 26px;
@@ -44,7 +42,7 @@
 .film-nav .brand {
   font-size: 25px;
 }
-.film-nav button {
+.film-nav .chapter-button {
   border: 1px solid #fff6;
   border-radius: 28px;
   padding: 12px 20px;
@@ -55,19 +53,6 @@
 .film-actions button,
 .film-shot button {
   font-weight: 480;
-}
-.film-shot {
-  position: absolute;
-  left: 7%;
-  width: 49%;
-  top: 22%;
-  height: 58%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  transform-origin: left center;
-  text-shadow: 0 2px 28px #04061580;
 }
 .film-shot h1,
 .film-shot h2 {
@@ -101,34 +86,11 @@
   padding: 16px 24px;
   font-weight: 550;
 }
-.shot1,
-.shot3 {
-  left: 52%;
-  width: 43%;
-  text-shadow: 0 1px 10px #040613;
-}
 .cue {
   margin-bottom: 1.4rem;
   letter-spacing: 0.04em;
   color: var(--accent);
   font-size: 15px;
-}
-.film-tabs {
-  gap: 10px;
-  margin-bottom: 26px;
-}
-.film-tabs button {
-  border: 1px solid #fff6;
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-  justify-content: center;
-  background: #0004;
-}
-.film-tabs button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--contrast);
-  text-shadow: none;
 }
 .credits {
   width: 100%;
@@ -138,7 +100,7 @@
   align-items: center;
   gap: 16px;
   border-top: 1px solid #fff4;
-  padding: 18px 0;
+  padding: clamp(8px, 1.5vh, 20px) 0;
 }
 .credits img {
   width: 42px;
@@ -157,34 +119,15 @@
   max-width: 36%;
   font-weight: 400;
 }
-.shot2 p {
-  overflow: auto;
-  max-height: 19vh;
-  white-space: pre-wrap;
-}
-.film-shot .feature {
-  position: absolute;
-  left: 100%;
-  width: 78%;
-}
-.feature .cover img {
-  max-height: 40vh;
-}
 .film-caption {
   font-variant-numeric: tabular-nums;
   font-size: 13px;
   letter-spacing: 0.045em;
   font-weight: 440;
 }
-.film-deck {
-  bottom: 4.5svh;
-}
 .timeline {
   gap: 20px;
   margin-top: 12px;
-}
-.timeline button {
-  min-height: 34px;
 }
 .track {
   position: relative;
@@ -228,59 +171,190 @@
   justify-content: space-between;
   font-size: clamp(18px, 3vw, 32px);
 }
-@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+.film-shot {
+  position: absolute;
+  inset: 15% 6% 16%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4vw;
+  text-shadow: 0 2px 22px #030413a6;
+}
+.projection:has(.flight-service, .flight-team):after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 22%, #05071766 44%, #050716cf 77%);
+  z-index: -1;
+}
+.film-copy {
+  width: 52%;
+  max-height: 100%;
+  overflow: auto;
+  padding: 5px;
+}
+.flight-service .film-copy,
+.flight-team .film-copy {
+  width: 46%;
+}
+.flight-service h2 {
+  font-size: clamp(42px, 6.5vw, 142px);
+  overflow-wrap: anywhere;
+}
+.flight-team h2 {
+  font-size: clamp(40px, 5vw, 104px);
+}
+.credits i {
+  display: grid;
+  place-items: center;
+  background: #fff1;
+  border: 1px solid #fff5;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  font: 500 13px var(--display);
+  color: var(--accent);
+}
+.credits :is(i, img) {
+  flex-shrink: 0;
+}
+.explore-film,
+.discuss-flight {
+  padding-block: 10px;
+  border-bottom: 1px solid #fff8;
+  gap: 22px;
+}
+.explore-film {
+  margin-top: 22px;
+}
+.timeline button {
+  height: 44px;
+  min-width: 36px;
+  justify-content: center;
+}
+.film-deck {
+  bottom: 3svh;
+}
+.film-caption span:last-child {
+  white-space: nowrap;
+}
+.film-caption span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.odyssey-work {
+  padding: clamp(64px, 8vw, 140px) 0;
+  font-family: var(--display);
+  background: radial-gradient(ellipse at top left, #2d2332, #090b18 65%);
+  border-top: 1px solid #ffd7a644;
+}
+.odyssey-work h2,
+.odyssey-work h3 {
+  font-weight: 430;
+  letter-spacing: -0.05em;
+}
+.odyssey-work .portfolio {
+  --surface: #131627;
+  --print: #fff8eb;
+  --stage: radial-gradient(ellipse at 40% 110%, #ffce87, #9d5f4a 32%, #32314d 61%, #101222);
+  --turn: film-focus 0.65s both;
+}
+.odyssey-work .film-actions {
+  border-top: 1px solid #fff3;
+  padding-top: 36px;
+  margin-top: 7vw;
+  justify-content: space-between;
+}
+@keyframes film-focus {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateZ(-90px);
+    filter: blur(8px);
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .film-nav > div > a {
     display: none;
   }
   .film-nav .brand {
-    font-size: 22px;
+    font-size: 20px;
+    gap: 6px;
+  }
+  .film-nav .brand svg {
+    width: 26px;
   }
   .film-nav {
-    top: 24px;
+    top: 3svh;
   }
-  .film-nav button {
-    padding: 9px 14px;
+  .film-nav > div {
+    gap: 14px;
+    font-size: 14px;
+  }
+  .film-nav .chapter-button {
+    padding: 9px 12px;
   }
   .film-shot {
-    left: 6%;
-    width: 88%;
-    top: 18%;
-    height: 64%;
+    inset: 11% 6% 16%;
+    flex-direction: column;
     justify-content: center;
+    gap: 1svh;
   }
-  .shot0,
-  .shot4 {
+  .film-shot .film-copy {
+    width: 100%;
+  }
+  .projection:has(.flight-contact, .flight-intro):after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 33%, #08081765 54%, #07081666);
+    z-index: -1;
+  }
+  .flight-intro,
+  .flight-contact {
     justify-content: flex-end;
-  }
-  .film-shot:not(.shot0):not(.shot4) {
-    background: #07091999;
-    padding: 18px;
-    border-radius: 10px;
   }
   .film-shot h1,
   .film-shot h2 {
-    font-size: clamp(45px, min(13vw, 9svh), 96px);
+    font-size: clamp(42px, min(13vw, 8svh), 94px);
+  }
+  .film-shot h1 {
+    font-size: clamp(50px, min(15vw, 10svh), 94px);
   }
   .film-shot p {
     font-size: 16px;
-    margin: 15px 0 22px;
+    margin: 14px 0 18px;
+    line-height: 1.38;
+  }
+  .cue {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .flight-model {
+    width: min(82vw, 37svh);
+    flex-shrink: 0;
+  }
+  .studio-orbit {
+    width: min(32vw, 16svh);
+    flex-shrink: 0;
+  }
+  .projection:has(.flight-service, .flight-team):after {
+    background: linear-gradient(transparent 12%, #05071638 34%, #070817d6 60%);
   }
   .film-actions {
+    gap: 15px;
     font-size: 14px;
-    gap: 14px;
   }
   .film-actions button:first-child {
-    padding: 13px 18px;
+    padding: 13px 16px;
   }
-  .film-tabs {
-    gap: 6px;
-  }
-  .film-tabs button {
-    width: clamp(31px, 10vw, 48px);
-    height: clamp(31px, 10vw, 48px);
+  .explore-film {
+    margin-top: 10px;
+    font-size: 14px;
   }
   .credits > div {
-    padding: 12px 0;
+    gap: 10px;
+    padding: 10px 0;
   }
   .credits span {
     font-size: 12px;
@@ -290,55 +364,96 @@
     font-size: 16px;
   }
   .film-deck {
-    bottom: 3svh;
+    bottom: 2svh;
+  }
+  .timeline {
+    gap: 10px;
+    margin-top: 6px;
   }
   .film-caption {
     font-size: 12px;
-  }
-  .timeline {
-    gap: 13px;
-  }
-  .film-shot .feature {
-    position: static;
-    width: 100%;
-    margin-bottom: 12px;
-  }
-  .feature .cover img {
-    max-height: 16svh;
-  }
-  .feature .gallery .row:not(.viewer-controls, .between) {
-    display: none;
-  }
-  .film-shot.shot2:has(.feature) h2 {
-    font-size: 32px;
+    gap: 12px;
   }
 }
-@media (max-height: 690px) {
+@media (max-width: 360px) {
+  .film-nav .film-work {
+    display: none;
+  }
+  .film-actions {
+    gap: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 700px) {
+  .film-nav {
+    top: 2svh;
+  }
+  .film-nav .chapter-button {
+    padding: 8px 12px;
+  }
   .film-shot {
-    top: 15%;
-    height: 67%;
-    overflow-y: auto;
-    justify-content: safe center;
+    inset-block: 12% 16%;
   }
   .film-shot h1,
   .film-shot h2 {
-    font-size: clamp(36px, 9svh, 64px);
+    font-size: clamp(32px, 6.8svh, 52px);
   }
   .film-shot p {
-    margin: 10px 0 14px;
     font-size: 14px;
+    margin: 10px 0 12px;
   }
   .film-deck {
-    bottom: 1.5svh;
+    bottom: 1svh;
+  }
+  .timeline {
+    margin-top: 0;
+  }
+  .film-actions {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .film-actions button:first-child {
+    padding: 11px 14px;
   }
   .cue {
-    margin-bottom: 12px;
+    margin-bottom: 9px;
+    font-size: 13px;
   }
-  .shot2 .feature {
-    position: static;
-    max-width: 70%;
+  .credits > div {
+    padding: 6px 0;
   }
-  .feature .cover img {
-    max-height: 15vh;
+  .credits :is(i, img) {
+    width: 30px;
+    height: 30px;
+    font-size: 10px;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .flight-model {
+    width: 31svh;
+  }
+  .studio-orbit {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .film-nav {
+    top: 4px;
+  }
+  .film-shot {
+    inset: 14% 5% 21%;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .film-shot .film-copy {
+    width: 51%;
+  }
+  .flight-model,
+  .studio-orbit {
+    width: 35vw;
+  }
+  .film-caption,
+  .explore-film {
+    display: none;
   }
 }

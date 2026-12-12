@@ -118,11 +118,9 @@ try {
   ]) {
     const preview = await (await fetch(base + '/?theme=' + theme.toLowerCase())).text()
     assert.match(preview, new RegExp('class="public ' + theme + '"'))
-    if (theme !== 'Odyssey') {
-      assert.match(preview, /class="portfolio"/)
-      assert.match(preview, /Project details/)
-      assert.match(preview, /In-house/)
-    }
+    assert.match(preview, /class="portfolio"/)
+    assert.match(preview, /Project details/)
+    assert.match(preview, /In-house/)
     if (theme === 'Contour') {
       assert.match(preview, /Redraw/)
       assert.doesNotMatch(preview, /Line study/)
@@ -141,7 +139,9 @@ try {
       assert.doesNotMatch(preview, /Inside the mark/i)
     }
     if (theme === 'Odyssey') {
-      assert.match(preview, /Film position/)
+      assert.match(preview, /Film position.*id="work".*Selected projects/s)
+      assert.match(preview, /Next chapter/)
+      assert.doesNotMatch(preview, /Choose a service|Production notes/)
       assert.doesNotMatch(preview, /Inside the mark/i)
     }
     assert.equal((await guest('theme')).theme, 'Glacier')
@@ -240,6 +240,9 @@ try {
   await founder('publish', { ...work, id: posted.id, status: 'Published' })
   await guest(picture.slice(5))
   assert.match(await (await fetch(base)).text(), /Internal example/)
+  const odyssey = await (await fetch(base + '/?theme=Odyssey')).text()
+  assert.match(odyssey, /Film position.*id="work".*Internal example/s)
+  assert.doesNotMatch(odyssey, /In-house/)
   const contour = await (await fetch(base + '/?theme=Contour')).text()
   assert.match(contour, /href="#prints"/)
   assert.match(contour, /id="folds".*id="prints".*Internal example.*id="signatures"/s)

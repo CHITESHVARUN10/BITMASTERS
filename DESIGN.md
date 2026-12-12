@@ -29,13 +29,13 @@ Assembly gains a controlled arrival, alignment marks, a reset control, and a vie
 Replace the shared vertical template for these themes. Each edition owns its navigation and all its sections. The content API, project images, settings, accessibility controls and inquiry form stay shared.
 
     Odyssey    film title on left | eclipse above a flooded valley
-               playback, current time, scrubber and chapter menu
+               six Luna service scenes, founders and contact, then the project gallery
     Contour    large serif wordmark intersected by a flowing drawing
                illustrated services, published projects, signed founder index
     Grove      full pixel panorama with a bonsai, mountain and lakeside buildings
                illustrated destinations, field notes and a letter to the studio
 
-Odyssey uses Outfit in moonlight #FFF6E9 on shadow #0B0B14, amber #FFC885, copper #AE563D and midnight blue #0A1731. Let visitors scrub the continuous sequence using ordinary scroll, play it or jump to a chapter. The sky and ground move independently through depth.
+Odyssey uses Outfit in moonlight #FFF6E9 on shadow #0B0B14, amber #FFC885, copper #AE563D and midnight blue #0A1731. Let visitors scrub the continuous sequence using ordinary scroll, play it or jump to a chapter. The sky and ground move independently through depth. Follow a fictional lunar travel product from the booking website through the boarding pass, operations console, forecast, orbital model and automated confirmations. Use six seconds per scene and keep the project gallery in normal document flow beyond the last frame.
 
 Contour uses Bodoni Moda and Manrope on chalk #F8F7EE. Ink #1B1C20, ultramarine #2542CA, vermilion #FE5735 and leaf #348963 are drawn in fine, overlapping strokes. Carry the cover ink through six line engravings and three founder seals. Scroll changes the angle and separation of the drawn layers. Keep each description and inquiry link visible even when motion is off.
 
