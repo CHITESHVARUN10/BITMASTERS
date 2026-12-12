@@ -1,0 +1,86 @@
+.report {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.report summary {
+  font-size: 14px;
+}
+.review {
+  width: min(90%, 980px);
+  margin: auto;
+  padding: 45px 0 110px;
+  overflow-wrap: anywhere;
+}
+.review h1 {
+  font-size: clamp(42px, 6vw, 92px);
+  margin-bottom: 60px;
+  line-height: 1.05;
+}
+.review > p {
+  margin: 80px 0 14px;
+}
+.review section {
+  padding: 30px 0;
+  border-top: 1px solid var(--line);
+}
+.review p {
+  white-space: pre-wrap;
+  font-size: 18px;
+}
+.review figure {
+  margin: 12px 0 42px;
+}
+.compare {
+  position: relative;
+}
+.compare img {
+  display: block;
+  width: 100%;
+}
+.compare img + img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.review input {
+  accent-color: var(--accent);
+  padding: 0;
+}
+@media print {
+  .review {
+    padding: 0;
+  }
+  .review button,
+  .review input,
+  .review a.pill {
+    display: none;
+  }
+  .review section,
+  .review figure {
+    break-inside: avoid;
+  }
+  .compare {
+    display: flex;
+    flex-direction: row-reverse;
+  }
+  .compare img,
+  .compare img + img {
+    position: static;
+    clip-path: none !important;
+    width: 50%;
+    height: auto;
+    object-fit: contain;
+  }
+  .review p {
+    font-size: 12pt;
+  }
+  .review > p {
+    margin-top: 36px;
+  }
+  .review h1 {
+    margin-bottom: 24px;
+  }
+}

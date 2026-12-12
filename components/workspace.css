@@ -1,0 +1,386 @@
+.signin,
+.desk {
+  background: #f5f5f3;
+  min-height: 100svh;
+  color: #191a1b;
+}
+.signin {
+  display: grid;
+  place-items: center;
+  padding: 22px;
+}
+.signin > div {
+  background: white;
+  width: min(100%, 455px);
+  padding: clamp(22px, 4vw, 48px);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+}
+.signin h1 {
+  font-size: 42px;
+  line-height: 1.1;
+  margin-top: 60px;
+}
+.signin p,
+.desk p {
+  font-size: 14px;
+  font-weight: 500;
+}
+.signin form {
+  margin: 32px 0;
+}
+.signin .pill {
+  margin-top: 10px;
+  width: 100%;
+}
+.signin a:last-child {
+  font-size: 13px;
+}
+.desk {
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  align-items: start;
+  font-weight: 500;
+}
+.desk aside {
+  background: #fff;
+  border-right: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 20px;
+}
+.desk aside > .brand {
+  font-size: 24px;
+}
+.desk aside > .brand svg {
+  color: #f65b1a;
+}
+.desk aside > p {
+  margin: 8px 0 42px 46px;
+}
+.desk nav,
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+.desk nav button {
+  gap: 15px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.desk nav button:hover,
+.desk .selected {
+  background: #191a1b;
+  color: #fff;
+  opacity: 1;
+}
+.desk nav i,
+.swatch i {
+  height: 8px;
+  width: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.account {
+  margin-top: auto;
+  padding: 30px 12px 0;
+  overflow-wrap: anywhere;
+}
+.account p {
+  margin: 4px 0 20px;
+}
+.workspace {
+  width: min(100%, 1260px);
+  padding: 48px 5%;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+.desk h2 {
+  font-size: clamp(36px, 4vw, 64px);
+}
+.desk h3 {
+  font-size: 26px;
+  margin: 24px 0;
+}
+.desk h4 {
+  font: 600 21px var(--display);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.desk .heading {
+  margin-bottom: 40px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 18px 0;
+}
+.desk button:not(.pill, .activity, .projectrow),
+.desk a:not(.brand) {
+  font-size: 14px;
+}
+.desk button:disabled {
+  cursor: not-allowed;
+}
+.desk input[type='search'] {
+  width: min(100%, 320px);
+  border-radius: 40px;
+  margin: 0;
+  padding-left: 18px;
+}
+.card,
+.sheet,
+.empty,
+.metrics button,
+.stack {
+  border: 1px solid #15171917;
+  border-radius: 15px;
+  background: #fff;
+  padding: clamp(17px, 2vw, 32px);
+  margin: 16px 0;
+}
+.card .toolbar:first-child,
+.sheet .toolbar:first-child {
+  margin-top: 0;
+}
+.card .toolbar:last-child {
+  margin-bottom: 0;
+}
+.projectrow,
+.activity {
+  width: 100%;
+  display: flex;
+  text-align: left;
+  justify-content: space-between;
+}
+.projectrow > div {
+  flex: 1;
+  min-width: 0;
+}
+.activity {
+  display: block;
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+.activity p {
+  margin: 5px 0 0;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.metrics button {
+  margin: 0;
+  display: grid;
+  text-align: left;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+}
+.metrics strong {
+  font: 550 56px var(--display);
+  grid-column: 1;
+}
+.metrics svg {
+  grid-column: 2;
+  grid-row: 1;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 30px;
+  margin-top: 30px;
+}
+.stack {
+  gap: 20px;
+  align-items: flex-start;
+}
+.tag {
+  font-size: 12px;
+  border-radius: 40px;
+  background: #ffeadf;
+  color: #7c310f;
+  padding: 6px 12px;
+  font-weight: 700;
+}
+.copy {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  margin: 14px 0;
+}
+progress {
+  height: 10px;
+  width: 100%;
+  accent-color: var(--accent);
+}
+.projectrow progress {
+  width: 70%;
+  margin-right: 12px;
+}
+.gridform {
+  display: grid;
+  gap: 10px 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 24px 0;
+}
+.wide {
+  grid-column: 1/-1;
+}
+.line {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 2fr 0.7fr 1fr auto;
+  align-items: center;
+}
+.desk .pill {
+  min-height: 42px;
+  font-size: 14px;
+  padding: 0 18px;
+  gap: 9px;
+}
+.empty {
+  color: #666;
+  border: 1px dashed #bbb;
+  background: none;
+}
+.toast {
+  position: fixed;
+  z-index: 30;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94vw;
+  background: #1a1a1a;
+  color: white;
+  padding: 15px 23px;
+  box-shadow: 0 6px 20px #0002;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.toast[role='alert'] {
+  background: #962e13;
+}
+.toast button {
+  font-size: 22px;
+}
+.attachment img {
+  width: 100%;
+  max-height: 380px;
+  object-fit: contain;
+}
+.upload {
+  margin-bottom: 16px;
+}
+input[type='color'] {
+  padding: 2px;
+  height: 50px;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.check input {
+  width: auto;
+  margin: 0;
+}
+.swatch {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 20px;
+  border-radius: 12px;
+}
+.swatch[aria-pressed='true'] {
+  outline: 2px solid #262626;
+  outline-offset: 3px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+@media (max-width: 1000px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+  .metrics {
+    gap: 8px;
+  }
+  .metrics svg {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .desk {
+    display: block;
+  }
+  .desk aside {
+    position: static;
+    min-height: auto;
+    padding: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .desk aside > p {
+    display: none;
+  }
+  .account {
+    position: absolute;
+    right: 20px;
+    top: 26px;
+    padding: 0;
+  }
+  .account strong,
+  .account p {
+    display: none;
+  }
+  .desk nav {
+    flex-direction: row;
+    overflow-x: auto;
+    margin-top: 18px;
+  }
+  .workspace {
+    padding-top: 28px;
+  }
+  .gridform {
+    grid-template-columns: 1fr;
+  }
+  .metrics button {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: space-between;
+  }
+  .metrics strong {
+    font-size: 34px;
+  }
+  .metrics span {
+    font-size: 12px;
+  }
+  .desk h4 {
+    font-size: 19px;
+  }
+  .desk .heading {
+    margin-bottom: 25px;
+  }
+  .signin h1 {
+    font-size: 36px;
+  }
+}
+.payment {
+  margin: 18px 0;
+}
+.payment summary {
+  font-size: 14px;
+}

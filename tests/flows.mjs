@@ -1,0 +1,203 @@
+import { MongoMemoryServer } from 'mongodb-memory-server-core'
+import { MongoClient } from 'mongodb'
+import { spawn } from 'node:child_process'
+import { randomBytes, createHash } from 'node:crypto'
+import assert from 'node:assert/strict'
+import { setTimeout as wait } from 'node:timers/promises'
+const mongo = await MongoMemoryServer.create({ binary: { version: '8.0.12' } })
+const uri = mongo.getUri('test')
+const client = await new MongoClient(uri).connect()
+const port = String(35000 + Math.floor(Math.random() * 5000))
+const base = 'http://127.0.0.1:' + port
+const proc = spawn(
+  process.execPath,
+  ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', port],
+  {
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      MONGODB_URI: uri,
+      SITE_URL: base,
+      MAIL_USER: '',
+      MAIL_PASSWORD: '',
+      SMTP_HOST: '',
+      IMAP_HOST: '',
+    },
+  },
+)
+function agent() {
+  let cookie = ''
+  return async (path, body, status = 200) => {
+    const upload = body instanceof FormData
+    const r = await fetch(base + '/api/' + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { origin: base, cookie, ...(upload ? {} : { 'content-type': 'application/json' }) },
+      body: body ? (upload ? body : JSON.stringify(body)) : undefined,
+    })
+    if (r.headers.get('set-cookie')) cookie = r.headers.get('set-cookie').split(';')[0]
+    if (r.status !== status)
+      throw Error(path + ' ' + r.status + ' expected ' + status + ' ' + (await r.text()).slice(0, 180))
+    return r.headers.get('content-type').includes('json') ? r.json() : Buffer.from(await r.arrayBuffer())
+  }
+}
+try {
+  for (let i = 0; i < 40; i++) {
+    try {
+      if ((await fetch(base + '/portal')).ok) break
+    } catch {}
+    await wait(150)
+  }
+  const guest = agent(),
+    founder = agent(),
+    customer = agent(),
+    other = agent()
+  await guest('state', null, 401)
+  const invite = randomBytes(32).toString('hex'),
+    password = randomBytes(24).toString('hex')
+  await client
+    .db()
+    .collection('users')
+    .insertOne({
+      login: 'tester',
+      name: 'Test founder',
+      role: 'founder',
+      invite: createHash('sha256').update(invite).digest('hex'),
+      until: new Date(Date.now() + 300000),
+    })
+  await founder('claim', { invite, password, role: 'founder' })
+  await guest('claim', { invite, password, role: 'founder' }, 400)
+  await founder('logout', {})
+  await founder('state', null, 401)
+  await founder('login', { login: 'tester', password, role: 'founder' })
+  const email = 'client@example.test',
+    name = 'Test client'
+  await guest('inquiry', {
+    name,
+    email,
+    phone: '0000000000',
+    method: 'Email',
+    timing: 'evening',
+    body: 'Design a website',
+    url: '',
+    budget: '',
+    deadline: '',
+    type: 'Website',
+    company: '',
+  })
+  const state = await founder('state')
+  assert.equal(state.records[0].email, email)
+  const leadID = state.records[0]._id
+  const review = await founder('review', {
+    id: leadID,
+    business: 'Sample',
+    findings: 'Small text',
+    proposal: 'Increase font size',
+    timeline: 'One week',
+    before: '',
+    after: '',
+  })
+  const token = review.path.split('#')[1]
+  const presentation = await guest('presentation', { token })
+  assert.equal(presentation.findings, 'Small text')
+  assert.equal(presentation.email, undefined)
+  await founder('revoke', { id: leadID })
+  await guest('presentation', { token }, 403)
+  console.log('PASS review sharing and revocation')
+  await founder('site', { ...state.site, theme: 'Glacier' })
+  assert.match(await (await fetch(base)).text(), /Glacier/)
+  console.log('PASS login, account activation, sign-out, inquiry, public theme')
+  const projectData = {
+    title: 'Test website',
+    name,
+    client: email,
+    body: 'Website scope',
+    deadline: '',
+    owner: '',
+    url: '',
+    status: 'Design',
+    progress: 30,
+  }
+  const { id: project } = await founder('project', projectData)
+  const { id: second } = await founder('project', { ...projectData, client: 'other@example.test' })
+  for (const [who, p] of [
+    [customer, project],
+    [other, second],
+  ]) {
+    const { path } = await founder('invite', { project: p })
+    await who('claim', { invite: path.split('=')[1], password, role: 'client' })
+  }
+  const data = { project, type: 'Note', body: 'Confidential', owner: '', deadline: '', image: '' }
+  const upload = new FormData()
+  upload.append('file', new Blob([Buffer.from('89504e470d0a1a0a', 'hex')]), 'test.png')
+  upload.append('project', project)
+  const image = (await founder('upload', upload)).path
+  await founder('entry', { ...data, image })
+  await customer(image.slice(5), null, 403)
+  await customer('entry', { ...data, type: 'Message', image }, 403)
+  await customer('project', projectData, 403)
+  await customer('entry', data, 403)
+  await other('entry', { ...data, type: 'Message' }, 403)
+  await customer('entry', { ...data, type: 'Message', body: 'Hello' })
+  const { id } = await founder('entry', { ...data, image, type: 'Approval', body: 'Review layout' })
+  await customer(image.slice(5))
+  await other(image.slice(5), null, 403)
+  await other('decision', { id, approve: true }, 403)
+  await customer('decision', { id, approve: true })
+  assert.equal(
+    (await customer('state')).records.some((x) => x.status === 'Approved'),
+    true,
+  )
+  assert.equal(JSON.stringify(await customer('state')).includes('Confidential'), false)
+  assert.equal((await other('state')).records.length, 1)
+  console.log('PASS portal separation, private notes, protected uploads, messages and approvals')
+  const bill = await founder('bill', {
+    type: 'Invoice',
+    project,
+    title: 'Design',
+    lines: [{ item: 'Design', rate: 7500, qty: 2 }],
+    details: 'Transfer',
+    deadline: '',
+    tax: 0,
+    discount: 0,
+    paid: 12000,
+    tds: 1500,
+    body: 'Thank you',
+  })
+  await customer('pdf/' + bill.id, null, 403)
+  await founder('share', { id: bill.id })
+  const pdf = await customer('pdf/' + bill.id)
+  assert.equal(pdf.toString('ascii', 0, 4), '%PDF')
+  assert.equal((await customer('state')).records.find((x) => x.kind === 'bill').balance, 1500)
+  await other('pdf/' + bill.id, null, 403)
+  await founder('payment', { id: bill.id, amount: 1400, tds: 100, reference: 'Test transfer' })
+  await founder('payment', { id: bill.id, amount: 1, tds: 0, reference: '' }, 400)
+  const paid = (await customer('state')).records.find((x) => x.kind === 'bill')
+  assert.equal(paid.outstanding, 0)
+  assert.equal(paid.balance, 1500)
+  assert.equal(paid.payments.length, 1)
+  const galleryUpload = new FormData()
+  galleryUpload.append('file', upload.get('file'))
+  const picture = (await founder('upload', galleryUpload)).path
+  const work = {
+    title: 'Internal example',
+    type: 'Project',
+    category: 'Site',
+    body: 'QA',
+    credit: 'Test',
+    url: '',
+    image: '',
+    gallery: [picture],
+    status: 'Draft',
+  }
+  const posted = await founder('publish', work)
+  await guest(picture.slice(5), null, 403)
+  await founder('publish', { ...work, id: posted.id, status: 'Published' })
+  await guest(picture.slice(5))
+  assert.match(await (await fetch(base)).text(), /Internal example/)
+  console.log('PASS portfolio draft and published media')
+  console.log('PASS billing calculations, PDF and sharing rules')
+} finally {
+  proc.kill('SIGTERM')
+  await client.close()
+  await mongo.stop()
+}
