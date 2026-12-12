@@ -1,0 +1,62 @@
+# BitMasters
+
+An interactive studio website, private founder workspace and client portal. Next.js serves the React interface and Node.js API routes. MongoDB stores the shared data, Passport.js handles sign-in and Three.js renders the assembly.
+
+## Run your own copy
+
+Use Node.js 22.13 or newer and npm. The first start needs internet access for the MongoDB binary.
+
+```sh
+git clone --branch master https://github.com/CHITESHVARUN10/BITMASTERS.git
+cd BITMASTERS
+npm ci
+npm run dev
+```
+
+Open [the website](http://localhost:3000). No hosting account or environment file is needed for the local demo. Each clone has its own database. Development starts MongoDB on loopback port 27187 with persistent storage in `.local/mongo`. Stop development with Ctrl+C before restarting. Keep the database and all invitation files private.
+
+While the server is running, use a second terminal in the project folder.
+
+```sh
+npm run accounts
+```
+
+This creates three equal founder accounts. Open the URL in your own setup file on the machine running the server. Choose a password of at least 12 characters. Links expire after 24 hours and work once. You can sign in again at [Founder studio](http://localhost:3000/studio).
+
+| Founder | Login | Local setup file |
+| --- | --- | --- |
+| Pranav Sawant | pranav | `.local/pranav.txt` |
+| Chitesh Varun | chitesh | `.local/chitesh.txt` |
+| Mohammad Ali Sayyed | mohammad | `.local/mohammad.txt` |
+
+To replace an expired link or reset a password, run `npm run accounts -- chitesh` with the intended login. Claiming the replacement invalidates that founder’s previous sessions. Never commit setup files or share links in public issues. Local links only work against the corresponding local database.
+
+## Try the workflow
+
+1. Submit a project inquiry on the homepage. In the studio, open Inquiries and refresh. You can also add a prospect, write review findings and create a seven-day, revocable presentation. The review link is private to anyone who holds it. Use Print to save a PDF.
+2. Create a project with a test email. Double-check the address. Portal access is linked to that email across projects. Create a client invitation and open it in a separate browser profile so the client session stays separate. Repeat visits use [Client portal](http://localhost:3000/portal).
+3. Add a private note or task. Share a milestone, progress screenshot, handover or approval request. Only shared items appear in the client workspace. Uploaded files are limited to 4 MB each.
+4. Create a quotation, invoice or receipt from the project. Preview the downloaded PDF before sharing. The studio records manual payments and TDS amounts in INR. New payments update the portal balance and preserve the original PDF. Confirm billing details before real use.
+5. Publish work, partners or testimonials from Portfolio. Each project accepts a cover and five more images. Until projects are published the site shows an in-house study. Use Appearance for themes, accent, motion, availability, service descriptions, founder photos and portfolio URLs. Publish changes and reload the public page. Load a previous settings version and publish it to restore it.
+
+## Configuration
+
+Copy `.env.example` to `.env.local` only if you need overrides. Restart the server after configuration changes.
+
+- **Shared database** — Set MONGODB_URI to a MongoDB connection string including a database name. This skips the bundled development database. Run account provisioning against the intended database once.
+- **Site origin** — SITE_URL is the exact public origin with protocol and no trailing slash. Use HTTPS for deployment. Local development defaults to http://localhost:3000.
+- **Email** — Set MAIL_USER, MAIL_PASSWORD and the SMTP or IMAP hosts for a dedicated shared mailbox. Use credentials supported by that provider. Outgoing mail uses the company identity and records the signed-in founder. Sync imports the latest 50 messages per configured folder, skipping messages larger than 1 MB. It stores plain text and message identifiers. Optional SENT_FOLDER must match the server’s folder name. Sync is manual. There is no tracking pixel. Real delivery and synchronization require live credentials.
+- **Storage** — Images and documents are stored in MongoDB. Plan quotas, upload retention and backups before using real client data.
+
+## Verify
+
+```sh
+npm run build
+npm test
+```
+
+Tests launch the built server with an isolated temporary MongoDB instance and no mail credentials. They exercise account activation, login, inquiries, design publishing, review revocation, client isolation, protected files, approvals, billing and PDFs.
+
+## Deployment checklist
+
+Use a Node-capable host and persistent MongoDB. Run `npm run build` and `npm start` with the production environment. Configure the real origin, HTTPS, request limits and a trusted proxy that sets the client IP header. Keep secrets server-side. Test backups, recovery, email and access boundaries before onboarding clients. Localhost links and files do not deploy with Git. The application has no payment processor or revenue split.
