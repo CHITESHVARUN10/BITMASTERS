@@ -14,7 +14,7 @@ import {
 import Lab from './Lab'
 import Assembly from './Assembly'
 import { Brand, Mark } from './Mark'
-import { type Site, type Exhibit } from '@/lib/content'
+import { foreground, type Site, type Exhibit } from '@/lib/content'
 
 function Inquiry({ close, review }: { close: () => void; review: boolean }) {
   const [step, setStep] = useState(0),
@@ -199,7 +199,7 @@ function Gallery({ item }: { item: Exhibit }) {
   )
 }
 export default function Home({
-  site,
+  site: initial,
   work,
   quotes,
   partners,
@@ -214,6 +214,32 @@ export default function Home({
     [active, activate] = useState(0),
     [index, choose] = useState(0),
     [reveal, flip] = useState(false)
+  const [site, setSite] = useState(initial)
+  useEffect(() => {
+    if (modal) return
+    const controller = new AbortController()
+    const check = async () => {
+      if (document.hidden) return
+      try {
+        const response = await fetch('/api/theme', { cache: 'no-store', signal: controller.signal })
+        if (response.ok) {
+          const current = await response.json()
+          setSite((old) => (JSON.stringify(old) === JSON.stringify(current) ? old : current))
+        }
+      } catch {
+        /* Keep the last published theme while offline. */
+      }
+    }
+    const timer = setInterval(check, 30000)
+    document.addEventListener('visibilitychange', check)
+    window.addEventListener('focus', check)
+    return () => {
+      clearInterval(timer)
+      controller.abort()
+      document.removeEventListener('visibilitychange', check)
+      window.removeEventListener('focus', check)
+    }
+  }, [modal])
   const item = work[index]
   const cursor = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -224,7 +250,17 @@ export default function Home({
       }
     }
     if (site.cursor && site.motion) window.addEventListener('pointermove', move)
-    return () => window.removeEventListener('pointermove', move)
+    const hide = () => {
+      if (cursor.current) cursor.current.style.opacity = '0'
+    }
+    window.addEventListener('scroll', hide)
+    document.addEventListener('pointerleave', hide)
+    return () => {
+      hide()
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('scroll', hide)
+      document.removeEventListener('pointerleave', hide)
+    }
   }, [site])
   function start() {
     setMenu(false)
@@ -233,7 +269,7 @@ export default function Home({
   return (
     <main
       className={'public ' + site.theme + (site.motion ? '' : ' still')}
-      style={{ '--accent': site.accent } as CSSProperties}
+      style={{ '--accent': site.accent, '--contrast': foreground(site.accent) } as CSSProperties}
     >
       <div className="pointer" ref={cursor} />
       <div className="sequence" id="top">
@@ -253,7 +289,12 @@ export default function Home({
               <button className="pill" onClick={start}>
                 Let’s talk <ArrowUpRight size={18} />
               </button>
-              <button aria-label="Menu" className="mobile" onClick={() => setMenu(!menu)}>
+              <button
+                aria-label="Menu"
+                aria-expanded={menu}
+                className="mobile"
+                onClick={() => setMenu(!menu)}
+              >
                 {menu ? <X /> : <Menu />}
               </button>
             </div>
@@ -391,9 +432,9 @@ export default function Home({
           <div className="split">
             <h2>The studio</h2>
             <p>
-              We’re three engineers who earned our diplomas at Vidyalankar Polytechnic in Information
-              Technology. Now in our third year of engineering, we work directly with people and
-              businesses across India.
+              We earned our diplomas in Information Technology at Vidyalankar Polytechnic. Now in our
+              third year of BTech, the three of us started BitMasters to build dependable software for
+              people and businesses across India.
             </p>
           </div>
           <div className="members">

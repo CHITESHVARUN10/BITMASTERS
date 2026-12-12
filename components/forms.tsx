@@ -1,8 +1,8 @@
 'use client'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Plus, Trash2, ArrowRight } from 'lucide-react'
-import { defaults, type Site } from '@/lib/content'
-import { Brand } from './Mark'
+import { foreground, defaults, type Site } from '@/lib/content'
+import { Mark, Brand } from './Mark'
 export type RecordData = Record<string, any>
 export type Run = (
   action: string,
@@ -443,7 +443,7 @@ export function Appearance({ site, versions, run }: { site: Site; versions: Reco
       }}
     >
       <h3>Public appearance</h3>
-      <p>Choose a preset and publish it for everyone on their next page load.</p>
+      <p>Preview your changes here. Open pages pick up published settings within 30 seconds.</p>
       <div className="toolbar">
         {[
           ['Assembly', '#ff5b1a'],
@@ -508,6 +508,19 @@ export function Appearance({ site, versions, run }: { site: Site; versions: Reco
           />
         </label>
       </div>
+      <section className={'sample ' + draft.theme} aria-label="Theme preview">
+        <div>
+          <h4>
+            {draft.headline}
+            <span style={{ color: draft.accent }}>.</span>
+          </h4>
+          <p>{draft.intro}</p>
+          <span style={{ background: draft.accent, color: foreground(draft.accent) }}>
+            Start a project
+          </span>
+        </div>
+        <Mark />
+      </section>
       <h3>Founder profiles</h3>
       {draft.founders.map((f, i) => (
         <div key={i} className="gridform">

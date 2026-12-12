@@ -260,10 +260,11 @@ export default function Assembly({ accent, motion }: { accent: string; motion: b
           hero.style.setProperty('--out', String(clamp(1 - pull * 3)))
           hero.style.setProperty('--in', String(clamp((pull - 0.54) * 3)))
           hero.classList.toggle('inspect', pull > 0.46)
+          host.tabIndex = pull > 0.46 ? -1 : 0
           const target = expanded.current ? 1.08 : 0.32 + scroll * 0.76
           const ease = reduced ? 1 : 0.105
-          const tx = pitch + dy - scroll * 0.44,
-            ty = yaw + dx + scroll * 3.98
+          const tx = pitch + dy - scroll * 0.44 + pull * (0.55 - pitch - dy),
+            ty = yaw + dx + scroll * 3.98 + pull * (-0.67 - yaw - dx)
           rx += (tx - rx) * ease
           ry += (ty - ry) * ease
           spread += (target - spread) * ease
@@ -282,6 +283,21 @@ export default function Assembly({ accent, motion }: { accent: string; motion: b
           }
           if (!reduced && Math.abs(rx - tx) + Math.abs(ry - ty) + Math.abs(spread - target) > 0.0004)
             wake()
+        }
+        host.onkeydown = (e) => {
+          if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home'].includes(e.key)) return
+          e.preventDefault()
+          if (e.key === 'Home') {
+            yaw = -0.67
+            pitch = 0.55
+            dx = 0
+            dy = 0
+          }
+          if (e.key === 'ArrowRight') yaw += 0.22
+          if (e.key === 'ArrowLeft') yaw -= 0.22
+          if (e.key === 'ArrowUp') pitch = Math.min(1.4, pitch + 0.18)
+          if (e.key === 'ArrowDown') pitch = Math.max(-1.3, pitch - 0.18)
+          wake()
         }
         canvas.onpointerdown = (e) => {
           drag = true
@@ -318,6 +334,7 @@ export default function Assembly({ accent, motion }: { accent: string; motion: b
         resize.observe(host)
         wake()
         cleanup = () => {
+          host.onkeydown = null
           hero.removeAttribute('style')
           hero.classList.remove('inspect')
           window.removeEventListener('scroll', wake)
@@ -349,8 +366,9 @@ export default function Assembly({ accent, motion }: { accent: string; motion: b
       <div
         ref={mount}
         className="model"
-        role="img"
-        aria-label="BitMasters three-layer assembly. Drag to rotate."
+        role="group"
+        tabIndex={failed ? undefined : 0}
+        aria-label="BitMasters three-layer assembly. Drag or use arrow keys to rotate. Press Home to reset."
       >
         {failed && (
           <div className="backup">

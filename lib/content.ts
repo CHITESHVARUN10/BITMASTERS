@@ -53,3 +53,10 @@ export type Exhibit = {
   gallery: string[]
   credit: string
 }
+
+export function foreground(hex: string) {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((x) => (x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#050505' : '#fff'
+}

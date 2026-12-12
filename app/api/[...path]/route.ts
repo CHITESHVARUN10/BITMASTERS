@@ -35,6 +35,10 @@ async function handle(req: NextRequest) {
     files = d.collection('files')
   const now = new Date(),
     created = now.toISOString()
+  if (!post && action === 'theme') {
+    const config = await d.collection('sites').findOne({ current: true }, { projection: { data: 1 } })
+    return json(config?.data ?? defaults)
+  }
   const body = post && action !== 'upload' ? await req.json() : {}
   if (post && ['login', 'claim', 'inquiry'].includes(action)) {
     const bucket = hash(

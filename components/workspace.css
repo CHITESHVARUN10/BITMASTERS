@@ -384,3 +384,32 @@ summary {
 .payment summary {
   font-size: 14px;
 }
+.desk .sample {
+  padding: clamp(24px, 4vw, 55px);
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  align-items: center;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.desk .sample h4 {
+  white-space: pre-line;
+  font-size: clamp(32px, 4.5vw, 70px);
+  line-height: 0.97;
+  letter-spacing: -0.035em;
+}
+.sample svg {
+  width: 80%;
+  height: auto;
+  justify-self: center;
+}
+.sample div > span {
+  display: inline-block;
+  padding: 12px 19px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 36px;
+}

@@ -104,6 +104,7 @@ try {
   await guest('presentation', { token }, 403)
   console.log('PASS review sharing and revocation')
   await founder('site', { ...state.site, theme: 'Glacier' })
+  assert.equal((await guest('theme')).theme, 'Glacier')
   assert.match(await (await fetch(base)).text(), /Glacier/)
   console.log('PASS login, account activation, sign-out, inquiry, public theme')
   const projectData = {
