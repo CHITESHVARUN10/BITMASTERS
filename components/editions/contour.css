@@ -34,8 +34,7 @@
   margin-left: 7vw;
 }
 .typeset,
-.colophon,
-.leaf small {
+.colophon {
   font: 500 clamp(12px, 0.94vw, 18px) monospace;
   letter-spacing: 0.04em;
 }
@@ -119,7 +118,6 @@
   overflow-wrap: anywhere;
 }
 .printroom,
-.folds,
 .signatures,
 .endpaper {
   padding: 7vw var(--edge);
@@ -148,73 +146,62 @@
 .print-art:focus-within {
   transform: none;
 }
-.print-art .rosette {
-  width: 100%;
-  display: block;
-}
 .print-notes {
   max-width: 29em;
   min-width: 0;
-}
-.print-notes label {
-  display: grid;
-  grid-template-columns: 5em 1fr 2em;
-  align-items: center;
-  gap: 1em;
-  margin: 24px 0;
-}
-.print-notes input {
-  accent-color: var(--ink);
-  width: 100%;
-  padding: 0;
-  border: 0;
-  min-height: 24px;
 }
 .page-turn {
   width: 200px;
   margin-top: 40px;
 }
-.folds h2 {
-  font-style: italic;
-  margin-bottom: 5vw;
-}
-.leaf {
-  margin-left: 6vw;
-  border-top: 1px solid;
-  box-shadow: 0 -15px 22px -19px #332d193b;
-}
-.leaf:nth-child(3n) {
-  margin-left: 0;
-}
-.leaf:nth-child(3n + 1) {
-  margin-left: 3vw;
-}
-.leaf > button {
-  font: 450 clamp(25px, 4vw, 78px) var(--display);
-  width: 100%;
-  padding: 0.45em 0;
-  letter-spacing: -0.06em;
-  gap: 0.6em;
-  text-align: left;
-}
-.leaf > button svg {
-  margin-left: auto;
-  flex-shrink: 0;
-}
-.leaf:has([aria-expanded='true']) {
-  background: #eeeade;
-  padding: 0 3vw;
-}
-.leaf > div {
+.folio-heading {
+  margin: 0 var(--edge);
+  border-block: 1px solid;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 0 0 4vw;
-  animation: print-reveal 0.4s both;
+  gap: 24px;
+  padding: 1.6em 0;
 }
-.leaf p {
-  max-width: 34em;
+.folio-heading .typeset {
+  flex-shrink: 0;
+}
+.folio .folio-heading h2 {
+  font-size: clamp(32px, 4vw, 90px);
+  font-style: italic;
+  margin: 0;
+  text-align: right;
+}
+.ink-plate {
+  display: grid;
+  grid-template-columns: 55% 39%;
+  gap: 6%;
+  align-items: center;
+  padding: 3vw var(--edge);
+}
+.ink-plate:nth-child(odd) {
+  grid-template-columns: 39% 55%;
+}
+.ink-plate:nth-child(odd) canvas {
+  grid-area: 1 / 2;
+}
+.ink-plate canvas {
+  width: 112%;
+  margin-inline: -6%;
+  aspect-ratio: 660 / 540;
+}
+.folio .ink-plate h3 {
+  font-size: clamp(50px, 6.4vw, 140px);
+  line-height: 1.03;
+  margin: 0.28em 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.ink-plate p {
+  font-size: clamp(17px, 1.35vw, 26px);
+  max-width: 32em;
+  margin: 0 0 1.35em;
+  overflow-wrap: anywhere;
 }
 @keyframes print-reveal {
   from {
@@ -241,22 +228,32 @@
 .bylines h3 {
   font-size: clamp(26px, 2.45vw, 50px);
 }
-.bylines :is(.rosette, img) {
+.bylines :is(.founder-seal, img) {
   width: min(60%, 270px);
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: 50%;
   margin-bottom: 1em;
 }
+.founder-seal {
+  display: inline-grid;
+  place-items: center;
+  container-type: inline-size;
+}
+.founder-seal > * {
+  grid-area: 1 / 1;
+}
+.founder-seal em {
+  font: italic 450 15cqw var(--display);
+  letter-spacing: -0.08em;
+}
+.founder-seal svg {
+  width: 100%;
+}
 @supports (animation-timeline: view()) {
-  .bylines .rosette {
+  .Contour:not(.still) .bylines .rosette {
     animation: turn-print linear both;
     animation-timeline: view();
-  }
-  .leaf {
-    animation: print-reveal linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 80%;
   }
 }
 @keyframes turn-print {
@@ -325,7 +322,6 @@
     font-size: 11px;
   }
   .printroom,
-  .folds,
   .signatures,
   .endpaper {
     padding-block: 64px;
@@ -344,17 +340,31 @@
   .endpaper h2 {
     font-size: 14vw;
   }
-  .leaf > div {
+  .folio-heading {
+    gap: 12px;
+    padding: 1.2em 0;
+  }
+  .folio .folio-heading h2 {
+    font-size: 6.5vw;
+  }
+  .ink-plate,
+  .ink-plate:nth-child(odd) {
     display: block;
-    padding-bottom: 24px;
+    padding-block: 6vw 12vw;
   }
-  .leaf > button {
-    padding-block: 18px;
+  .ink-plate + .ink-plate {
+    border-top: 1px solid var(--line);
   }
-  .leaf {
-    margin-left: 0;
+  .ink-plate canvas {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto 5vw;
   }
-  .bylines :is(.rosette, img) {
+  .folio .ink-plate h3 {
+    font-size: clamp(38px, 12vw, 70px);
+  }
+  .bylines :is(.founder-seal, img) {
     width: 38vw;
   }
   .bylines > div {

@@ -31,13 +31,13 @@ Replace the shared vertical template for these themes. Each edition owns its nav
     Odyssey    film title on left | eclipse above a flooded valley
                playback, current time, scrubber and chapter menu
     Contour    large serif wordmark intersected by a flowing drawing
-               print folio, folded service sheets, signed founder index
+               illustrated services, published projects, signed founder index
     Grove      full pixel panorama with a bonsai, mountain and lakeside buildings
                illustrated destinations, field notes and a letter to the studio
 
 Odyssey uses Outfit in moonlight #FFF6E9 on shadow #0B0B14, amber #FFC885, copper #AE563D and midnight blue #0A1731. Let visitors scrub the continuous sequence using ordinary scroll, play it or jump to a chapter. The sky and ground move independently through depth.
 
-Contour uses Bodoni Moda and Manrope on chalk #F8F7EE. Ink #1B1C20, ultramarine #2542CA, vermilion #FE5735 and leaf #348963 are drawn in fine, overlapping strokes. Let the visitor redraw an edition and carry a single line through the book.
+Contour uses Bodoni Moda and Manrope on chalk #F8F7EE. Ink #1B1C20, ultramarine #2542CA, vermilion #FE5735 and leaf #348963 are drawn in fine, overlapping strokes. Carry the cover ink through six line engravings and three founder seals. Scroll changes the angle and separation of the drawn layers. Keep each description and inquiry link visible even when motion is off.
 
 Grove uses Silkscreen and Manrope, with sky #8BD3DA, cream #FFF3CE, jade #246357, plum #322743 and persimmon #F58352. Render at integer pixel resolution. Keep every destination reachable without relying on precise image clicks.
 

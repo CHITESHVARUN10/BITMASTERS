@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from 'react'
-import { ArrowRight, ArrowUpRight, ArrowDown, Plus, Minus, Shuffle, ArrowLeft } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ArrowDown, Shuffle, ArrowLeft } from 'lucide-react'
 import { Mark } from '../Mark'
+import ContourPrint from './ContourPrint'
 import Gallery from '../Gallery'
 import { type EditionProps, StudioDetails, studioStory, useMotion } from './shared'
 import '@fontsource-variable/bodoni-moda/standard.css'
@@ -78,29 +79,38 @@ function Ribbon({ print, follow }: { print: number; follow: boolean }) {
   )
 }
 
-function Rosette({ petals, twist, ink }: { petals: number; twist: number; ink: string }) {
+function Seal({ name, index, ink }: { name: string; index: number; ink: string }) {
+  const initials = name
+    .split(/\s+/)
+    .map((word) => word[0])
+    .join('')
+    .slice(0, 3)
   return (
-    <svg viewBox="-160 -160 320 320" className="rosette" aria-hidden>
-      <g stroke={ink} strokeWidth="1" fill="none">
-        {Array.from({ length: petals }, (_, i) => (
-          <ellipse
-            key={i}
-            rx={64 + twist * 0.51}
-            ry={twist}
-            cx={76 - twist * 0.45}
-            transform={'rotate(' + (360 * i) / petals + ')'}
-          />
-        ))}
-      </g>
-    </svg>
+    <div className="founder-seal" aria-hidden>
+      <svg viewBox="-160 -160 320 320" className="rosette">
+        <g stroke={ink} strokeWidth="1.35" fill="none">
+          {Array.from({ length: 96 }, (_, i) => {
+            const angle = (2 * Math.PI * i) / 96
+            const wave = Math.sin(angle * [5, 3, 8][index])
+            return (
+              <ellipse
+                key={i}
+                rx={34 + wave * 9}
+                ry={18 + wave * 12}
+                transform={`rotate(${(360 * i) / 96}) translate(${102 + wave * 9} 0) rotate(${wave * 50})`}
+              />
+            )
+          })}
+        </g>
+      </svg>
+      <em>{initials}</em>
+    </div>
   )
 }
 export default function Contour({ site, work, partners, quotes, inquire, review }: EditionProps) {
   const [print, draw] = useState(0),
-    [index, turn] = useState(0),
-    [active, fold] = useState(0)
-  const [lines, setLines] = useState(57),
-    [width, setWidth] = useState(39)
+    [index, turn] = useState(0)
+  const palette = [site.accent, ...inks.slice(1)]
   const item = work[index],
     motion = useMotion(site.motion)
   return (
@@ -112,9 +122,10 @@ export default function Contour({ site, work, partners, quotes, inquire, review 
             <Mark />
           </a>
           <div>
-            <a href="#prints">Work</a>
             <a href="#folds">Services</a>
+            {item && <a href="#prints">Work</a>}
             <a href="#signatures">People</a>
+            {!item && <a href="#contact">Contact</a>}
           </div>
           <a href="/portal">
             Client portal <ArrowUpRight size={16} />
@@ -133,7 +144,7 @@ export default function Contour({ site, work, partners, quotes, inquire, review 
           </button>
         </div>
         <div className="colophon">
-          <a href="#prints">
+          <a href="#folds">
             <ArrowDown size={17} />
             Open folio
           </a>
@@ -146,94 +157,73 @@ export default function Contour({ site, work, partners, quotes, inquire, review 
           </button>
         </div>
       </div>
-      <div className="printroom" id="prints">
-        <div className="typeset">I &nbsp; / &nbsp; {item ? 'Selected projects' : 'Studio study'}</div>
-        <div className="print-spread" key={index}>
-          <div className="print-art">
-            {item ? <Gallery item={item} /> : <Rosette petals={lines} twist={width} ink={inks[print]} />}
-          </div>
-          <div className="print-notes">
-            <h2>{item?.title || 'Line study'}</h2>
-            {item ? (
-              <>
-                <strong>{[item.category, item.credit].filter(Boolean).join(' · ')}</strong>
-                <p>{item.body}</p>
-                {item.url && (
-                  <a className="underline-ink" href={item.url} target="_blank" rel="noreferrer">
-                    Explore project <ArrowUpRight size={20} />
-                  </a>
-                )}
-                {work.length > 1 && (
-                  <div className="page-turn">
-                    <button
-                      aria-label="Previous project"
-                      onClick={() => turn((index + work.length - 1) % work.length)}
-                    >
-                      <ArrowLeft />
-                    </button>
-                    {index + 1} / {work.length}
-                    <button aria-label="Next project" onClick={() => turn((index + 1) % work.length)}>
-                      <ArrowRight />
-                    </button>
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <p>
-                  One oval, rotated around a point. Try changing the number of strokes and their width to
-                  draw your own print.
-                </p>
-                <label>
-                  Strokes{' '}
-                  <input
-                    type="range"
-                    min="5"
-                    max="108"
-                    value={lines}
-                    onChange={(e) => setLines(+e.target.value)}
-                  />
-                  {lines}
-                </label>
-                <label>
-                  Width{' '}
-                  <input
-                    type="range"
-                    min="6"
-                    max="78"
-                    value={width}
-                    onChange={(e) => setWidth(+e.target.value)}
-                  />
-                  {width}
-                </label>
-              </>
-            )}
+      <section id="folds" className="folds" aria-label="Services">
+        <div className="folio-heading">
+          <div className="typeset">I &nbsp; / &nbsp; Services</div>
+          <h2>{site.headline}</h2>
+        </div>
+        {site.services.map(([name, body], i) => (
+          <article className="ink-plate" key={i}>
+            <ContourPrint
+              plate={i}
+              ink={palette[(print + i) % 3]}
+              motion={motion}
+              cursor={site.cursor}
+            />
+            <div>
+              <div className="typeset">
+                <i style={{ background: palette[(print + i) % 3] }} /> Plate 0{i + 1} / 0
+                {site.services.length}
+              </div>
+              <h3>{name}</h3>
+              <p>{body}</p>
+              <button
+                onClick={() => inquire(i)}
+                className="underline-ink"
+                aria-label={'Discuss this service — ' + name}
+              >
+                Discuss this service <ArrowUpRight size={20} />
+              </button>
+            </div>
+          </article>
+        ))}
+      </section>
+      {item && (
+        <div className="printroom" id="prints">
+          <div className="typeset">II &nbsp; / &nbsp; Selected projects</div>
+          <div className="print-spread" key={index}>
+            <div className="print-art">
+              <Gallery item={item} />
+            </div>
+            <div className="print-notes">
+              <h2>{item.title}</h2>
+              <strong>{[item.category, item.credit].filter(Boolean).join(' · ')}</strong>
+              <p>{item.body}</p>
+              {item.url && (
+                <a className="underline-ink" href={item.url} target="_blank" rel="noreferrer">
+                  Explore project <ArrowUpRight size={20} />
+                </a>
+              )}
+              {work.length > 1 && (
+                <div className="page-turn">
+                  <button
+                    aria-label="Previous project"
+                    onClick={() => turn((index + work.length - 1) % work.length)}
+                  >
+                    <ArrowLeft />
+                  </button>
+                  {index + 1} / {work.length}
+                  <button aria-label="Next project" onClick={() => turn((index + 1) % work.length)}>
+                    <ArrowRight />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-      <div id="folds" className="folds">
-        <div className="typeset">II &nbsp; / &nbsp; Services</div>
-        <h2>{site.headline}</h2>
-        {site.services.map(([name, body], i) => (
-          <div key={i} className="leaf">
-            <button aria-expanded={active === i} onClick={() => fold(active === i ? -1 : i)}>
-              <small>0{i + 1}</small>
-              {name}
-              {active === i ? <Minus /> : <Plus />}
-            </button>
-            {active === i && (
-              <div>
-                <p>{body}</p>
-                <button onClick={() => inquire(i)} className="underline-ink">
-                  Discuss this service <ArrowUpRight />
-                </button>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+      )}
       <div className="signatures" id="signatures">
-        <div className="typeset">III &nbsp; / &nbsp; The people behind the work</div>
+        <div className="typeset">{item ? 'III' : 'II'} &nbsp; / &nbsp; The people behind the work</div>
         <h2>
           Signed by <em>three.</em>
         </h2>
@@ -244,7 +234,7 @@ export default function Contour({ site, work, partners, quotes, inquire, review 
               {image ? (
                 <img src={image} alt={name} />
               ) : (
-                <Rosette petals={[16, 41, 25][i]} twist={[29, 64, 10][i]} ink={inks[i]} />
+                <Seal name={name} index={i} ink={palette[(print + i) % 3]} />
               )}
               <h3>{name}</h3>
               <p>{field}</p>
@@ -257,7 +247,7 @@ export default function Contour({ site, work, partners, quotes, inquire, review 
           ))}
         </div>
       </div>
-      <div className="endpaper">
+      <div className="endpaper" id="contact">
         <div>
           <div className="typeset">
             {site.available ? 'Open for commissions' : 'Booking future work'}

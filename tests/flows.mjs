@@ -120,6 +120,10 @@ try {
     assert.match(preview, new RegExp('class="public ' + theme + '"'))
     if (theme === 'Contour') {
       assert.match(preview, /Redraw/)
+      assert.doesNotMatch(preview, /Line study|href="#prints"/)
+      assert.equal(preview.match(/class="ink-plate"/g)?.length, state.site.services.length)
+      assert.match(preview, /href="#folds"/)
+      assert.match(preview, /id="signatures"/)
       assert.doesNotMatch(preview, /Inside the mark/i)
     }
     if (theme === 'Grove') {
@@ -230,6 +234,9 @@ try {
   await founder('publish', { ...work, id: posted.id, status: 'Published' })
   await guest(picture.slice(5))
   assert.match(await (await fetch(base)).text(), /Internal example/)
+  const contour = await (await fetch(base + '/?theme=Contour')).text()
+  assert.match(contour, /href="#prints"/)
+  assert.match(contour, /id="folds".*id="prints".*Internal example.*id="signatures"/s)
   console.log('PASS portfolio draft and published media')
   console.log('PASS billing calculations, PDF and sharing rules')
 } finally {
