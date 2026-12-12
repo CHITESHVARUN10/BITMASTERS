@@ -309,64 +309,14 @@ footer h2 span {
   color: white;
   --gray: #c0c1c3;
 }
-.project,
 .split {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 7vw;
 }
-.project {
-  margin-top: 68px;
-  align-items: center;
-  grid-template-columns: 1.4fr 1fr;
-  animation: enter 0.6s both;
-}
-.project img {
-  width: 100%;
-  max-height: 620px;
-  object-fit: contain;
-}
-.project h3 {
-  font-size: clamp(36px, 4.2vw, 80px);
-  margin-top: 24px;
-}
-.project p,
 .split p {
   font-size: clamp(17px, 1.35vw, 22px);
   margin: 20px 0 32px;
-}
-.markStudy {
-  position: relative;
-  background: var(--accent);
-  aspect-ratio: 1.45;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.markStudy:hover {
-  opacity: 1;
-}
-.markStudy svg {
-  position: absolute;
-  width: 36%;
-  height: auto;
-  color: #171819;
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.markStudy svg:first-child {
-  clip-path: inset(0 0 66%);
-}
-.markStudy svg:nth-child(2) {
-  clip-path: inset(36% 0 32%);
-}
-.markStudy svg:last-child {
-  clip-path: inset(70% 0 0);
-}
-.unfold svg:first-child {
-  transform: translate(25%, -32%);
-}
-.unfold svg:last-child {
-  transform: translate(-25%, 32%);
 }
 .service {
   border-bottom: 1px solid var(--line);
@@ -676,7 +626,6 @@ textarea {
   .footline > a {
     display: none;
   }
-  .project,
   .split,
   .members {
     grid-template-columns: 1fr;
@@ -900,7 +849,6 @@ textarea {
 }
 .public .hot,
 .public .m1,
-.public .markStudy svg,
 .public .workType {
   color: var(--contrast);
 }
@@ -1089,15 +1037,4 @@ textarea {
   background: var(--accent);
   color: var(--contrast);
   opacity: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .public:not(.still) .markStudy {
-    perspective: 1100px;
-  }
-  .public:not(.still) .markStudy.unfold svg:first-child {
-    transform: translate(25%, -26%) rotateX(30deg) rotateY(-26deg) translateZ(55px);
-  }
-  .public:not(.still) .markStudy.unfold svg:last-child {
-    transform: translate(-27%, 26%) rotateX(-26deg) rotateY(-26deg) translateZ(55px);
-  }
 }

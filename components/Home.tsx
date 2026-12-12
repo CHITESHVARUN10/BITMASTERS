@@ -1,24 +1,14 @@
 'use client'
 import { useState, useEffect, useCallback, useRef, CSSProperties, FormEvent } from 'react'
-import {
-  ArrowUpRight,
-  ArrowDown,
-  ArrowRight,
-  Plus,
-  Minus,
-  X,
-  Menu,
-  ArrowLeft,
-  Check,
-} from 'lucide-react'
+import { ArrowUpRight, ArrowDown, ArrowRight, Plus, Minus, X, Menu, Check } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { type EditionProps } from './editions/shared'
 import Lab from './Lab'
-import Gallery from './Gallery'
+import Portfolio from './Portfolio'
 import Assembly from './Assembly'
 import Halo from './Halo'
 import Switch from './Switch'
-import { Brand, Mark } from './Mark'
+import { Brand } from './Mark'
 import { foreground, type Site, type Exhibit } from '@/lib/content'
 
 const editions: Record<string, React.ComponentType<EditionProps>> = {
@@ -205,7 +195,6 @@ export default function Home({
   const [menu, setMenu] = useState(false),
     [modal, setModal] = useState(''),
     [selectedService, activate] = useState(-1),
-    [index, choose] = useState(0),
     [reveal, flip] = useState(false)
   const active = Math.max(0, selectedService)
   const [collapsed, collapse] = useState(false)
@@ -239,7 +228,6 @@ export default function Home({
       window.removeEventListener('focus', check)
     }
   }, [modal, preview])
-  const item = work[index]
   const cursor = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const move = (e: PointerEvent) => {
@@ -372,72 +360,8 @@ export default function Home({
           </div>
           <section id="work" className="section night">
             <div className="wrap">
-              <div className="between row">
-                <h2>{item ? 'Selected work' : 'Inside the mark'}</h2>
-                {work.length > 1 && (
-                  <div className="row">
-                    <button
-                      aria-label="Previous project"
-                      onClick={() => choose((index + work.length - 1) % work.length)}
-                    >
-                      <ArrowLeft />
-                    </button>
-                    {index + 1} / {work.length}
-                    <button aria-label="Next project" onClick={() => choose((index + 1) % work.length)}>
-                      <ArrowRight />
-                    </button>
-                  </div>
-                )}
-              </div>
-              {item ? (
-                <article className="project" key={item._id}>
-                  <Gallery item={item} />
-                  <div>
-                    <small>{[item.category, item.credit].filter(Boolean).join(' / ')}</small>
-                    <h3>{item.title}</h3>
-                    <p>{item.body}</p>
-                    {item.url && (
-                      <a className="pill hot" href={item.url} target="_blank" rel="noreferrer">
-                        View project <ArrowUpRight />
-                      </a>
-                    )}
-                  </div>
-                </article>
-              ) : (
-                <article className="project">
-                  <button
-                    className={'markStudy ' + (reveal ? 'unfold' : '')}
-                    onClick={() => flip(!reveal)}
-                    aria-label={
-                      reveal ? 'Reassemble the BitMasters mark' : 'Separate the BitMasters mark'
-                    }
-                    aria-pressed={reveal}
-                  >
-                    <Mark />
-                    <Mark />
-                    <Mark />
-                  </button>
-                  <div>
-                    <small>In-house design study</small>
-                    <h3>
-                      Three parts.
-                      <br />
-                      One BitMasters.
-                    </h3>
-                    <p>
-                      Our symbol starts with three individual pieces, one for each engineer.{' '}
-                      {site.theme === 'Halo'
-                        ? 'The three loops of our sculpture follow the same idea.'
-                        : site.theme === 'Switch'
-                          ? 'Look for our mark above the six service keys.'
-                          : 'The same shapes form the machine on our homepage.'}
-                    </p>
-                    <button className="textlink" onClick={() => flip(!reveal)}>
-                      {reveal ? 'Bring together' : 'Take apart'} <ArrowUpRight size={18} />
-                    </button>
-                  </div>
-                </article>
-              )}
+              <h2>Selected work</h2>
+              <Portfolio work={work} />
             </div>
           </section>
           <section className="wrap section split" id="services">

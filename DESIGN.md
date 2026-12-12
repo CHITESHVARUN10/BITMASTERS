@@ -10,7 +10,7 @@ Porcelain #F6F6F4, graphite #191A1B, aluminium #B7BBC0, muted carbon #626466, sa
     scope / inquiry  |        machined base
     scroll           |       scene control
 
-Scroll pulls the layers apart, then the work stage takes over. Use one full-width project at a time. With no projects, demonstrate the interactive mark as an in-house study. Service selection changes the illustration. Three profiles lead to a short guided inquiry. Keep navigation direct and motion optional. Studio and portal use the same typography with task-focused screens.
+Scroll pulls the layers apart, then the work stage takes over. Use one full-width project at a time. When the portfolio is empty, show the three studio tools with illustrated product views. Service selection changes the illustration. Three profiles lead to a short guided inquiry. Keep navigation direct and motion optional. Studio and portal use the same typography with task-focused screens.
 
 ## Second design pass
 

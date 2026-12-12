@@ -164,13 +164,9 @@
   font-weight: 500;
   letter-spacing: -0.068em;
 }
-.Halo .markStudy,
 .Halo .workType,
 .Halo .gallery .cover {
   border-radius: 6vw;
-}
-.Halo .markStudy {
-  background: radial-gradient(ellipse at 50% 100%, #eefcff, var(--accent) 65%, #8064e6);
 }
 .Halo .studio {
   background: radial-gradient(ellipse at center bottom, #2d205d, transparent 78%);
@@ -378,7 +374,7 @@
 }
 .Switch .poster h1,
 .Switch section h2,
-.Switch .project h3,
+.Switch .portfolio h3,
 .Switch .monogram,
 .sample.Switch h4 {
   font-family: var(--poster);
@@ -508,22 +504,10 @@
   color: var(--contrast);
   --gray: var(--contrast);
 }
-.Switch .project .markStudy,
-.Switch .project .hot {
-  background: var(--paper);
-  color: var(--ink);
-}
-.Switch .project .markStudy svg {
-  color: var(--accent);
-}
-.Switch .markStudy,
 .Switch .gallery .cover {
   border: 2px solid var(--ink);
   border-radius: 18px;
   box-shadow: 6px 7px #15151b;
-}
-.Switch .project .hot {
-  box-shadow: 3px 4px var(--ink);
 }
 .Switch section h2,
 .Switch footer h2 {

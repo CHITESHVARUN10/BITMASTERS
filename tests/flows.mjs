@@ -118,9 +118,15 @@ try {
   ]) {
     const preview = await (await fetch(base + '/?theme=' + theme.toLowerCase())).text()
     assert.match(preview, new RegExp('class="public ' + theme + '"'))
+    if (theme !== 'Odyssey') {
+      assert.match(preview, /class="portfolio"/)
+      assert.match(preview, /Project details/)
+      assert.match(preview, /In-house/)
+    }
     if (theme === 'Contour') {
       assert.match(preview, /Redraw/)
-      assert.doesNotMatch(preview, /Line study|href="#prints"/)
+      assert.doesNotMatch(preview, /Line study/)
+      assert.match(preview, /href="#prints"/)
       assert.equal(preview.match(/class="ink-plate"/g)?.length, state.site.services.length)
       assert.match(preview, /href="#folds"/)
       assert.match(preview, /id="signatures"/)

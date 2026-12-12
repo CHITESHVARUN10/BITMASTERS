@@ -14,8 +14,7 @@
 }
 .binding,
 .binding > div,
-.colophon,
-.page-turn {
+.colophon {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -126,34 +125,6 @@
 .printroom {
   background: #eeeade;
 }
-.print-spread {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 7vw;
-  align-items: center;
-  margin-top: 4vw;
-  animation: print-reveal 0.45s both;
-}
-.print-art {
-  background: var(--paper);
-  box-shadow: 0 18px 30px -17px #302f2842;
-  padding: 4vw;
-  transform: rotate(-3deg);
-  transition: transform 0.6s;
-  min-width: 0;
-}
-.print-art:hover,
-.print-art:focus-within {
-  transform: none;
-}
-.print-notes {
-  max-width: 29em;
-  min-width: 0;
-}
-.page-turn {
-  width: 200px;
-  margin-top: 40px;
-}
 .folio-heading {
   margin: 0 var(--edge);
   border-block: 1px solid;
@@ -202,12 +173,6 @@
   max-width: 32em;
   margin: 0 0 1.35em;
   overflow-wrap: anywhere;
-}
-@keyframes print-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
 }
 .signatures {
   text-align: center;
@@ -326,10 +291,6 @@
   .endpaper {
     padding-block: 64px;
   }
-  .print-art {
-    margin: 8vw 2vw 0;
-  }
-  .print-spread,
   .bylines,
   .endpaper {
     grid-template-columns: 1fr;

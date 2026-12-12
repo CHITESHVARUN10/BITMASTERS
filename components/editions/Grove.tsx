@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Moon, Sun, ArrowUpRight, ArrowLeft, ArrowRight } from 'lucide-react'
-import Gallery from '../Gallery'
+import { Moon, Sun, ArrowUpRight, ArrowRight } from 'lucide-react'
+import Portfolio from '../Portfolio'
 import { useMotion, type EditionProps, StudioDetails, studioStory } from './shared'
 import { river } from './river'
 import { landscape } from './landscape'
@@ -141,10 +141,8 @@ function Garden({ night, move }: { night: boolean; move: boolean }) {
 }
 export default function Grove({ site, work, partners, quotes, inquire, review }: EditionProps) {
   const [night, toggle] = useState(false),
-    [index, select] = useState(0),
     [service, pick] = useState(0)
-  const motion = useMotion(site.motion),
-    item = work[index]
+  const motion = useMotion(site.motion)
 
   return (
     <div className={'garden' + (night ? ' moonlit' : '')}>
@@ -201,50 +199,7 @@ export default function Grove({ site, work, partners, quotes, inquire, review }:
                 </button>
               </>
             )}
-            {i === 1 &&
-              (item ? (
-                <div className="garden-work">
-                  {work.length > 1 && (
-                    <div className="row between">
-                      <button
-                        aria-label="Previous project"
-                        onClick={() => select((index + work.length - 1) % work.length)}
-                      >
-                        <ArrowLeft />
-                      </button>
-                      {index + 1} / {work.length}
-                      <button
-                        aria-label="Next project"
-                        onClick={() => select((index + 1) % work.length)}
-                      >
-                        <ArrowRight />
-                      </button>
-                    </div>
-                  )}
-                  <h2>{item.title}</h2>
-                  <Gallery key={item._id} item={item} />
-                  <p>{[item.category, item.credit].filter(Boolean).join(' · ')}</p>
-                  <p>{item.body}</p>
-                  {item.url && (
-                    <a className="pixel" href={item.url} target="_blank" rel="noreferrer">
-                      Visit project <ArrowUpRight size={18} />
-                    </a>
-                  )}
-                </div>
-              ) : (
-                <>
-                  <h2>Growing Grove</h2>
-                  <strong>Studio project · Interactive illustration</strong>
-                  <p>
-                    We drew this landscape in code. The lake mirrors the hills and pagoda, and the koi
-                    swim upstream as you follow the river.
-                  </p>
-                  <p>Switch between daylight and moonlight to see the garden change colour.</p>
-                  <button className="pixel peach" onClick={() => toggle(!night)}>
-                    {night ? 'Watch the sunrise' : 'Visit after dark'}
-                  </button>
-                </>
-              ))}
+            {i === 1 && <Portfolio work={work} />}
             {i === 2 && (
               <>
                 <h2>Meet the team</h2>

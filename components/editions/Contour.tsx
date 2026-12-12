@@ -1,8 +1,8 @@
 import { useRef, useEffect, useState } from 'react'
-import { ArrowRight, ArrowUpRight, ArrowDown, Shuffle, ArrowLeft } from 'lucide-react'
+import { ArrowUpRight, ArrowDown, Shuffle } from 'lucide-react'
 import { Mark } from '../Mark'
 import ContourPrint from './ContourPrint'
-import Gallery from '../Gallery'
+import Portfolio from '../Portfolio'
 import { type EditionProps, StudioDetails, studioStory, useMotion } from './shared'
 import '@fontsource-variable/bodoni-moda/standard.css'
 import '@fontsource-variable/bodoni-moda/standard-italic.css'
@@ -91,7 +91,7 @@ function Seal({ name, index, ink }: { name: string; index: number; ink: string }
         <g stroke={ink} strokeWidth="1.35" fill="none">
           {Array.from({ length: 96 }, (_, i) => {
             const angle = (2 * Math.PI * i) / 96
-            const wave = Math.sin(angle * [5, 3, 8][index])
+            const wave = Number(Math.sin(angle * [5, 3, 8][index]).toFixed(5))
             return (
               <ellipse
                 key={i}
@@ -108,11 +108,9 @@ function Seal({ name, index, ink }: { name: string; index: number; ink: string }
   )
 }
 export default function Contour({ site, work, partners, quotes, inquire, review }: EditionProps) {
-  const [print, draw] = useState(0),
-    [index, turn] = useState(0)
+  const [print, draw] = useState(0)
   const palette = [site.accent, ...inks.slice(1)]
-  const item = work[index],
-    motion = useMotion(site.motion)
+  const motion = useMotion(site.motion)
   return (
     <div className="folio" id="top">
       <div className="frontispiece">
@@ -123,9 +121,8 @@ export default function Contour({ site, work, partners, quotes, inquire, review 
           </a>
           <div>
             <a href="#folds">Services</a>
-            {item && <a href="#prints">Work</a>}
+            <a href="#prints">Work</a>
             <a href="#signatures">People</a>
-            {!item && <a href="#contact">Contact</a>}
           </div>
           <a href="/portal">
             Client portal <ArrowUpRight size={16} />
@@ -188,42 +185,12 @@ export default function Contour({ site, work, partners, quotes, inquire, review 
           </article>
         ))}
       </section>
-      {item && (
-        <div className="printroom" id="prints">
-          <div className="typeset">II &nbsp; / &nbsp; Selected projects</div>
-          <div className="print-spread" key={index}>
-            <div className="print-art">
-              <Gallery item={item} />
-            </div>
-            <div className="print-notes">
-              <h2>{item.title}</h2>
-              <strong>{[item.category, item.credit].filter(Boolean).join(' · ')}</strong>
-              <p>{item.body}</p>
-              {item.url && (
-                <a className="underline-ink" href={item.url} target="_blank" rel="noreferrer">
-                  Explore project <ArrowUpRight size={20} />
-                </a>
-              )}
-              {work.length > 1 && (
-                <div className="page-turn">
-                  <button
-                    aria-label="Previous project"
-                    onClick={() => turn((index + work.length - 1) % work.length)}
-                  >
-                    <ArrowLeft />
-                  </button>
-                  {index + 1} / {work.length}
-                  <button aria-label="Next project" onClick={() => turn((index + 1) % work.length)}>
-                    <ArrowRight />
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <section className="printroom" id="prints">
+        <div className="typeset">II &nbsp; / &nbsp; Selected projects</div>
+        <Portfolio work={work} />
+      </section>
       <div className="signatures" id="signatures">
-        <div className="typeset">{item ? 'III' : 'II'} &nbsp; / &nbsp; The people behind the work</div>
+        <div className="typeset">III &nbsp; / &nbsp; The people behind the work</div>
         <h2>
           Signed by <em>three.</em>
         </h2>
