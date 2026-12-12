@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { mark } from '@/lib/content'
-import { Rotate3D, Layers, Box } from 'lucide-react'
+import { Rotate3D, Layers, Box, RotateCcw } from 'lucide-react'
 
 export default function Assembly({ accent, motion }: { accent: string; motion: boolean }) {
   const mount = useRef<HTMLDivElement>(null),
@@ -191,6 +191,40 @@ export default function Assembly({ accent, motion }: { accent: string; motion: b
               p.add(pin)
             }
         }
+
+        // Etched signal paths and solder pads are visible as the board opens.
+        const tracks = painted(1024, 1024, (c) => {
+          c.strokeStyle = '#343841'
+          c.fillStyle = '#c5c7cb'
+          c.lineWidth = 4
+          for (let j = 0; j < 4; j++) {
+            c.save()
+            c.translate(512, 512)
+            c.rotate((j * Math.PI) / 2)
+            for (let i = 0; i < 16; i++) {
+              const x = i * 28 - 218,
+                y = 330 + (i % 4) * 23
+              c.beginPath()
+              c.moveTo(x * 0.83, -235)
+              c.lineTo(x * 0.83, -280)
+              c.lineTo(x, -303)
+              c.lineTo(x, -y)
+              c.stroke()
+              c.beginPath()
+              c.arc(x, -y, 7, 0, Math.PI * 2)
+              c.fill()
+              c.stroke()
+            }
+            c.restore()
+          }
+        })
+        const pcb = new T.Mesh(
+          new T.PlaneGeometry(3.34, 3.34),
+          new T.MeshBasicMaterial({ map: tracks, transparent: true, depthWrite: false }),
+        )
+        pcb.rotation.x = -Math.PI / 2
+        pcb.position.y = 0.34
+        base.add(pcb)
         for (let i = 0; i < 22; i++) {
           box(base, 0.04, 0.233, 0.026, 0.012, black, -1.39 + i * 0.084, 0, 1.805)
           box(top, 0.024, 0.16, 0.044, 0.011, dark, -1.81, 0, -1.32 + i * 0.076)
@@ -213,7 +247,8 @@ export default function Assembly({ accent, motion }: { accent: string; motion: b
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || !motion
         const hero = host.closest<HTMLElement>('.hero')!
         const sequence = hero.parentElement!
-        let frame = 0,
+        let previous = 0,
+          frame = 0,
           dx = 0,
           dy = 0,
           drag = false,
@@ -223,7 +258,8 @@ export default function Assembly({ accent, motion }: { accent: string; motion: b
           pitch = 0.55,
           rx = 0.55,
           ry = -0.67,
-          spread = 0.39,
+          spread = reduced ? 0.32 : 1.24,
+          entrance = reduced ? 0 : 1,
           visible = true,
           last = 0
         const resize = new ResizeObserver(() => {
@@ -262,37 +298,49 @@ export default function Assembly({ accent, motion }: { accent: string; motion: b
           hero.classList.toggle('inspect', pull > 0.46)
           host.tabIndex = pull > 0.46 ? -1 : 0
           const target = expanded.current ? 1.08 : 0.32 + scroll * 0.76
-          const ease = reduced ? 1 : 0.105
+          const elapsed = previous ? Math.max(0, t - previous) : 16
+          previous = t
+          const ease = reduced ? 1 : 1 - Math.exp(-elapsed / 145)
           const tx = pitch + dy - scroll * 0.44 + pull * (0.55 - pitch - dy),
             ty = yaw + dx + scroll * 3.98 + pull * (-0.67 - yaw - dx)
           rx += (tx - rx) * ease
           ry += (ty - ry) * ease
           spread += (target - spread) * ease
-          group.rotation.set(rx, ry, -0.13 + scroll * 0.13, 'ZXY')
+          entrance *= Math.exp(-elapsed / 210)
+          group.rotation.set(rx + entrance * 0.36, ry - entrance * 0.82, -0.13 + scroll * 0.13, 'ZXY')
+          top.rotation.y = entrance * 0.52
+          base.rotation.y = -entrance * 0.46
           mid.rotation.y = Math.sin(scroll * Math.PI) * 0.54
           top.position.y = 0.56 + spread
           base.position.y = -0.56 - spread
           group.scale.setScalar(1 - Math.max(0, spread - 0.4) * 0.125)
           if (
             !last ||
-            Math.abs(rx - tx) + Math.abs(ry - ty) + Math.abs(spread - target) > 0.0004 ||
+            entrance + Math.abs(rx - tx) + Math.abs(ry - ty) + Math.abs(spread - target) > 0.0004 ||
             reduced
           ) {
             renderer.render(scene, cam)
             last = t
           }
-          if (!reduced && Math.abs(rx - tx) + Math.abs(ry - ty) + Math.abs(spread - target) > 0.0004)
+          if (
+            !reduced &&
+            entrance + Math.abs(rx - tx) + Math.abs(ry - ty) + Math.abs(spread - target) > 0.0004
+          )
             wake()
+          else previous = 0
         }
+        const reset = () => {
+          yaw = -0.67
+          pitch = 0.55
+          dx = 0
+          dy = 0
+          wake()
+        }
+        host.addEventListener('resetview', reset)
         host.onkeydown = (e) => {
           if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home'].includes(e.key)) return
           e.preventDefault()
-          if (e.key === 'Home') {
-            yaw = -0.67
-            pitch = 0.55
-            dx = 0
-            dy = 0
-          }
+          if (e.key === 'Home') reset()
           if (e.key === 'ArrowRight') yaw += 0.22
           if (e.key === 'ArrowLeft') yaw -= 0.22
           if (e.key === 'ArrowUp') pitch = Math.min(1.4, pitch + 0.18)
@@ -334,6 +382,7 @@ export default function Assembly({ accent, motion }: { accent: string; motion: b
         resize.observe(host)
         wake()
         cleanup = () => {
+          host.removeEventListener('resetview', reset)
           host.onkeydown = null
           hero.removeAttribute('style')
           hero.classList.remove('inspect')
@@ -363,6 +412,12 @@ export default function Assembly({ accent, motion }: { accent: string; motion: b
   }, [accent, motion])
   return (
     <div className={'exhibit ' + (open ? 'expanded' : '')}>
+      <div className="reticle" aria-hidden>
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
       <div
         ref={mount}
         className="model"
@@ -399,6 +454,16 @@ export default function Assembly({ accent, motion }: { accent: string; motion: b
           {open ? <Box size={16} /> : <Layers size={16} />}
           {open ? 'Assemble' : 'Explode view'}
         </button>
+        {!failed && (
+          <button
+            className="resetview"
+            aria-label="Reset model rotation"
+            title="Reset rotation"
+            onClick={() => mount.current?.dispatchEvent(new Event('resetview'))}
+          >
+            <RotateCcw size={15} />
+          </button>
+        )}
       </div>
     </div>
   )
