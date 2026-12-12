@@ -1,15 +1,21 @@
 .garden {
+  isolation: isolate;
+  position: relative;
+  --lake: max(560px, 100svh);
+}
+.garden-top {
   position: relative;
   min-height: max(560px, 100svh);
-  background: #8bd3da;
+  margin-top: calc(-1 * var(--lake));
   isolation: isolate;
 }
 .garden canvas {
-  position: absolute;
-  inset: 0;
+  position: sticky;
+  display: block;
+  top: 0;
   z-index: -1;
   width: 100%;
-  height: 100%;
+  height: var(--lake);
   image-rendering: pixelated;
 }
 .garden-nav,
@@ -27,7 +33,7 @@
 }
 .pixel,
 .garden-map,
-.garden .edition-sheet {
+.garden .river-sign {
   color: #322743;
   background: #fff3ce;
   border-radius: 0;
@@ -96,16 +102,16 @@
   gap: 0;
   padding: 12px 0;
 }
-.garden-map button {
+.garden-map a {
   padding: 6px 2.3vw;
   justify-content: center;
   font: 400 clamp(15px, 1.2vw, 24px) var(--display);
   letter-spacing: -0.08em;
 }
-.garden-map button + button {
+.garden-map a + a {
   border-left: 2px solid #32274347;
 }
-.garden .edition-sheet {
+.garden .river-sign {
   max-width: 90vw;
   --paper: #fff3ce;
   --ink: #322743;
@@ -117,7 +123,7 @@
   border-bottom: 3px dashed #49395955;
   padding-bottom: 14px;
 }
-.garden .edition-sheet h2 {
+.garden .river-sign h2 {
   font:
     800 clamp(25px, 3vw, 42px) 'Manrope Variable',
     sans-serif;
@@ -147,12 +153,15 @@
 .garden-member p {
   margin: 3px 0;
 }
-.garden .edition-sheet > div > p {
+.garden .river-sign > div > p {
   margin: 24px 0;
 }
 @media (max-aspect-ratio: 106/100), (max-width: 740px) {
   .garden {
-    min-height: max(720px, 100svh);
+    --lake: max(720px, 100svh);
+  }
+  .garden-top {
+    min-height: var(--lake);
   }
   .garden-nav {
     top: 22px;
@@ -177,7 +186,7 @@
     bottom: 4svh;
     justify-content: space-evenly;
   }
-  .garden-map button {
+  .garden-map a {
     flex-direction: column;
     font-size: clamp(11px, 3vw, 18px);
     width: 25%;
@@ -191,5 +200,65 @@
 @media (min-aspect-ratio: 106/100) and (max-aspect-ratio: 14/10) and (min-width: 741px) {
   .garden-title {
     padding-top: 14vh;
+  }
+}
+.landing {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 9vh 7vw;
+  position: relative;
+}
+.landing:nth-of-type(even) {
+  justify-content: flex-end;
+}
+.river-sign {
+  width: min(49vw, 670px);
+  padding: clamp(24px, 3.1vw, 60px);
+  outline: 5px solid #9e5742;
+  outline-offset: 1px;
+  box-shadow:
+    0 10px 0 4px #312040,
+    0 20px 0 5px #12223248,
+    inset 0 0 0 6px #e5be84;
+  overflow-wrap: anywhere;
+  font-size: clamp(15px, 1.16vw, 19px);
+}
+.river-sign .sheetbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.river-sign h2 {
+  margin-bottom: 0.57em;
+}
+.river-sign .plant-list {
+  margin-bottom: 16px;
+  gap: 10px;
+}
+.river-sign .pixel {
+  margin-block: 10px;
+}
+.upstream {
+  margin-top: 28px;
+}
+@media (max-width: 920px) {
+  .landing {
+    padding: 12vh 6vw;
+  }
+  .river-sign {
+    width: min(100%, 565px);
+  }
+}
+@media (max-width: 420px) {
+  .river-sign {
+    padding: 20px;
+  }
+  .river-sign .plant-list {
+    gap: 7px;
+  }
+  .river-sign .plant-list button {
+    font-size: 13px;
+    padding: 8px;
   }
 }

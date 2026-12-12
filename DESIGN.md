@@ -40,3 +40,14 @@ Odyssey uses Outfit in moonlight #FFF6E9 on shadow #0B0B14, amber #FFC885, coppe
 Contour uses Bodoni Moda and Manrope on chalk #F8F7EE. Ink #1B1C20, ultramarine #2542CA, vermilion #FE5735 and leaf #348963 are drawn in fine, overlapping strokes. Let the visitor redraw an edition and carry a single line through the book.
 
 Grove uses Silkscreen and Manrope, with sky #8BD3DA, cream #FFF3CE, jade #246357, plum #322743 and persimmon #F58352. Render at integer pixel resolution. Keep every destination reachable without relying on precise image clicks.
+
+### Grove downstream
+
+Keep Silkscreen for signs and Manrope for text. The sky #8bd3da and plum #322743 continue into deep water #206880, lily green #9dbd45, blossom #ff9b99 and parchment #fff3ce. Separate popup destinations interrupted the landscape, so let a single river carry the visitor past left-aligned signs on alternating banks. The icon bar jumps directly to each landing.
+
+    mountains       bonsai
+    moss   waterfall  moss
+    workshop     koi ~~~~
+       ~~~ koi    archive
+    tea house     ~~~ koi
+      ~~~~ lilies  post office

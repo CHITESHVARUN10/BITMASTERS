@@ -70,5 +70,5 @@ With the local server running, choose [Assembly](http://localhost:3000/?theme=As
 - Switch has six shortcuts. Click a 3D key, tap a numbered button, or press 1–6 while the keypad is in view. Follow the resulting link to read about the service or open the inquiry form with that service selected.
 - Odyssey is a 42-second flight through five chapters. Scroll, play, drag the timeline or use the chapter menu. Reduced motion switches to still frames and removes autoplay controls.
 - Contour is a print folio. Redraw the cover, flip through projects and open a service sheet to start a brief. When there are no public projects, the folio features an adjustable line drawing.
-- Grove is a pixel landscape. Toggle day or night and use the illustrated toolbar to visit the workshop, archive, tea house and post office.
+- Grove is a pixel landscape. Toggle day or night, then scroll downstream or use the illustrated shortcuts to visit the workshop, archive, tea house and post office.
 - Published project screenshots open in a full-screen viewer. Swipe or use the arrow keys to change the image. Escape closes it.

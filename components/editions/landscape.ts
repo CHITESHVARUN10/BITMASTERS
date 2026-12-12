@@ -4,9 +4,9 @@ const round = Math.round
 const { sin, cos, abs, floor } = Math
 
 // Paint in whole pixels, keeping the tree and pagoda on separate shores.
-export function landscape(canvas: HTMLCanvasElement, night: boolean) {
+export function landscape(canvas: HTMLCanvasElement, night: boolean, aspect: number) {
   const ctx = canvas.getContext('2d')!
-  const aspect = canvas.clientWidth / canvas.clientHeight
+
   const narrow = aspect < 1.06
   const h = (canvas.height = narrow ? 390 : 270),
     w = (canvas.width = Math.max(1, round(h * aspect)))

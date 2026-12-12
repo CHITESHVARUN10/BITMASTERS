@@ -124,6 +124,10 @@ try {
     }
     if (theme === 'Grove') {
       assert.match(preview, /Visit the garden/)
+      for (const id of ['services', 'work', 'team', 'contact']) {
+        assert.ok(preview.includes('href="#' + id + '"'))
+        assert.ok(preview.includes('id="' + id + '"'))
+      }
       assert.doesNotMatch(preview, /Inside the mark/i)
     }
     if (theme === 'Odyssey') {
