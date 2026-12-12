@@ -484,6 +484,7 @@ export function Editor({
 
 export function Appearance({ site, versions, run }: { site: Site; versions: RecordData[]; run: Run }) {
   const [draft, set] = useState(site)
+  const selected = presets[names.find((x) => x === draft.theme) ?? 'Assembly']
   const preset = (theme: string, accent: string) => set({ ...draft, theme, accent })
   return (
     <form
@@ -513,14 +514,23 @@ export function Appearance({ site, versions, run }: { site: Site; versions: Reco
         ))}
       </div>
       <div className="gridform">
-        <label>
-          Accent
-          <input
-            type="color"
-            value={draft.accent}
-            onChange={(e) => set({ ...draft, accent: e.target.value })}
-          />
-        </label>
+        <div>
+          <label>
+            Accent · {draft.accent}
+            <input
+              type="color"
+              value={draft.accent}
+              onChange={(e) => set({ ...draft, accent: e.target.value })}
+            />
+          </label>
+          <button
+            type="button"
+            disabled={draft.accent.toLowerCase() === selected.accent}
+            onClick={() => set({ ...draft, accent: selected.accent })}
+          >
+            Restore default accent ({selected.accent})
+          </button>
+        </div>
         <div>
           {(['motion', 'cursor', 'available'] as const).map((k) => (
             <label className="check" key={k}>
@@ -572,7 +582,7 @@ export function Appearance({ site, versions, run }: { site: Site; versions: Reco
         <Mark />
       </section>
       <div className="toolbar between">
-        <p>{presets[names.find((x) => x === draft.theme) ?? 'Assembly'].description}</p>
+        <p>{selected.description}</p>
         <a
           href={'/?theme=' + draft.theme + '&accent=' + draft.accent.slice(1)}
           target="_blank"
