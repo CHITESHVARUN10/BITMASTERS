@@ -2,6 +2,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Plus, Trash2, ArrowRight } from 'lucide-react'
 import { foreground, defaults, type Site } from '@/lib/content'
+import { names, presets } from '@/lib/themes'
 import { Mark, Brand } from './Mark'
 export type RecordData = Record<string, any>
 export type Run = (
@@ -445,19 +446,15 @@ export function Appearance({ site, versions, run }: { site: Site; versions: Reco
       <h3>Public appearance</h3>
       <p>Preview your changes here. Open pages pick up published settings within 30 seconds.</p>
       <div className="toolbar">
-        {[
-          ['Assembly', '#ff5b1a'],
-          ['Nocturne', '#ffab42'],
-          ['Glacier', '#68ccec'],
-        ].map(([t, a]) => (
+        {names.map((t) => (
           <button
             className={'swatch ' + t}
             key={t}
             type="button"
             aria-pressed={t === draft.theme}
-            onClick={() => preset(t, a)}
+            onClick={() => preset(t, presets[t].accent)}
           >
-            <i style={{ background: a }} />
+            <i style={{ background: presets[t].accent }} />
             {t}
           </button>
         ))}
@@ -521,6 +518,16 @@ export function Appearance({ site, versions, run }: { site: Site; versions: Reco
         </div>
         <Mark />
       </section>
+      <div className="toolbar between">
+        <p>{presets[names.find((x) => x === draft.theme) ?? 'Assembly'].description}</p>
+        <a
+          href={'/?theme=' + draft.theme + '&accent=' + draft.accent.slice(1)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open full theme preview ↗
+        </a>
+      </div>
       <h3>Founder profiles</h3>
       {draft.founders.map((f, i) => (
         <div key={i} className="gridform">

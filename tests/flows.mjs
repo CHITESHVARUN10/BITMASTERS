@@ -106,7 +106,17 @@ try {
   await founder('site', { ...state.site, theme: 'Glacier' })
   assert.equal((await guest('theme')).theme, 'Glacier')
   assert.match(await (await fetch(base)).text(), /Glacier/)
-  console.log('PASS login, account activation, sign-out, inquiry, public theme')
+  for (const theme of ['Assembly', 'Nocturne', 'Glacier', 'Halo']) {
+    const preview = await (await fetch(base + '/?theme=' + theme.toLowerCase())).text()
+    assert.match(preview, new RegExp('class="public ' + theme + '"'))
+    assert.equal((await guest('theme')).theme, 'Glacier')
+    await founder('site', { ...state.site, theme })
+    assert.equal((await guest('theme')).theme, theme)
+    await founder('site', { ...state.site, theme: 'Glacier' })
+  }
+  await founder('site', { ...state.site, theme: 'Unknown' }, 400)
+  assert.match(await (await fetch(base + '/?theme=Unknown')).text(), /class="public Glacier"/)
+  console.log('PASS login, account activation, sign-out, inquiry, theme previews and publication')
   const projectData = {
     title: 'Test website',
     name,

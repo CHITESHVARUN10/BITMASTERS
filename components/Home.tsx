@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import Lab from './Lab'
 import Assembly from './Assembly'
+import Halo from './Halo'
 import { Brand, Mark } from './Mark'
 import { foreground, type Site, type Exhibit } from '@/lib/content'
 
@@ -200,11 +201,13 @@ function Gallery({ item }: { item: Exhibit }) {
 }
 export default function Home({
   site: initial,
+  preview,
   work,
   quotes,
   partners,
 }: {
   site: Site
+  preview: boolean
   work: Exhibit[]
   quotes: Exhibit[]
   partners: Exhibit[]
@@ -216,7 +219,7 @@ export default function Home({
     [reveal, flip] = useState(false)
   const [site, setSite] = useState(initial)
   useEffect(() => {
-    if (modal) return
+    if (modal || preview) return
     const controller = new AbortController()
     const check = async () => {
       if (document.hidden) return
@@ -239,7 +242,7 @@ export default function Home({
       document.removeEventListener('visibilitychange', check)
       window.removeEventListener('focus', check)
     }
-  }, [modal])
+  }, [modal, preview])
   const item = work[index]
   const cursor = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -272,7 +275,7 @@ export default function Home({
       style={{ '--accent': site.accent, '--contrast': foreground(site.accent) } as CSSProperties}
     >
       <div className="pointer" ref={cursor} />
-      <div className="sequence" id="top">
+      <div className={site.theme === 'Halo' ? 'sculpture' : 'sequence'} id="top">
         <section className="hero">
           <header className="wrap">
             <Brand />
@@ -299,50 +302,56 @@ export default function Home({
               </button>
             </div>
           </header>
-          <div className="stage wrap">
-            <div className="lead">
-              <div className="available">
-                <b />
-                {site.available ? 'Available for new projects' : 'Booking future projects'}
+          {site.theme === 'Halo' ? (
+            <Halo site={site} start={start} />
+          ) : (
+            <>
+              <div className="stage wrap">
+                <div className="lead">
+                  <div className="available">
+                    <b />
+                    {site.available ? 'Available for new projects' : 'Booking future projects'}
+                  </div>
+                  <h1 onDoubleClick={() => flip(!reveal)}>
+                    {site.headline}
+                    <span>.</span>
+                  </h1>
+                  <p>{site.intro}</p>
+                  <div className="row buttons">
+                    <button className="pill hot" onClick={start}>
+                      Start a project <ArrowUpRight size={21} />
+                    </button>
+                    <a href="#work">
+                      Our work <ArrowDown size={17} />
+                    </a>
+                  </div>
+                </div>
+                <div className="cutaway" aria-hidden>
+                  <div>
+                    <span>01</span> Interface
+                  </div>
+                  <div>
+                    <span>02</span> Logic
+                  </div>
+                  <div>
+                    <span>03</span> Infrastructure
+                  </div>
+                </div>
+                <Assembly accent={site.accent} motion={site.motion} />
               </div>
-              <h1 onDoubleClick={() => flip(!reveal)}>
-                {site.headline}
-                <span>.</span>
-              </h1>
-              <p>{site.intro}</p>
-              <div className="row buttons">
-                <button className="pill hot" onClick={start}>
-                  Start a project <ArrowUpRight size={21} />
-                </button>
+              <div className="wrap footline">
                 <a href="#work">
-                  Our work <ArrowDown size={17} />
+                  <span className="scroll">
+                    <ArrowDown size={16} />
+                  </span>
+                  Scroll to explore
                 </a>
+                <span className="spec">
+                  <i /> {reveal ? 'Three minds. One machine.' : 'Fig. 01 — The Assembly'}
+                </span>
               </div>
-            </div>
-            <div className="cutaway" aria-hidden>
-              <div>
-                <span>01</span> Interface
-              </div>
-              <div>
-                <span>02</span> Logic
-              </div>
-              <div>
-                <span>03</span> Infrastructure
-              </div>
-            </div>
-            <Assembly accent={site.accent} motion={site.motion} />
-          </div>
-          <div className="wrap footline">
-            <a href="#work">
-              <span className="scroll">
-                <ArrowDown size={16} />
-              </span>
-              Scroll to explore
-            </a>
-            <span className="spec">
-              <i /> {reveal ? 'Three minds. One machine.' : 'Fig. 01 — The Assembly'}
-            </span>
-          </div>
+            </>
+          )}
         </section>
       </div>
       <section id="work" className="section night">
@@ -397,8 +406,10 @@ export default function Home({
                   One BitMasters.
                 </h3>
                 <p>
-                  Our symbol starts with three individual pieces, one for each engineer. The same shapes
-                  form the machine on our homepage.
+                  Our symbol starts with three individual pieces, one for each engineer.{' '}
+                  {site.theme === 'Halo'
+                    ? 'The three loops of our sculpture follow the same idea.'
+                    : 'The same shapes form the machine on our homepage.'}
                 </p>
                 <button className="textlink" onClick={() => flip(!reveal)}>
                   {reveal ? 'Bring together' : 'Take apart'} <ArrowUpRight size={18} />

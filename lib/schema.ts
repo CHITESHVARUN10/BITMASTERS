@@ -1,3 +1,4 @@
+import { names } from './themes'
 import { z } from 'zod'
 export const text = z.string().trim().max(6000)
 const required = text.min(1)
@@ -21,7 +22,7 @@ export const inquiry = z.object({
   deadline: text,
 })
 export const site = z.object({
-  theme: z.enum(['Assembly', 'Nocturne', 'Glacier']),
+  theme: z.enum(names),
   accent: z.string().regex(/^#[0-9a-f]{6}$/i),
   motion: z.boolean(),
   available: z.boolean(),
