@@ -2,6 +2,8 @@
 import { useEffect, useState, useRef } from 'react'
 import {
   LayoutGrid,
+  Sun,
+  Moon,
   Inbox,
   Folder,
   Mail,
@@ -70,6 +72,32 @@ function Attachment({ path }: { path: string }) {
   )
 }
 export default function Workspace({ admin }: { admin: boolean }) {
+  const [dark, setDark] = useState(false)
+  useEffect(() => {
+    if (!admin) return
+    let mode
+    try {
+      mode = localStorage.getItem('studio-mode')
+    } catch {}
+    setDark(mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
+  }, [admin])
+  const toggle = admin && (
+    <button
+      type="button"
+      className="studio-mode"
+      aria-label="Dark mode"
+      aria-pressed={dark}
+      title={dark ? 'Use light mode' : 'Use dark mode'}
+      onClick={() => {
+        setDark(!dark)
+        try {
+          localStorage.setItem('studio-mode', dark ? 'light' : 'dark')
+        } catch {}
+      }}
+    >
+      {dark ? <Sun size={19} /> : <Moon size={19} />}
+    </button>
+  )
   const [state, setState] = useState<RecordData | null>(null),
     [ready, setReady] = useState(false),
     [invite, setInvite] = useState(''),
@@ -171,21 +199,24 @@ export default function Workspace({ admin }: { admin: boolean }) {
   )
   if (!ready)
     return (
-      <div className="signin">
+      <div className={dark ? 'signin studio-dark' : 'signin'}>
         <Brand />
       </div>
     )
   if (!state)
     return (
       <>
-        <Login run={run} invite={invite} admin={admin} />
+        <div className={dark ? 'studio-dark' : ''}>
+          <Login run={run} invite={invite} admin={admin} />
+          {toggle}
+        </div>
         {alerts}
       </>
     )
   const logout = () => run('logout', {}, () => location.reload())
   if (admin !== (state.user.role === 'founder'))
     return (
-      <div className="signin">
+      <div className={dark ? 'signin studio-dark' : 'signin'}>
         <div>
           <Brand />
           <p>This session belongs to a different workspace.</p>
@@ -536,7 +567,7 @@ export default function Workspace({ admin }: { admin: boolean }) {
     )
   }
   return (
-    <main className="desk">
+    <main className={dark ? 'desk studio-dark' : 'desk'}>
       <aside>
         <Brand />
         <p>{admin ? 'Founder studio' : 'Client portal'}</p>
@@ -563,6 +594,7 @@ export default function Workspace({ admin }: { admin: boolean }) {
       <div className="workspace">
         <div className="toolbar between heading">
           <h2>{p?.title || tab}</h2>
+          {toggle}
           <button
             aria-label="Refresh"
             onClick={() => {

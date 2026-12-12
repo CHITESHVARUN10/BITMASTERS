@@ -413,3 +413,59 @@ summary {
   font-weight: 700;
   border-radius: 36px;
 }
+
+.studio-mode {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  justify-content: center;
+  margin-left: auto;
+  background: var(--paper);
+  color: var(--ink);
+}
+.signin + .studio-mode {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.studio-dark {
+  color-scheme: dark;
+  --ink: #f5f6f7;
+  --paper: #202227;
+  --gray: #bec2cb;
+  --line: #ffffff30;
+}
+.studio-dark:is(.desk, .signin),
+.studio-dark .signin {
+  background: #141519;
+  color: var(--ink);
+}
+.studio-dark :is(.signin > div, aside, .card, .stack, .sheet, .metrics button) {
+  background: var(--paper);
+  border-color: var(--line);
+}
+.studio-dark :is(input, select, textarea) {
+  background: #16181c;
+  border-color: #51555e;
+  color: var(--ink);
+}
+.studio-dark :is(.empty, input::placeholder) {
+  color: var(--gray);
+}
+.studio-dark nav :is(button:hover, .selected) {
+  background: #363941;
+  color: white;
+}
+.studio-dark .tag {
+  background: #502d1c;
+  color: #ffbf9a;
+}
+.studio-dark .swatch[aria-pressed='true'] {
+  outline-color: #f5f6f7;
+}
+.studio-dark .Assembly {
+  --paper: #f6f6f4;
+  --ink: #191a1b;
+  --gray: #606165;
+}
