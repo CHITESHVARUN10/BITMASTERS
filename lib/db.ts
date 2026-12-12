@@ -45,7 +45,7 @@ export async function published() {
             image: x.image,
             gallery: x.gallery || [],
             url: x.url,
-            credit: x.credit,
+            credit: type === 'Project' && x.soloFounder ? '' : x.credit,
           }) as Exhibit,
       )
   return {

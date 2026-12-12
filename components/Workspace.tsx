@@ -751,6 +751,7 @@ export default function Workspace({ admin }: { admin: boolean }) {
                   <h4>{r.title}</h4>
                   <p>
                     {r.type} · {r.status}
+                    {r.soloFounder && ' · Individual project by ' + r.soloFounder}
                   </p>
                 </div>{' '}
                 Edit

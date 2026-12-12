@@ -237,6 +237,20 @@ try {
   const contour = await (await fetch(base + '/?theme=Contour')).text()
   assert.match(contour, /href="#prints"/)
   assert.match(contour, /id="folds".*id="prints".*Internal example.*id="signatures"/s)
+  await founder('publish', {
+    ...work,
+    id: posted.id,
+    status: 'Published',
+    soloFounder: 'Private owner',
+    credit: 'Private credit',
+  })
+  const saved = (await founder('state')).records.find((r) => r._id === posted.id)
+  assert.equal(saved.soloFounder, 'Private owner')
+  const page = await (await fetch(base)).text()
+  assert.match(page, /Internal example/)
+  assert.doesNotMatch(page, /Private owner|Private credit|soloFounder/)
+  await founder('publish', { ...work, id: posted.id, status: 'Published' })
+  assert.equal((await founder('state')).records.find((r) => r._id === posted.id).soloFounder, '')
   console.log('PASS portfolio draft and published media')
   console.log('PASS billing calculations, PDF and sharing rules')
 } finally {

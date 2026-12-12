@@ -76,6 +76,7 @@ export const publish = z.object({
   image,
   gallery: z.array(image).max(5).default([]),
   credit: text,
+  soloFounder: text.default(''),
   url,
   status: z.enum(['Draft', 'Published']),
 })
