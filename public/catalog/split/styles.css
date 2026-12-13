@@ -59,8 +59,8 @@ nav svg,footer svg{width:1.1em;height:auto}
 nav button:last-child{border-bottom:1.5px solid;padding-bottom:5px}
 nav button:hover,footer button:hover{color:var(--ice)}
 .pitch{padding:4cqw 0}
-h1,h2{font-size:12.7cqw;line-height:.83;font-weight:550;letter-spacing:-.081em;margin-left:-.05em}
-h1{letter-spacing:-.057em;line-height:.88}
+h1,h2{font-size:9.6cqw;line-height:.83;font-weight:550;letter-spacing:-.081em;margin-left:-.05em}
+h1{letter-spacing:-.052em;line-height:.96}
 h1 span{display:block;transform-origin:0 50%}
 h1 span:last-child{transform:translateX(var(--run,0));font-style:italic}
 .pitch p{max-width:23em;margin:2.6cqw 0 2cqw;font-size:clamp(16px,1.8cqw,32px);line-height:1.28;text-shadow:0 2px 8px #000}
@@ -162,7 +162,7 @@ footer button{margin-left:auto}
   .race{background-position:66% top;background-size:auto 73%;background-repeat:no-repeat}
   .race:after{background:linear-gradient(0deg,var(--dark) 28%,transparent 66%,#0005),linear-gradient(90deg,#0005,transparent)}
   .pitch{padding:61cqw 0 3cqw}
-  h1{font-size:21cqw}
+  h1{font-size:17.9cqw}
   .pitch p{margin:6cqw 0;max-width:21em}
   .meta{font-size:11px}
   .meta svg{width:12%}
