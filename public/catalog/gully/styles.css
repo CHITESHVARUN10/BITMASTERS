@@ -1,0 +1,189 @@
+/* ==========================================================================
+   Gully Market (demo) — styles
+   Design plan (frontend-design pass):
+   - Palette: butter #fff4d8, lane teal #103f36, tomato #bd3826, mango #ffc944,
+     receipt paper #fffdf5. Colours come straight from the painted street.
+   - Type: Fraunces (soft, wonky, optical size 92) for shop-sign lettering;
+     Outfit for everything people read or tap.
+   - Memorable moment: the painted lane whose three doors open the order pad.
+     Everything else stays quiet, flat and sentence-case.
+   - Sizes use container-query units (cqw) so the layout scales with the page
+     itself; a single 640px container breakpoint handles phones (360px+).
+   ========================================================================== */
+
+/* Fonts are bundled locally (see fonts/LICENSE.txt). */
+@font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url(fonts/outfit-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-weight:100 900;font-display:swap;src:url(fonts/fraunces-latin-full-normal.woff2) format("woff2")}
+
+/* ---- Reset and shared helpers ------------------------------------------ */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body,h1,h2,h3,p,fieldset,dl,ul,ol,blockquote{margin:0}
+body{background:#fff4d8}
+ul,ol{padding:0;list-style:none}
+fieldset{border:0;padding:0;min-width:0}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:none;padding:0;cursor:pointer;touch-action:manipulation}
+button,summary,a{transition:transform .2s,color .2s,background-color .2s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+summary{cursor:pointer}
+:focus-visible{outline:3px solid #1481fd;outline-offset:3px}
+[hidden]{display:none!important}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- Demo bar: always visible, says this is not a real business -------- */
+.demo-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:7px 14px;background:#0d2f28;color:#fff4d8;font:500 13px/1.3 Outfit,sans-serif}
+.demo-tag{background:#ffc944;color:#103f36;font-weight:700;border-radius:99px;padding:2px 10px}
+.demo-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo-link{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;padding:4px 2px}
+.demo-link:hover{color:#ffc944}
+
+/* ---- Page shell --------------------------------------------------------- */
+.site{container-type:inline-size;overflow:clip;position:relative;line-height:1.42;--ink:#103f36;--red:#bd3826;--cream:#fff4d8;--gold:#ffc944;background:var(--cream);color:var(--ink);font-family:Outfit,sans-serif}
+.site p{text-wrap:pretty}
+.site svg{flex-shrink:0}
+.site h1,.site h2,.site h3{text-wrap:balance}
+.site button,.site summary,.site h1,.site h2{line-height:1.05}
+
+header,footer,header b,.slip{display:flex;align-items:center;gap:.4em}
+header,footer{padding:1.7cqw 4.4cqw;font-size:clamp(14px,1.28cqw,23px);font-weight:600;gap:2em}
+header b{font-size:clamp(22px,2.1cqw,40px);margin-right:auto;letter-spacing:-.05em;gap:.3em}
+:is(header,footer,.slip) svg{width:1.15em;height:auto}
+.solid{background:var(--ink);color:var(--cream);padding:.95em 1.42em;border-radius:60px;font-weight:600}
+.solid:hover:not(:disabled){background:var(--red);transform:rotate(-2deg)}
+.ghost{padding:.9em 1.2em;border-radius:60px;border:2px solid currentColor;font-weight:600}
+.ghost:hover{background:#103f3614}
+
+/* Shop-sign lettering */
+h1,h2,.doors button,h3{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 85,"WONK" 1,"opsz" 92;font-weight:760;letter-spacing:-.058em;word-spacing:.14em}
+
+/* ---- Awning hero ---------------------------------------------------------- */
+.awning{text-align:center;padding:1.5cqw 3cqw 2.4cqw}
+h1{font-size:9.05cqw;color:var(--red);line-height:1;display:flex;align-items:center;justify-content:center;gap:.23em}
+h1 svg{width:.4em;fill:none;stroke:var(--gold);stroke-width:7;stroke-linecap:round}
+h1 svg:last-child{transform:scaleX(-1)}
+.awning p{font-size:clamp(16px,1.78cqw,32px);margin:.55em auto;letter-spacing:-.022em;max-width:36em}
+.invite{font-size:clamp(15px,1.3cqw,24px);font-weight:650;margin-top:.6em;padding:.4em}
+.invite span{display:inline-block;font-size:1.35em;vertical-align:middle;margin-left:.15em}
+
+/* ---- Painted street with three doors --------------------------------------- */
+.street{position:relative;height:43cqw;overflow:clip;background:#452918;isolation:isolate}
+.paint{position:absolute;inset:-4% 0;background:url(assets/street.webp) center 52%/cover;transform:translateY(var(--dy,0))}
+/* Scalloped awning edges at top and bottom of the painting */
+.street:before,.street:after{content:'';position:absolute;z-index:2;top:-1px;width:100%;height:1.25cqw;background:radial-gradient(ellipse 51% 100% at 50% 0,var(--cream) 98%,transparent) center top/2.5cqw 100% repeat-x;pointer-events:none}
+.street:after{top:auto;bottom:-1px;transform:rotate(180deg)}
+.doors{display:flex;position:absolute;inset:0}
+.doors button{width:33.333%;position:relative;isolation:isolate;font-size:clamp(14px,2.1cqw,40px);letter-spacing:-.035em;padding-top:28cqw;display:flex;justify-content:center;align-items:center;color:var(--ink)}
+.doors button:before,.doors button:after{content:'';position:absolute;width:8.1em;height:2.1em;z-index:-1;background:var(--cream);border-radius:80px;box-shadow:0 4px 0 var(--ink),0 8px 18px #311a1444;border:2px solid var(--ink);transition:background .3s}
+.doors button:after{height:.8em;width:.8em;box-shadow:none;border-radius:50%;background:var(--gold);transform:translateY(-2.05em);outline:4px solid #fff8}
+.doors button:is(:hover,:focus-visible):before{background:var(--gold)}
+.doors button:is(:hover,:focus-visible):after{transform:translateY(-2.05em) scale(1.32)}
+
+/* ---- Counter: shop tabs, order pad and slip ---------------------------------- */
+:is(section,form){padding:7cqw 8cqw;font-size:clamp(16px,1.48cqw,25px)}
+.shops{display:flex;justify-content:center;gap:.25em;margin:0 0 4cqw}
+.shops button{padding:.75em 1.3em;border-radius:99px;font-weight:600}
+.shops button:hover{background:#ffc94466}
+.shops button[aria-pressed=true]{background:var(--gold)}
+.counter,#lane{display:grid;grid-template-columns:1.15fr 1fr;gap:8cqw;align-items:start}
+h2{font-size:5.1cqw;line-height:.99;margin-bottom:.35em}
+.order .blurb{max-width:32em}
+.open-chip{display:inline-flex;align-items:center;gap:.5em;margin-top:.9em;font-size:.88em;font-weight:600}
+.open-chip:before{content:'';width:.7em;height:.7em;border-radius:50%;background:#2a9d5c;box-shadow:0 0 0 3px #2a9d5c33}
+.open-chip.closed:before{background:var(--red);box-shadow:0 0 0 3px #bd382633}
+.order fieldset{margin-top:1.25em}
+legend{font-weight:700;margin-bottom:.5em}
+fieldset button{padding:.62em .9em;border:1px solid currentColor;border-radius:2em;margin:0 .4em .45em 0;font-size:.94em}
+fieldset button:hover{background:#ffc94455}
+fieldset button[aria-pressed=true]{color:var(--cream);background:var(--ink)}
+fieldset button small{opacity:.75;margin-left:.35em;font-size:.85em}
+.extras{display:flex;flex-wrap:wrap;gap:1.2em 2em;align-items:flex-end;margin-top:1.4em}
+.qty{display:flex;align-items:center;gap:.4em;font-weight:700}
+.qty-label{margin-right:.4em}
+.step{width:2.4em;height:2.4em;border-radius:50%;border:2px solid var(--ink);font-size:1em;font-weight:700;display:grid;place-items:center}
+.step:hover:not(:disabled){background:var(--gold)}
+.qty-value{min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.note{display:flex;flex-direction:column;gap:.35em;font-weight:700;flex:1;min-width:13em}
+.note input{padding:.7em .9em;border:2px solid var(--ink);border-radius:12px;background:#fffdf5;font-weight:400;font-size:max(16px,1em)}
+
+/* Paper order slip with zig-zag edge */
+.receipt{background:#fffdf5;padding:3.2cqw;transform:rotate(2deg);filter:drop-shadow(0 10px 16px #6e391524);position:relative}
+.receipt:after{content:'';position:absolute;bottom:-10px;left:0;width:100%;height:11px;background:linear-gradient(135deg,#fffdf5 50%,transparent 51%) 0 0/20px 100%,linear-gradient(225deg,#fffdf5 50%,transparent 51%) 0 0/20px 100%}
+.slip{justify-content:space-between;border-bottom:2px dashed #103f3666;padding-bottom:1em;margin-bottom:1.3em;font-weight:600}
+.slip svg{color:var(--red)}
+h3{font-size:1.65em;line-height:1.12}
+.lines{margin:.9em 0 .6em}
+.lines div{display:flex;justify-content:space-between;gap:1em;padding:.35em 0;border-bottom:1px dotted #103f3655}
+.lines dt{opacity:.8}
+.lines dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.hint{background:#ffc94455;border-radius:10px;padding:.6em .8em;font-size:.9em;margin:.5em 0}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;margin:.8em 0 1.1em}
+.total strong{font-family:Fraunces,serif;font-variation-settings:"SOFT" 85,"WONK" 1,"opsz" 92;font-size:1.9em;letter-spacing:-.05em;color:var(--red)}
+.slip-actions{display:flex;flex-wrap:wrap;gap:.6em}
+.slip-actions button{font-size:.92em}
+small{display:block;margin-top:.9em}
+.status{display:block;min-height:1.6em;margin-top:8px;font-size:14px}
+.manual{display:block;width:100%;margin-top:8px;padding:.6em;background:#fff;border:1px solid var(--ink);border-radius:8px;font-size:16px}
+.placed-summary{margin:.7em 0 1em}
+.tracker{display:grid;gap:.5em;margin:1em 0;counter-reset:s}
+.tracker li{display:flex;align-items:center;gap:.7em;padding:.55em .8em;border-radius:12px;border:2px dashed #103f3655;font-weight:600;opacity:.6}
+.tracker li:before{content:'';width:1.1em;height:1.1em;border-radius:50%;border:2px solid currentColor;flex-shrink:0}
+.tracker li.done{opacity:1;border-style:solid;border-color:#2a9d5c}
+.tracker li.done:before{background:#2a9d5c;border-color:#2a9d5c;box-shadow:inset 0 0 0 3px #fffdf5}
+.tracker li.now{opacity:1;border-style:solid;border-color:var(--ink);background:#ffc94455}
+.tracker li.now:before{background:var(--gold)}
+.tracker-msg{min-height:3em;margin-bottom:1em}
+
+/* ---- Lane (dark section) --------------------------------------------------- */
+#lane,footer{color:var(--cream);background:var(--ink)}
+#lane h2{color:var(--gold)}
+#lane p{margin:.8em 0;max-width:34em}
+#lane h3{font-size:1.3em;margin-bottom:.5em}
+.clock{font-weight:600;color:var(--gold)}
+details{border-top:1px solid #fff6}
+summary{padding:1em 0;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';float:right}
+details[open] summary:after{content:'−'}
+details p{margin-top:0}
+.hours li{display:flex;justify-content:space-between;gap:1em;padding:.45em 0}
+.hours li.open-now{color:var(--gold);font-weight:600}
+
+/* ---- Suggestion form ---------------------------------------------------------- */
+.enquiry{text-align:center;background:var(--gold)}
+textarea{display:block;width:100%;resize:vertical;font-size:max(16px,1em);max-width:31em;padding:1em;margin:1.4em auto .3em;border:2px solid var(--ink);border-radius:15px;background:var(--cream)}
+.count{max-width:31em;margin:0 auto 1.2em;text-align:right;font-size:.8em;opacity:.7}
+.enquiry .solid:hover:not(:disabled){background:var(--red)}
+.chalk{max-width:31em;margin:1.6em auto 0;padding:1.4em;background:var(--ink);color:var(--cream);border-radius:14px;text-align:left}
+.chalk h3{font-size:1.3em;color:var(--gold)}
+.chalk blockquote{margin:.8em 0;padding-left:1em;border-left:3px solid var(--gold);overflow-wrap:anywhere;font-style:italic}
+.chalk .ghost{margin-top:.5em}
+.chalk .ghost:hover{background:#fff2}
+
+footer{gap:.4em;padding-block:2em}
+footer button{margin-left:auto}
+
+/* ---- Phones ---------------------------------------------------------------------- */
+@container(max-width:640px){
+  header{padding-block:18px;gap:4px}
+  header button:not(.solid){display:none}
+  header .solid{padding:12px}
+  .awning{padding:6cqw 0 7cqw}
+  h1{font-size:11cqw}
+  h1 svg{display:none}
+  .awning p{width:84%;font-size:17px}
+  .street{height:62cqw}
+  .paint{inset:0;background-size:110% 100%;transform:none}
+  .doors button{font-size:3.75cqw;padding-top:40cqw}
+  :is(section,form){padding:12cqw 6cqw}
+  .counter,#lane{grid-template-columns:1fr;gap:10cqw}
+  .shops{font-size:14px;margin-bottom:9cqw}
+  .shops button{padding:.8em 2.8cqw}
+  h2{font-size:10.3cqw}
+  .receipt{padding:7cqw;margin:0 3cqw 2em}
+  .slip-actions button{flex:1 1 auto}
+}
+@media(max-width:420px){.demo-text{display:none}.demo-link{margin-left:auto}}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.paint{transform:none!important}}

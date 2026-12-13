@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gully Market — one lane, three shops, one order counter (Demo)</title>
+<meta name="description" content="A fictional neighbourhood marketplace demo: order a cake from the bakehouse, book a cycle repair or reserve a plant. Nothing is sold or sent.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+  Gully Market is a self-contained DEMO. Every shop, price, name and order number
+  is invented. Nothing on this page is sent over the network or stored.
+-->
+<div class="demo-bar" role="region" aria-label="Demo notice">
+  <span class="demo-tag">Demo</span>
+  <span class="demo-text">Fictional shops. Nothing is sold, sent or saved.</span>
+  <a class="demo-link" href="/#catalog"><span aria-hidden="true">←</span> Catalog</a>
+</div>
+
+<main class="site" id="top">
+  <header>
+    <b>
+      <svg width="32" height="32" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M10 3H30Q40 3 37 11L36 13H7ZM6 16H33Q42 16 38 26H3ZM2 29H34Q32 38 23 38H0Z"/></svg>
+      Gully Market
+    </b>
+    <button type="button" data-go="street">The lane</button>
+    <button type="button" data-go="lane">Shop hours</button>
+    <button type="button" class="solid" data-go="counter">Start an order</button>
+  </header>
+
+  <div class="awning">
+    <h1>
+      <svg viewBox="0 0 43 60" aria-hidden="true"><path d="M39 21L22 4M28 33L4 27M31 45L12 53"/></svg>
+      Your lane, delivered.
+      <svg viewBox="0 0 43 60" aria-hidden="true"><path d="M39 21L22 4M28 33L4 27M31 45L12 53"/></svg>
+    </h1>
+    <p>Gully Market is one order counter for the bakehouse, cycle works and nursery on Phoolwala Lane, Matunga. Order in the morning, collect on your way home.</p>
+    <button type="button" class="invite" data-go="street">Pick a shop to start <span aria-hidden="true">↓</span></button>
+  </div>
+
+  <div class="street" id="street">
+    <div class="paint" role="img" aria-label="A painted lane: a red bakehouse with a striped awning, a teal cycle repair shop with a yellow bicycle outside and a plant nursery under a green awning, all below flowering balconies"></div>
+    <div class="doors">
+      <button type="button" aria-label="Order from Gulmohar Bakehouse">Bakehouse</button>
+      <button type="button" aria-label="Book Kaka Cycle Works">Cycle works</button>
+      <button type="button" aria-label="Reserve from Hariyali Nursery">Nursery</button>
+    </div>
+  </div>
+
+  <section id="counter" aria-labelledby="counter-title">
+    <div class="shops" role="group" aria-label="Choose a shop">
+      <button type="button">Bakehouse</button>
+      <button type="button">Cycle works</button>
+      <button type="button">Nursery</button>
+    </div>
+    <div class="counter">
+      <div class="order">
+        <h2 id="counter-title"></h2>
+        <p class="blurb"></p>
+        <span class="open-chip" aria-live="polite"></span>
+        <div class="choices"></div>
+        <div class="extras">
+          <div class="qty" role="group">
+            <span class="qty-label"></span>
+            <button type="button" class="step" data-step="-1" aria-label="One fewer">−</button>
+            <output class="qty-value" aria-live="polite">1</output>
+            <button type="button" class="step" data-step="1" aria-label="One more">+</button>
+          </div>
+          <label class="note"><span class="note-label"></span>
+            <input type="text" maxlength="24" autocomplete="off">
+          </label>
+        </div>
+      </div>
+
+      <!-- Order slip: three views share one card (building → placed → done) -->
+      <div class="receipt" aria-live="polite">
+        <div class="slip">
+          <svg width="32" height="32" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M10 3H30Q40 3 37 11L36 13H7ZM6 16H33Q42 16 38 26H3ZM2 29H34Q32 38 23 38H0Z"/></svg>
+          <span class="slip-kind">Demo order slip</span>
+        </div>
+        <div class="slip-build">
+          <h3>Your slip</h3>
+          <dl class="lines"></dl>
+          <p class="hint" hidden></p>
+          <p class="total"><span>Total</span><strong>₹0</strong></p>
+          <div class="slip-actions">
+            <button type="button" class="solid place">Place demo order</button>
+            <button type="button" class="ghost copy">Copy as message</button>
+          </div>
+          <small>Pay at the counter when you collect. Nothing is sent from here.</small>
+          <output class="status"></output>
+        </div>
+        <div class="slip-placed" hidden>
+          <h3>Order <span class="order-no"></span></h3>
+          <p class="placed-summary"></p>
+          <ol class="tracker">
+            <li>Received</li>
+            <li class="prep-step">Being prepared</li>
+            <li>Ready at the counter</li>
+          </ol>
+          <p class="tracker-msg"></p>
+          <div class="slip-actions">
+            <button type="button" class="solid advance">Move to next step</button>
+            <button type="button" class="ghost again">Start another order</button>
+          </div>
+          <small>This is a simulation. Use the button to jump the clock forward.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lane" aria-labelledby="lane-title">
+    <div>
+      <h2 id="lane-title">Meet the lane.</h2>
+      <p>Gully Market started as a shared chalkboard outside three shutters: three owners who had known each other for decades and kept getting asked the same questions. The demo shows how a lane like this could take orders without losing its neighbourly feel.</p>
+      <p class="clock" aria-live="polite"></p>
+    </div>
+    <div>
+      <h3>Good to know before you visit</h3>
+      <details open><summary>Opening hours</summary>
+        <ul class="hours"></ul>
+      </details>
+      <details><summary>Collecting your order</summary>
+        <p>Bring the order number from your slip. Cakes are boxed on the day, repairs are tagged with your name and plants are watered before they leave the shop.</p>
+      </details>
+      <details><summary>Lane delivery</summary>
+        <p>Nursery orders can be walked to any door within two kilometres for a small charge. Cycle works will collect a bike from your gate in the morning slot.</p>
+      </details>
+      <details><summary>Paying</summary>
+        <p>Pay each shop at the counter in cash or UPI. There is no online payment in this demo.</p>
+      </details>
+    </div>
+  </section>
+
+  <form class="enquiry" id="suggest" novalidate>
+    <h2>Which shop should<br>the lane add next?</h2>
+    <p>A tailor, a chai counter, a tiffin kitchen. Tell the lane what you miss.</p>
+    <label class="visually-hidden" for="idea">Your suggestion for the next shop</label>
+    <textarea id="idea" name="idea" required maxlength="300" rows="3" placeholder="A tailor who can fix a zip while I wait…"></textarea>
+    <div class="count" aria-hidden="true">0 / 300</div>
+    <button type="submit" class="solid">Add to the chalkboard</button>
+    <output class="status" role="status"></output>
+    <div class="chalk" hidden>
+      <h3>Pinned to the chalkboard</h3>
+      <blockquote></blockquote>
+      <p>Thank you! The lane votes every Sunday. (Demo: this stays on your screen only.)</p>
+      <button type="button" class="ghost again-note">Write another</button>
+    </div>
+  </form>
+
+  <footer>
+    <svg width="32" height="32" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M10 3H30Q40 3 37 11L36 13H7ZM6 16H33Q42 16 38 26H3ZM2 29H34Q32 38 23 38H0Z"/></svg>
+    Gully Market, a demo business
+    <button type="button" data-go="street">Back to the lane <span aria-hidden="true">↑</span></button>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
