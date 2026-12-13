@@ -1,7 +1,11 @@
 'use client'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useEffectEvent, useState, useRef } from 'react'
 import {
   LayoutGrid,
+  Clock3,
+  Phone,
+  ExternalLink,
+  Search,
   Sun,
   Moon,
   Inbox,
@@ -21,11 +25,12 @@ import {
   Paperclip,
   ArrowRight,
 } from 'lucide-react'
+import { Appearance } from './Appearance'
 import { ReviewForm } from './Review'
 import { Brand } from './Mark'
 import {
   api,
-  Appearance,
+  ApiError,
   Editor,
   FilePicker,
   Login,
@@ -35,6 +40,7 @@ import {
   type Run,
 } from './forms'
 import { defaults, type Site } from '@/lib/content'
+import { statuses } from '@/lib/inquiries'
 import './workspace.css'
 
 const nav = [
@@ -112,21 +118,67 @@ export default function Workspace({ admin }: { admin: boolean }) {
     [kind, setKind] = useState(admin ? 'Note' : 'Message'),
     [draft, bump] = useState(0)
   const lock = useRef(false)
-  async function refresh() {
+  const [refreshing, setRefreshing] = useState(false)
+  const [lastSync, setLastSync] = useState(0)
+  const [queue, setQueue] = useState('All')
+  const request = useRef(0)
+  async function refresh(source: 'manual' | 'initial' | 'save' | 'focus' = 'initial') {
+    const id = ++request.current
+    setRefreshing(true)
+    if (source === 'manual') {
+      warn('')
+      say('')
+    }
     try {
       const data = await api('state')
+      // A slow response must never replace the result of a newer refresh.
+      if (id !== request.current) return false
       setState(data)
+      warn((current) =>
+        current.startsWith('Could not refresh.') || current.startsWith('Saved, but') ? '' : current,
+      )
+      setLastSync(Date.now())
+      if (source === 'manual') say('Up to date')
       if (!admin && !pid) {
         const p = data.records.filter((x: RecordData) => x.kind === 'project')
         if (p.length === 1) focus(p[0]._id)
       }
+      return true
     } catch (e) {
-      setState(null)
-      if ((e as Error).message !== 'Sign in first.') warn((e as Error).message)
+      if (id !== request.current) return false
+      if (e instanceof ApiError && e.status === 401) {
+        setState(null)
+        if (source !== 'initial') warn('Your session expired. Sign in again.')
+      } else {
+        warn(
+          (source === 'save' ? 'Saved, but the latest data could not load. ' : 'Could not refresh. ') +
+            'Check your connection and try again.',
+        )
+      }
+      return false
     } finally {
-      setReady(true)
+      if (id === request.current) {
+        setRefreshing(false)
+        setReady(true)
+      }
     }
   }
+  const syncOnFocus = useEffectEvent(() => {
+    if (
+      admin &&
+      state &&
+      !document.hidden &&
+      !lock.current &&
+      !refreshing &&
+      Date.now() - lastSync > 10000
+    )
+      void refresh('focus')
+  })
+  useEffect(() => {
+    const check = () => syncOnFocus()
+    window.addEventListener('focus', check)
+    return () => window.removeEventListener('focus', check)
+  }, [])
   useEffect(() => {
     const token = new URLSearchParams(location.hash.slice(1)).get('invite')
     if (token) {
@@ -141,6 +193,7 @@ export default function Workspace({ admin }: { admin: boolean }) {
     }
   }, [notice])
   function go(t: string, id = '') {
+    setQueue('All')
     select(t)
     focus(id)
     edit(null)
@@ -161,18 +214,25 @@ export default function Workspace({ admin }: { admin: boolean }) {
         done?.(result)
         return
       }
-      await refresh()
+      const synced = await refresh('save')
       done?.(result)
-      say(
-        action === 'mail'
-          ? 'Email sent'
-          : action === 'sync'
-            ? 'Mailbox synced'
-            : action === 'site'
-              ? 'Published'
-              : 'Saved',
-      )
+      if (!synced) return
+      if (action === 'triage') {
+        if (data.field === 'status') say('Stage updated')
+        else say(data.value ? 'Assigned to ' + data.value : 'Assignment removed')
+      } else {
+        const messages: Record<string, string> = {
+          mail: 'Email sent',
+          sync: 'Mailbox synced',
+          site: 'Published',
+        }
+        say(messages[action] || 'Saved')
+      }
     } catch (e) {
+      if (e instanceof ApiError && e.status === 401) setState(null)
+      if (e instanceof ApiError && e.status === 409) {
+        if (!(await refresh('focus'))) return
+      }
       warn((e as Error).message)
     } finally {
       lock.current = false
@@ -236,6 +296,14 @@ export default function Workspace({ admin }: { admin: boolean }) {
     entries = list('entry'),
     mails = list('mail'),
     works = list('publish')
+  const founders: string[] = state.founders ?? []
+  const unassigned = (r: RecordData) => !r.owner || r.owner === 'Unassigned'
+  const queues = [
+    { label: 'All', rows: leads },
+    { label: 'New', rows: leads.filter((r) => r.status === 'New inquiry') },
+    { label: 'Unassigned', rows: leads.filter(unassigned) },
+    { label: 'Mine', rows: leads.filter((r) => r.owner === state.user.name) },
+  ]
   const p = projects.find((x) => x._id === pid)
   const schedule = records
     .filter(
@@ -247,7 +315,14 @@ export default function Workspace({ admin }: { admin: boolean }) {
     )
     .sort((a, b) => (a.next || a.deadline).localeCompare(b.next || b.deadline))
   const filter = (rows: RecordData[]) =>
-    rows.filter((r) => Object.values(r).join(' ').toLowerCase().includes(query.toLowerCase()))
+    !query
+      ? rows
+      : rows.filter((r) => {
+          const reference = 'BM-' + r._id.slice(-8)
+          return (reference + ' ' + Object.values(r).join(' '))
+            .toLowerCase()
+            .includes(query.trim().toLowerCase())
+        })
   const newEditor = (mode: string, item?: RecordData) => {
     edit({ mode, item })
     warn('')
@@ -279,35 +354,93 @@ export default function Workspace({ admin }: { admin: boolean }) {
     <input
       type="search"
       value={query}
-      placeholder="Search…"
+      placeholder={tab === 'Inquiries' ? 'Search inquiries or BM reference' : 'Search…'}
       aria-label="Search records"
       onChange={(e) => search(e.target.value)}
     />
   )
+  const latestLead =
+    editor?.mode === 'lead' && editor.item?._id ? leads.find((r) => r._id === editor.item?._id) : null
+  const matching = filter(queues.find((q) => q.label === queue)!.rows)
+  const control = (r: RecordData, field: 'owner' | 'status') => {
+    const isOwner = field === 'owner'
+    const options = isOwner ? founders : [...statuses]
+    const current = isOwner && unassigned(r) ? '' : r[field]
+    return (
+      <label>
+        {isOwner ? 'Assigned to' : 'Stage'}
+        <select
+          aria-label={(isOwner ? 'Assign ' : 'Stage for ') + (r.company || r.name)}
+          value={current}
+          disabled={busy}
+          onChange={(e) =>
+            run('triage', { id: r._id, field, previous: r[field], value: e.target.value })
+          }
+        >
+          {isOwner && <option value="">Unassigned</option>}
+          {current && !options.includes(current) && <option disabled>{current}</option>}
+          {options.map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+        </select>
+      </label>
+    )
+  }
   const leadRow = (r: RecordData) => (
-    <article className="card" key={r._id}>
-      <div className="toolbar between">
+    <article className="lead-entry" key={r._id} data-new={r.status === 'New inquiry'}>
+      <div className="lead-main">
+        <div className="lead-identity">
+          <span>{r.type}</span>
+          <time dateTime={r.created}>{date(r.created)} IST</time>
+        </div>
         <h4>{r.company || r.name}</h4>
-        <span className="tag">{r.status}</span>
+        <div className="lead-contacts">
+          {r.company && r.name !== r.company && <span>{r.name}</span>}
+          {r.email && (
+            <a href={'mailto:' + r.email}>
+              <Mail size={15} />
+              {r.email}
+            </a>
+          )}
+          {r.phone && (
+            <a href={'tel:' + r.phone.replace(/[^+0-9]/g, '')}>
+              <Phone size={15} />
+              {r.phone}
+            </a>
+          )}
+          {r.url && (
+            <a href={r.url} target="_blank" rel="noreferrer">
+              Website <ArrowUpRight size={14} />
+            </a>
+          )}
+        </div>
+        {r.body && <div className="copy">{r.body}</div>}
+        {(r.timing || r.method) && (
+          <div className="contact-window">
+            <Clock3 size={16} />
+            {[r.method, r.timing].filter(Boolean).join(' / ')}
+          </div>
+        )}
+        {(r.budget || r.deadline || r.next) && (
+          <p>
+            {[
+              r.budget && 'Budget ' + r.budget,
+              r.deadline && 'Launch ' + r.deadline,
+              r.next && 'Follow up ' + r.next.replace('T', ' ') + ' IST',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        )}
+        {r.notes && <p>Internal notes — {r.notes}</p>}
       </div>
-      <p>
-        {r.type} · {r.owner || 'Unassigned'} · {date(r.created)}
-      </p>
-      <p>{[r.name, r.email, r.phone].filter(Boolean).join(' / ')}</p>
-      <div className="copy">{r.body}</div>
-      {r.url && (
-        <a href={r.url} target="_blank" rel="noreferrer">
-          Website <ArrowUpRight size={14} />
-        </a>
-      )}
-      <p>
-        {[r.method, r.timing, r.budget, r.deadline, r.next && 'Follow up ' + r.next.replace('T', ' ')]
-          .filter(Boolean)
-          .join(' · ')}
-      </p>
-      {r.notes && <p>Internal notes — {r.notes}</p>}
-      <div className="toolbar">
-        <button onClick={() => newEditor('lead', r)}>Update contact</button>
+      <div className="lead-controls">
+        {control(r, 'owner')}
+        {control(r, 'status')}
+        <small>BM-{r._id.slice(-8).toUpperCase()}</small>
+      </div>
+      <div className="lead-actions">
+        <button onClick={() => newEditor('lead', r)}>Edit details</button>
         {r.email && message(r)}
         {r.email && (
           <button
@@ -567,18 +700,44 @@ export default function Workspace({ admin }: { admin: boolean }) {
     )
   }
   return (
-    <main className={dark ? 'desk studio-dark' : 'desk'}>
+    <main className={dark ? 'desk studio-dark' : 'desk'} data-studio={admin || undefined}>
       <aside>
         <Brand />
         <p>{admin ? 'Founder studio' : 'Client portal'}</p>
-        <nav>
+        {admin && (
+          <select
+            className="studio-jump"
+            aria-label="Studio section"
+            value={tab}
+            onChange={(e) => go(e.target.value)}
+          >
+            {nav.map(([label]) => (
+              <option key={label} value={label}>
+                {label}
+                {label === 'Inquiries' && queues[1].rows.length
+                  ? ' (' + queues[1].rows.length + ' new)'
+                  : ''}
+              </option>
+            ))}
+          </select>
+        )}
+        <nav aria-label={admin ? 'Studio sections' : 'Client sections'}>
           {nav
             .filter(([label]) => admin || ['Projects', 'Documents'].includes(label))
             .map(([label, Icon]) => (
-              <button key={label} className={tab === label ? 'selected' : ''} onClick={() => go(label)}>
+              <button
+                key={label}
+                aria-current={tab === label ? 'page' : undefined}
+                className={tab === label ? 'selected' : ''}
+                onClick={() => go(label)}
+              >
                 <Icon size={18} />
                 {label}
-                {label === 'Inquiries' && leads.some((x) => x.status === 'New inquiry') && <i />}
+                {label === 'Inquiries' && queues[1].rows.length > 0 && (
+                  <span className="new-count" aria-label={queues[1].rows.length + ' new inquiries'}>
+                    {queues[1].rows.length}
+                  </span>
+                )}
               </button>
             ))}
         </nav>
@@ -594,19 +753,53 @@ export default function Workspace({ admin }: { admin: boolean }) {
       <div className="workspace">
         <div className="toolbar between heading">
           <h2>{p?.title || tab}</h2>
-          {toggle}
-          <button
-            aria-label="Refresh"
-            onClick={() => {
-              refresh()
-              say('Refreshing')
-            }}
-          >
-            <RefreshCw size={18} />
-          </button>
+          <div className="sync-tools">
+            {admin && (
+              <span>
+                {refreshing
+                  ? 'Updating…'
+                  : 'Updated ' +
+                    new Date(lastSync).toLocaleTimeString('en-IN', {
+                      hour: 'numeric',
+                      minute: '2-digit',
+                      second: '2-digit',
+                      timeZone: 'Asia/Kolkata',
+                    }) +
+                    ' IST'}
+              </span>
+            )}
+            <button
+              className="refresh"
+              aria-label="Refresh"
+              aria-busy={refreshing}
+              disabled={busy || refreshing}
+              onClick={() => refresh('manual')}
+            >
+              <RefreshCw size={17} />
+              <span>Refresh</span>
+            </button>
+            {toggle}
+          </div>
         </div>
+        {latestLead && latestLead.updated !== editor?.item?.updated && (
+          <div className="conflict" role="alert">
+            <p>
+              {latestLead.editor || 'A founder'} updated this inquiry. Your edits are still here. Copy
+              anything you want to keep before reloading.
+            </p>
+            <button onClick={() => newEditor('lead', latestLead)}>Discard edits and load latest</button>
+          </div>
+        )}
         {editor ? (
-          <Editor {...editor} site={site} run={run} records={records} close={() => edit(null)} />
+          <Editor
+            key={editor.item?.updated}
+            {...editor}
+            founders={founders}
+            site={site}
+            run={run}
+            records={records}
+            close={() => edit(null)}
+          />
         ) : tab === 'Overview' ? (
           <>
             <div className="metrics">
@@ -662,17 +855,44 @@ export default function Workspace({ admin }: { admin: boolean }) {
                     Visit website <ArrowUpRight size={16} />
                   </a>
                 </div>
+                <h3>Dashboards</h3>
+                <div className="dashboard-links">
+                  {Object.entries(state.dashboards as Record<string, string>).map(([name, url]) => (
+                    <a key={name} href={url} target="_blank" rel="noopener noreferrer">
+                      {name}
+                      <ExternalLink size={16} />
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
           </>
         ) : tab === 'Inquiries' ? (
           <>
-            <div className="toolbar between">
-              {searchBox}
+            <div className="inbox-tools">
+              <div className="lead-search">
+                <Search size={17} />
+                {searchBox}
+              </div>
               {create('lead', 'Add prospect')}
             </div>
-            {filter(leads).map(leadRow)}
-            {!filter(leads).length && empty('No matching inquiries or prospects.')}
+            <div className="queues" role="group" aria-label="Filter inquiries">
+              {queues.map(({ label, rows }) => (
+                <button key={label} aria-pressed={queue === label} onClick={() => setQueue(label)}>
+                  {label}
+                  <span>{filter(rows).length}</span>
+                </button>
+              ))}
+            </div>
+            <div className="inbox">
+              {matching.map(leadRow)}
+              {!matching.length &&
+                empty(
+                  leads.length
+                    ? 'No matches. Choose All or clear your search.'
+                    : 'New inquiries will appear here. Add a prospect to start a conversation.',
+                )}
+            </div>
           </>
         ) : tab === 'Projects' ? (
           p ? (
@@ -759,7 +979,14 @@ export default function Workspace({ admin }: { admin: boolean }) {
             ))}
           </>
         ) : (
-          <Appearance site={site} versions={state.versions} run={run} />
+          <Appearance
+            site={site}
+            revision={state.revision}
+            publishedBy={state.publishedBy}
+            busy={busy}
+            versions={state.versions}
+            run={run}
+          />
         )}
       </div>
       {alerts}

@@ -4,6 +4,7 @@ import { ArrowUpRight, ArrowDown, ArrowRight, Plus, Minus, X, Menu, Check } from
 import dynamic from 'next/dynamic'
 import { type EditionProps } from './editions/shared'
 import Lab from './Lab'
+import { Availability } from './Availability'
 import Catalog from './Catalog'
 import Portfolio from './Portfolio'
 import Assembly from './Assembly'
@@ -157,10 +158,7 @@ function Inquiry({
                 <option>Google Meet</option>
               </select>
             </label>
-            <label>
-              When are you free? (IST)
-              <input name="timing" required placeholder="Weekdays, 4–6 pm" />
-            </label>
+            <Availability required />
             <label>
               Budget in ₹ (optional)
               <input name="budget" placeholder="A range is fine" />

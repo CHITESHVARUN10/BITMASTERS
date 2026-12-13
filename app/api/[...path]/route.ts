@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
-import { ObjectId } from 'mongodb'
+import { MongoServerError, ObjectId } from 'mongodb'
 import { ZodError } from 'zod'
-import { db, published, withDatabase } from '@/lib/db'
+import { db, withDatabase } from '@/lib/db'
 import { current, derive, hash, signIn, token, verify } from '@/lib/auth'
 import * as s from '@/lib/schema'
 import { pdf } from '@/lib/pdf'
@@ -161,7 +161,8 @@ async function handle(req: NextRequest) {
   if (!post && action === 'state') {
     if (admin) {
       const records = await store.find({}).sort({ created: -1 }).toArray()
-      const { site } = await published()
+      const config = await d.collection('sites').findOne({ current: true })
+      const founders = await users.distinct('name', { role: 'founder' })
       const versions = await d.collection('history').find().sort({ _id: -1 }).limit(10).toArray()
       const clients = await users
         .find({ role: 'client' }, { projection: { login: 1, salt: 1 } })
@@ -169,7 +170,15 @@ async function handle(req: NextRequest) {
       return json({
         user,
         records,
-        site,
+        site: config?.data ?? defaults,
+        revision: config?.revision ?? null,
+        publishedBy: config?.author,
+        founders,
+        dashboards: {
+          Cloudflare: process.env.STUDIO_CLOUDFLARE_URL || 'https://dash.cloudflare.com/',
+          Vercel: process.env.STUDIO_VERCEL_URL || 'https://vercel.com/dashboard',
+          'MongoDB Atlas': process.env.STUDIO_MONGODB_URL || 'https://cloud.mongodb.com/',
+        },
         versions,
         clients: clients.filter((x) => x.salt).map((x) => x.login),
         smtp: mailReady(),
@@ -296,14 +305,42 @@ async function handle(req: NextRequest) {
     )
     return json({ path: '/portal#invite=' + raw })
   }
+  if (action === 'triage') {
+    // Change one field only. A colleague can update the stage while we assign the owner.
+    const { id, field, previous, value } = s.triage.parse(body)
+    if (field === 'owner' && value && !(await users.findOne({ role: 'founder', name: value })))
+      return fail('Choose a founder from this studio.')
+    const result = await store.updateOne(
+      { _id: oid(id), kind: 'lead', [field]: previous },
+      { $set: { [field]: value, updated: created, editor: author } },
+    )
+    return result.matchedCount
+      ? json({ ok: true })
+      : fail('This inquiry changed. Check the latest assignment and stage.', 409)
+  }
   if (action === 'site') {
     const data = s.site.parse(body)
     for (const f of data.founders) if (!(await validImage(f.image))) return denied()
-    const prev = await d
-      .collection('sites')
-      .findOneAndUpdate({ current: true }, { $set: { data, author, created } }, { upsert: true })
-    await d.collection('history').insertOne({ data: prev?.data ?? defaults, author, created })
-    return json({ ok: true })
+    // Old installations have a current document without a revision until the first publish.
+    const revision = token()
+    const base = body.revision === null ? null : s.text.parse(body.revision)
+    const conflict = () =>
+      fail('Another founder published changes. Review the latest settings before publishing.', 409)
+    try {
+      const prev = await d
+        .collection('sites')
+        .findOneAndUpdate(
+          { current: true, revision: base },
+          { $set: { data, author, created, revision } },
+          { upsert: base === null },
+        )
+      if (!prev && base !== null) return conflict()
+      await d.collection('history').insertOne({ data: prev?.data ?? defaults, author, created })
+      return json({ revision })
+    } catch (e) {
+      if (e instanceof MongoServerError && e.code === 11000) return conflict()
+      throw e
+    }
   }
   if (['lead', 'project', 'publish'].includes(action)) {
     const data =
@@ -315,11 +352,28 @@ async function handle(req: NextRequest) {
     if ('image' in data && !(await validImage(data.image))) return denied()
     if ('gallery' in data)
       for (const image of data.gallery) if (!(await validImage(image))) return denied()
+    if (
+      action === 'lead' &&
+      'owner' in data &&
+      data.owner &&
+      !(await users.findOne({ role: 'founder', name: data.owner }))
+    )
+      return fail('Choose a founder from this studio.')
     if (!body.id) return insert(action, data)
     const result = await store.updateOne(
-      { _id: oid(body.id), kind: action, ...('client' in data ? { client: data.client } : {}) },
+      {
+        _id: oid(body.id),
+        kind: action,
+        ...('client' in data ? { client: data.client } : {}),
+        ...(action === 'lead' && { updated: s.text.parse(body.updated) }),
+      },
       { $set: { ...data, updated: created, editor: author } },
     )
+    if (!result.matchedCount && action === 'lead')
+      return fail(
+        'Another founder changed this inquiry. Reopen the contact to review their changes.',
+        409,
+      )
     return result.matchedCount ? json({ id: body.id }) : fail('Unable to update this record.')
   }
   if (action === 'bill') {

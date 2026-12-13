@@ -85,22 +85,69 @@ try {
   await founder('login', { login: 'tester', password, role: 'founder' })
   const email = 'client@example.test',
     name = 'Test client'
-  await guest('inquiry', {
+  const inquiry = {
     name,
     email,
     phone: '0000000000',
     method: 'Email',
-    timing: 'evening',
+    timing: 'Weekdays, 4–6 pm IST',
     body: 'Design a website',
     url: '',
     budget: '',
     deadline: '',
     type: 'Website',
     company: '',
-  })
+  }
+  await guest('inquiry', { ...inquiry, timing: 'evening' }, 400)
+  await guest('inquiry', { ...inquiry, timing: '' }, 400)
+  await guest('inquiry', inquiry)
   const state = await founder('state')
   assert.equal(state.records[0].email, email)
   const leadID = state.records[0]._id
+  assert.equal(state.records[0].timing, inquiry.timing)
+  assert.equal(Object.keys(state.dashboards).length, 3)
+  assert.ok(!('dashboards' in (await guest('theme'))))
+  const colleague = agent()
+  const invite2 = randomBytes(32).toString('hex')
+  await client
+    .db()
+    .collection('users')
+    .insertOne({
+      login: 'colleague',
+      name: 'Second founder',
+      role: 'founder',
+      invite: createHash('sha256').update(invite2).digest('hex'),
+      until: new Date(Date.now() + 300000),
+    })
+  await colleague('claim', { invite: invite2, password, role: 'founder' })
+  assert.ok((await founder('state')).founders.includes('Second founder'))
+  const assign = { id: leadID, field: 'owner', previous: '', value: state.user.name }
+  await guest('triage', assign, 401)
+  await founder('triage', { ...assign, value: 'Unknown founder' }, 400)
+  await founder('triage', { ...assign, field: 'status', value: 'Unknown' }, 400)
+  await founder('triage', assign)
+  await colleague('triage', { ...assign, value: 'Second founder' }, 409)
+  await colleague('triage', { id: leadID, field: 'status', previous: 'New inquiry', value: 'Meeting' })
+  const updated = (await founder('state')).records[0]
+  assert.equal(updated.owner, state.user.name)
+  assert.equal(updated.status, 'Meeting')
+  assert.equal(updated.editor, 'Second founder')
+  assert.equal(updated.body, inquiry.body)
+  await founder('lead', { ...state.records[0], id: leadID }, 409)
+  await colleague('triage', { ...assign, previous: state.user.name, value: '' })
+  const unassigned = (await founder('state')).records[0]
+  assert.equal(unassigned.owner, '')
+  await founder('lead', {
+    ...unassigned,
+    id: leadID,
+    owner: 'Second founder',
+    notes: 'Ask about delivery',
+  })
+  const assigned = (await colleague('state')).records[0]
+  assert.equal(assigned.owner, 'Second founder')
+  assert.equal(assigned.notes, 'Ask about delivery')
+  assert.equal(assigned.timing, inquiry.timing)
+  console.log('PASS callback windows, founder assignment, stage and stale inquiry protection')
   const review = await founder('review', {
     id: leadID,
     business: 'Sample',
@@ -117,7 +164,17 @@ try {
   await founder('revoke', { id: leadID })
   await guest('presentation', { token }, 403)
   console.log('PASS review sharing and revocation')
-  await founder('site', { ...state.site, theme: 'Glacier' })
+  let revision = state.revision
+  async function publishTheme(theme) {
+    const published = await founder('site', { ...state.site, theme, revision })
+    revision = published.revision
+  }
+  await publishTheme('Glacier')
+  await colleague('site', { ...state.site, revision: state.revision }, 409)
+  const shared = await colleague('state')
+  assert.equal(shared.site.theme, 'Glacier')
+  assert.equal(shared.revision, revision)
+  assert.equal(shared.publishedBy, state.user.name)
   assert.equal((await guest('theme')).theme, 'Glacier')
   assert.match(await (await fetch(base)).text(), /Glacier/)
   // These first-party demos must remain reachable regardless of the published portfolio.
@@ -240,11 +297,12 @@ try {
       assert.doesNotMatch(preview, /Inside the mark/i)
     }
     assert.equal((await guest('theme')).theme, 'Glacier')
-    await founder('site', { ...state.site, theme })
+    await publishTheme(theme)
     assert.equal((await guest('theme')).theme, theme)
-    await founder('site', { ...state.site, theme: 'Glacier' })
+    await publishTheme('Glacier')
   }
-  await founder('site', { ...state.site, theme: 'Unknown' }, 400)
+  await colleague('site', { ...state.site, revision: shared.revision }, 409)
+  await founder('site', { ...state.site, theme: 'Unknown', revision }, 400)
   assert.match(await (await fetch(base + '/?theme=Unknown')).text(), /class="public Glacier"/)
   console.log('PASS login, account activation, sign-out, inquiry, theme previews and publication')
   const projectData = {
@@ -267,6 +325,10 @@ try {
     const { path } = await founder('invite', { project: p })
     await who('claim', { invite: path.split('=')[1], password, role: 'client' })
   }
+  await customer('triage', assign, 403)
+  const portalState = await customer('state')
+  assert.equal(portalState.dashboards, undefined)
+  assert.equal(portalState.founders, undefined)
   const data = { project, type: 'Note', body: 'Confidential', owner: '', deadline: '', image: '' }
   const upload = new FormData()
   upload.append('file', new Blob([Buffer.from('89504e470d0a1a0a', 'hex')]), 'test.png')

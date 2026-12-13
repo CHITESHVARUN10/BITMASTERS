@@ -476,6 +476,23 @@ dialog h2 {
 dialog .brand {
   font-size: 21px;
 }
+.callback {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.callback > div {
+  grid-column: 1/-1;
+}
+.callback select {
+  padding-inline: 8px;
+}
+@media (max-width: 420px) {
+  .callback {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
 fieldset {
   padding: 0;
   border: 0;

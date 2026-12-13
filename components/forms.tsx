@@ -1,9 +1,10 @@
 'use client'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, useEffect, useRef, type FormEvent, type ReactNode } from 'react'
 import { Plus, Trash2, ArrowRight } from 'lucide-react'
-import { foreground, defaults, type Site } from '@/lib/content'
-import { names, presets } from '@/lib/themes'
-import { Mark, Brand } from './Mark'
+import { type Site } from '@/lib/content'
+import { Brand } from './Mark'
+import { statuses } from '@/lib/inquiries'
+import { Availability } from './Availability'
 export type RecordData = Record<string, any>
 export type Run = (
   action: string,
@@ -16,6 +17,14 @@ export const form = (e: FormEvent<HTMLFormElement>) => {
   e.preventDefault()
   return Object.fromEntries(new FormData(e.currentTarget)) as RecordData
 }
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message)
+  }
+}
 export async function api(action: string, data?: RecordData) {
   const r = await fetch(
     '/api/' + action,
@@ -26,7 +35,7 @@ export async function api(action: string, data?: RecordData) {
       : { cache: 'no-store' },
   )
   const result = await r.json()
-  if (!r.ok) throw Error(result.error)
+  if (!r.ok) throw new ApiError(result.error, r.status)
   return result
 }
 export function Login({ admin, invite, run }: { admin: boolean; invite: string; run: Run }) {
@@ -80,7 +89,25 @@ export function Login({ admin, invite, run }: { admin: boolean; invite: string; 
     </main>
   )
 }
-export function FilePicker({ initial = '', project = '', name = 'image' }) {
+export function FilePicker({
+  initial = '',
+  project = '',
+  name = 'image',
+  onChange,
+}: {
+  initial?: string
+  project?: string
+  name?: string
+  onChange?: (path: string) => void
+}) {
+  // Use the latest draft when an upload finishes after other inputs have changed.
+  const notify = useRef(onChange)
+  useEffect(() => {
+    notify.current = onChange
+    return () => {
+      notify.current = undefined
+    }
+  }, [onChange])
   const [path, set] = useState(initial),
     [msg, error] = useState('')
   return (
@@ -89,7 +116,13 @@ export function FilePicker({ initial = '', project = '', name = 'image' }) {
       {path ? (
         <div className="row">
           {project ? <span>Attachment ready</span> : <span>Image selected</span>}
-          <button type="button" onClick={() => set('')}>
+          <button
+            type="button"
+            onClick={() => {
+              set('')
+              onChange?.('')
+            }}
+          >
             Remove
           </button>
         </div>
@@ -112,6 +145,7 @@ export function FilePicker({ initial = '', project = '', name = 'image' }) {
                 const r = await api('upload', data)
                 input.setCustomValidity('')
                 set(r.path)
+                notify.current?.(r.path)
                 error('')
               } catch (e) {
                 input.setCustomValidity('')
@@ -126,16 +160,6 @@ export function FilePicker({ initial = '', project = '', name = 'image' }) {
     </div>
   )
 }
-export const statuses = [
-  'New inquiry',
-  'Prospect',
-  'Reviewed',
-  'Contacted',
-  'Meeting',
-  'Proposal sent',
-  'Won',
-  'Lost',
-]
 export const projectStates = [
   'Planning',
   'Design',
@@ -147,6 +171,7 @@ export const projectStates = [
 ]
 export function Editor({
   mode,
+  founders,
   item = {},
   site,
   run,
@@ -154,6 +179,7 @@ export function Editor({
   records,
 }: {
   mode: string
+  founders: string[]
   item?: RecordData
   site: Site
   run: Run
@@ -211,13 +237,15 @@ export function Editor({
         {field('email', 'Email', 'email')}
         {field('phone', 'Phone')}
         {field('method', 'Preferred channel')}
-        {field('timing', 'Available times (IST)')}
+        <div className="wide">
+          <Availability initial={item.timing} />
+        </div>
         {field('body', 'Brief or review findings', 'textarea')}
         {field('notes', 'Private notes', 'textarea')}
         {field('budget', 'Budget')}
         {field('deadline', 'Target launch', 'date')}
-        {field('owner', 'Assigned to', owners)}
-        {field('status', 'Stage', statuses, true, item.status || 'Prospect')}
+        {field('owner', 'Assigned to', ['Unassigned', ...founders])}
+        {field('status', 'Stage', [...statuses], true, item.status || 'Prospect')}
         {field('next', 'Next follow-up (IST)', 'datetime-local')}
       </>
     ),
@@ -465,6 +493,10 @@ export function Editor({
             {
               ...data,
               id: item._id,
+              ...(mode === 'lead' && {
+                updated: item.updated,
+                owner: data.owner === 'Unassigned' ? '' : data.owner,
+              }),
               ...(mode === 'bill' ? { project: item.project, lines, ...amounts } : {}),
             },
             close,
@@ -479,190 +511,5 @@ export function Editor({
         </div>
       </form>
     </div>
-  )
-}
-
-export function Appearance({ site, versions, run }: { site: Site; versions: RecordData[]; run: Run }) {
-  const [draft, set] = useState(site)
-  const selected = presets[names.find((x) => x === draft.theme) ?? 'Assembly']
-  const preset = (theme: string, accent: string) => set({ ...draft, theme, accent })
-  return (
-    <form
-      className="sheet"
-      onSubmit={(e) => {
-        const v = form(e)
-        run('site', {
-          ...draft,
-          founders: draft.founders.map((f, i) => ({ ...f, image: v['photo' + i] })),
-        })
-      }}
-    >
-      <h3>Public appearance</h3>
-      <p>Preview your changes here. Open pages pick up published settings within 30 seconds.</p>
-      <div className="toolbar">
-        {names.map((t) => (
-          <button
-            className={'swatch ' + t}
-            key={t}
-            type="button"
-            aria-pressed={t === draft.theme}
-            onClick={() => preset(t, presets[t].accent)}
-          >
-            <i style={{ background: presets[t].accent }} />
-            {t}
-          </button>
-        ))}
-      </div>
-      <div className="gridform">
-        <div>
-          <label>
-            Accent · {draft.accent}
-            <input
-              type="color"
-              value={draft.accent}
-              onChange={(e) => set({ ...draft, accent: e.target.value })}
-            />
-          </label>
-          <button
-            type="button"
-            disabled={draft.accent.toLowerCase() === selected.accent}
-            onClick={() => set({ ...draft, accent: selected.accent })}
-          >
-            Restore default accent ({selected.accent})
-          </button>
-        </div>
-        <div>
-          {(['motion', 'cursor', 'available'] as const).map((k) => (
-            <label className="check" key={k}>
-              <input
-                type="checkbox"
-                checked={draft[k]}
-                onChange={(e) => set({ ...draft, [k]: e.target.checked })}
-              />
-              {
-                {
-                  motion: 'Motion effects',
-                  cursor: 'Interactive cursor',
-                  available: 'Available for projects',
-                }[k]
-              }
-            </label>
-          ))}
-        </div>
-        <label>
-          Heading (two short lines)
-          <textarea
-            required
-            maxLength={42}
-            value={draft.headline}
-            onChange={(e) => set({ ...draft, headline: e.target.value })}
-          />
-        </label>
-        <label>
-          Introduction
-          <textarea
-            required
-            maxLength={220}
-            value={draft.intro}
-            onChange={(e) => set({ ...draft, intro: e.target.value })}
-          />
-        </label>
-      </div>
-      <section className={'sample ' + draft.theme} aria-label="Theme preview">
-        <div>
-          <h4>
-            {draft.headline}
-            <span style={{ color: draft.accent }}>.</span>
-          </h4>
-          <p>{draft.intro}</p>
-          <span style={{ background: draft.accent, color: foreground(draft.accent) }}>
-            Start a project
-          </span>
-        </div>
-        <Mark />
-      </section>
-      <div className="toolbar between">
-        <p>{selected.description}</p>
-        <a
-          href={'/?theme=' + draft.theme + '&accent=' + draft.accent.slice(1)}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open full theme preview ↗
-        </a>
-      </div>
-      <h3>Founder profiles</h3>
-      {draft.founders.map((f, i) => (
-        <div key={i} className="gridform">
-          {(['name', 'field', 'url'] as const).map((k) => (
-            <label key={k}>
-              {{ name: 'Name', field: 'Specialisation', url: 'Portfolio URL' }[k]}
-              <input
-                type={k === 'url' ? 'url' : 'text'}
-                required={k !== 'url'}
-                value={f[k]}
-                onChange={(e) =>
-                  set({
-                    ...draft,
-                    founders: draft.founders.map((u, j) =>
-                      i === j ? { ...u, [k]: e.target.value } : u,
-                    ),
-                  })
-                }
-              />
-            </label>
-          ))}
-          <FilePicker key={f.image} initial={f.image} name={'photo' + i} />
-        </div>
-      ))}
-      <details>
-        <summary>Edit services</summary>
-        {draft.services.map((pair, i) => (
-          <div className="gridform" key={i}>
-            {pair.map((v, j) => (
-              <label key={j}>
-                {j ? 'Description' : 'Service'}
-                <textarea
-                  required
-                  value={v}
-                  onChange={(e) =>
-                    set({
-                      ...draft,
-                      services: draft.services.map((p, k) =>
-                        k === i ? p.map((a, h) => (h === j ? e.target.value : a)) : p,
-                      ),
-                    })
-                  }
-                />
-              </label>
-            ))}
-          </div>
-        ))}
-      </details>
-      <div className="toolbar">
-        <button className="pill">Publish settings</button>
-        <button type="button" onClick={() => set(defaults)}>
-          Load original defaults
-        </button>
-      </div>
-      {versions.length > 0 && (
-        <details>
-          <summary>Previous settings</summary>
-          {versions.map((v) => (
-            <p key={v._id}>
-              <button
-                type="button"
-                onClick={() => {
-                  set(v.data)
-                  window.scrollTo(0, 0)
-                }}
-              >
-                Load {v.data.theme} from before {new Date(v.created).toLocaleString('en-IN')}
-              </button>
-            </p>
-          ))}
-        </details>
-      )}
-    </form>
   )
 }

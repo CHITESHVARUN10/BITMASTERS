@@ -1,3 +1,4 @@
+import { callbackTimes, statuses } from './inquiries'
 import { names } from './themes'
 import { z } from 'zod'
 export const text = z.string().trim().max(6000)
@@ -17,7 +18,7 @@ export const inquiry = z.object({
   body: required,
   url,
   method: required,
-  timing: required,
+  timing: z.string().refine((v) => callbackTimes.includes(v), 'Choose a day and time window in IST.'),
   budget: text,
   deadline: text,
 })
@@ -32,6 +33,10 @@ export const site = z.object({
   founders: z.array(z.object({ name: required, field: required, url, image })).length(3),
   services: z.array(z.tuple([required, required])).length(6),
 })
+export const triage = z.discriminatedUnion('field', [
+  z.object({ id, field: z.literal('owner'), previous: text, value: text }),
+  z.object({ id, field: z.literal('status'), previous: text, value: z.enum(statuses) }),
+])
 export const lead = z.object({
   name: required,
   company: text,
