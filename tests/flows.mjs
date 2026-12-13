@@ -171,6 +171,17 @@ try {
     assert.match(preview.slice(0, workStart), /href="#catalog"|aria-controls="catalog"/)
     const section = preview.slice(catalogStart, preview.indexOf('</section>', catalogStart))
     assert.match(section, /id="catalog-title">Catalog<\/h2>/)
+    const picker = section.slice(
+      section.indexOf('class="demo-picker"'),
+      section.indexOf('class="demo-stage"'),
+    )
+    assert.equal(picker.match(/aria-pressed="/g)?.length, catalog.length, theme)
+    assert.equal(picker.match(/aria-pressed="true"/g)?.length, 1, theme)
+    const lead = picker.match(/aria-label="([^"]+)"[^>]*aria-pressed="true"/)?.[1]
+    assert.ok(lead && section.includes(`Use ${lead} as a project reference`), theme)
+    assert.ok(section.includes(`Open demo for ${lead} in a new tab`), theme)
+    assert.match(section, /aria-label="Previous demo"/)
+    assert.match(section, /aria-label="Next demo"/)
     for (const slug of catalog) {
       assert.ok(section.includes('href="/catalog/' + slug + '/index.html"'), theme + ' / ' + slug)
     }

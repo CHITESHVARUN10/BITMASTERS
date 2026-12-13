@@ -261,6 +261,7 @@ export default function Home({
   const Edition = editions[site.theme]
   const catalog = (
     <Catalog
+      theme={site.theme}
       discuss={(name) => {
         activate(-1)
         setReference(name)
