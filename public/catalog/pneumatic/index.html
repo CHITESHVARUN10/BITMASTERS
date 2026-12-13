@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>ParcelPop · Courier | Catalog demo</title>
+    <link rel="stylesheet" href="../assets/base.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="../assets/demo.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <div class="sky">
+        <div class="mechanism" aria-hidden="true">
+          <svg class="tubing" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <defs><path id="routeC" fill="none" /></defs>
+            <g class="outer"></g>
+            <g class="joint"></g>
+          </svg>
+          <div class="pod">
+            <i></i>
+            <div>
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M3 10L20 2L37 10V29L20 38L3 29ZM3 10L20 19L37 10M20 19V38M12 6L29 14V21" />
+              </svg>
+            </div>
+            <i></i>
+          </div>
+          <svg class="glints" width="100%" height="100%"></svg>
+        </div>
+        <header>
+          <a class="back" href="/#catalog">← Catalog <small>Demo</small></a
+          ><a href="#record">Waybill ↘</a>
+        </header>
+        <h1>ParcelPop<span>.</span></h1>
+        <p class="direct">A city-to-city courier for small parcels.</p>
+        <div class="start"></div>
+        <section class="request">
+          <div class="tag">Pickup</div>
+          <h2>Where’s it going?</h2>
+          <p>Choose your route and parcel size for an instant delivery estimate.</p>
+          <div class="field">
+            <label>From<select id="from"></select></label>
+            <button class="swap" aria-label="Swap cities">⇄</button>
+            <label>To<select id="to"></select></label>
+            <label
+              >Weight<select id="weight">
+                <option value="1">Up to 1 kg</option>
+                <option value="2">Up to 2 kg</option>
+                <option value="5">Up to 5 kg</option>
+              </select></label
+            >
+          </div>
+          <button class="dispatch">Get rates ↓</button>
+        </section>
+        <div class="turn"></div>
+        <section id="proof">
+          <div class="tag">In transit</div>
+          <h2>Pick a speed.</h2>
+          <p class="route"></p>
+          <fieldset class="control">
+            <legend>Delivery options</legend>
+            <label
+              ><input type="radio" name="speed" checked value="0" /> Standard <b></b
+              ><small>3–5 business days</small></label
+            >
+            <label
+              ><input type="radio" name="speed" value="1" /> Express <b></b
+              ><small>1–2 business days</small></label
+            >
+            <label><input type="checkbox" id="pack" /> Add packing <b>₹40</b></label>
+          </fieldset>
+          <button class="dispatch">Make a waybill ↓</button>
+        </section>
+        <div class="return"></div>
+        <section id="record">
+          <div class="tag">Destination</div>
+          <h2>Ready to go.</h2>
+          <div class="receipt" aria-live="polite">
+            <strong>ParcelPop / Sample waybill</strong>
+            <p class="route"></p>
+            <p class="plan"></p>
+            <div class="total">Estimate <b></b></div>
+          </div>
+          <button class="save">Save waybill</button><a href="#" class="again">New route ↑</a>
+          <p>Demo prices only. This doesn’t book a pickup.</p>
+        </section>
+        <div class="end"></div>
+      </div>
+      <section id="team">
+        <h2>Before you ship.</h2>
+        <p>
+          Start with a box that fits. Wrap each item, fill gaps and tape the seams. Measure the final
+          weight once everything is packed.
+        </p>
+        <a class="back" href="/#catalog">← Back to Catalog</a>
+      </section>
+    </main>
+  </body>
+</html>
