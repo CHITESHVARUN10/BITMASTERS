@@ -183,12 +183,12 @@ export default function Odyssey({
               <button className="film-work" onClick={projects}>
                 Projects
               </button>
-              <button className="film-catalog" onClick={openCatalog}>
+              <button className="film-catalog" aria-controls="catalog" onClick={openCatalog}>
                 Catalog
               </button>
               <a href="/portal">Client portal</a>
-              <button className="chapter-button" onClick={() => open('Chapters')}>
-                Chapters <Menu size={18} />
+              <button className="chapter-button" aria-label="Chapters" onClick={() => open('Chapters')}>
+                <span>Chapters</span> <Menu size={18} />
               </button>
             </div>
           </div>
@@ -375,6 +375,15 @@ export default function Odyssey({
         <div className="wrap">
           <h2>Selected projects</h2>
           <Portfolio work={work} />
+          <div className="film-actions">
+            <a href="#catalog">
+              Browse the Catalog <ChevronDown size={18} />
+            </a>
+          </div>
+        </div>
+      </section>
+      <section id="catalog" className="section catalog-section" aria-labelledby="catalog-title">
+        <div className="wrap">
           {catalog}
           <div className="film-actions">
             <button onClick={() => contact()}>

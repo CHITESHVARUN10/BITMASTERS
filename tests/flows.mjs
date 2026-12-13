@@ -162,8 +162,17 @@ try {
     assert.match(preview, new RegExp('class="public ' + theme + '"'))
     assert.match(preview, /class="portfolio"/)
     assert.equal(preview.match(/id="catalog"/g)?.length, 1, theme)
+    // The Catalog must be reachable from the opening navigation and independent of Work.
+    const workId = theme === 'Contour' ? 'prints' : 'work'
+    const workStart = preview.indexOf('id="' + workId + '"')
+    const workEnd = preview.indexOf('</section>', workStart)
+    const catalogStart = preview.indexOf('id="catalog"')
+    assert.ok(workStart >= 0 && workEnd > workStart && catalogStart > workEnd, theme)
+    assert.match(preview.slice(0, workStart), /href="#catalog"|aria-controls="catalog"/)
+    const section = preview.slice(catalogStart, preview.indexOf('</section>', catalogStart))
+    assert.match(section, /id="catalog-title">Catalog<\/h2>/)
     for (const slug of catalog) {
-      assert.ok(preview.includes('href="/catalog/' + slug + '/index.html"'), theme + ' / ' + slug)
+      assert.ok(section.includes('href="/catalog/' + slug + '/index.html"'), theme + ' / ' + slug)
     }
     assert.match(preview, /Project details/)
     assert.match(preview, /In-house/)
@@ -185,7 +194,7 @@ try {
     }
     if (theme === 'Grove') {
       assert.match(preview, /Visit the garden/)
-      for (const id of ['services', 'work', 'team', 'contact']) {
+      for (const id of ['services', 'work', 'catalog', 'team', 'contact']) {
         assert.ok(preview.includes('href="#' + id + '"'))
         assert.ok(preview.includes('id="' + id + '"'))
       }

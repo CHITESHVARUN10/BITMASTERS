@@ -8,8 +8,8 @@ import '@fontsource/silkscreen/latin-400.css'
 import '@fontsource/silkscreen/latin-700.css'
 import './grove.css'
 
-const destinations = ['Services', 'Work', 'Team', 'Contact']
-const stops = ['Workshop', 'Project archive', 'Tea house', 'Post office']
+const destinations = ['Services', 'Work', 'Catalog', 'Team', 'Contact']
+const stops = ['Workshop', 'Project archive', 'Demo library', 'Tea house', 'Post office']
 const sprites = [
   [
     '....gg...ggg',
@@ -34,6 +34,19 @@ const sprites = [
     '.doyyyyyyod.',
     '.doyyyyyyod.',
     '.dooooooood.',
+    '.dddddddddd.',
+    '............',
+  ],
+  [
+    '............',
+    '.dddd..dddd.',
+    'dwwwwddwwwwd',
+    'dwggwdwrrwwd',
+    'dwwwwdwwwwwd',
+    'dwoowdwyoowd',
+    'dwwwwdwwwwwd',
+    'ddddwddwdddd',
+    'drrrddddrrrd',
     '.dddddddddd.',
     '............',
   ],
@@ -156,9 +169,6 @@ export default function Grove({ site, work, partners, quotes, inquire, review, c
           >
             {night ? <Sun size={20} /> : <Moon size={20} />}
           </button>
-          <a className="pixel" href="#catalog">
-            Catalog
-          </a>
           <a className="pixel" href="/portal">
             Client portal <ArrowUpRight size={17} />
           </a>
@@ -186,7 +196,7 @@ export default function Grove({ site, work, partners, quotes, inquire, review, c
               <Sprite i={i} />
               {stops[i]}
             </div>
-            {i === 0 && (
+            {name === 'Services' && (
               <>
                 <h2>{site.headline}</h2>
                 <div className="plant-list">
@@ -202,8 +212,9 @@ export default function Grove({ site, work, partners, quotes, inquire, review, c
                 </button>
               </>
             )}
-            {i === 1 && <Portfolio work={work} />}
-            {i === 2 && (
+            {name === 'Work' && <Portfolio work={work} />}
+            {name === 'Catalog' && catalog}
+            {name === 'Team' && (
               <>
                 <h2>Meet the team</h2>
                 <p>{studioStory}</p>
@@ -223,7 +234,7 @@ export default function Grove({ site, work, partners, quotes, inquire, review, c
                 ))}
               </>
             )}
-            {i === 3 && (
+            {name === 'Contact' && (
               <>
                 <h2>{site.available ? 'Open for projects' : 'Booking ahead'}</h2>
                 <div className="plant-list">
@@ -237,13 +248,12 @@ export default function Grove({ site, work, partners, quotes, inquire, review, c
                 <StudioDetails partners={partners} quotes={quotes} />
               </>
             )}
-            {i === 3 && (
+            {name === 'Contact' && (
               <a href="#top" className="upstream">
                 ↑ Back to the lake
               </a>
             )}
           </div>
-          {i === 1 && <div className="river-sign catalog-sign">{catalog}</div>}
         </section>
       ))}
     </div>

@@ -382,8 +382,10 @@ export default function Home({
             <div className="wrap">
               <h2>Selected work</h2>
               <Portfolio work={work} />
-              {catalog}
             </div>
+          </section>
+          <section id="catalog" className="section catalog-section" aria-labelledby="catalog-title">
+            <div className="wrap">{catalog}</div>
           </section>
           <section className="wrap section split" id="services">
             <div>

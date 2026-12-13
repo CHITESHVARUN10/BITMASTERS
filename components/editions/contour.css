@@ -117,10 +117,14 @@
   overflow-wrap: anywhere;
 }
 .printroom,
+.folio .catalog-section,
 .signatures,
 .endpaper {
   padding: 7vw var(--edge);
   border-top: 1px solid;
+}
+.folio .catalog-section .typeset {
+  margin-bottom: 32px;
 }
 .printroom {
   background: #eeeade;
@@ -287,6 +291,7 @@
     font-size: 11px;
   }
   .printroom,
+  .folio .catalog-section,
   .signatures,
   .endpaper {
     padding-block: 64px;

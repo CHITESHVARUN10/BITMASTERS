@@ -1,11 +1,23 @@
+.public > .catalog-section {
+  background: color-mix(in srgb, var(--paper) 94%, var(--accent));
+  border-block: 1px solid var(--line);
+}
+.Halo > .catalog-section {
+  background: radial-gradient(ellipse at 80% 0, #272249, transparent 46%), var(--paper);
+}
+.Switch > .catalog-section {
+  border-block: 2px solid var(--ink);
+  background: #fffdf0;
+}
+.Odyssey > .catalog-section {
+  background: radial-gradient(ellipse at 90% 0, #222944, transparent 52%), var(--paper);
+  border-color: #ffd7a644;
+}
 /* A container query also covers Grove's narrow sign and embedded theme previews. */
 .catalog {
-  --edge: color-mix(in srgb, currentColor 24%, transparent);
+  --catalog-line: color-mix(in srgb, currentColor 24%, transparent);
   --curve: 14px;
   container-type: inline-size;
-  border-top: 1px solid var(--edge);
-  margin-top: clamp(72px, 9vw, 144px);
-  padding-block: clamp(46px, 6vw, 108px) 12px;
   font:
     520 clamp(15px, 1.1vw, 20px)/1.45 'Manrope Variable',
     sans-serif;
@@ -39,7 +51,7 @@
   margin-block: 2.6em 1.8em;
 }
 .catalog-filters button {
-  border: 1px solid var(--edge);
+  border: 1px solid var(--catalog-line);
   border-radius: 40px;
   font-size: 0.94em;
   padding: 0.72em 1.15em;
@@ -77,7 +89,7 @@
 .catalog-cover {
   overflow: hidden;
   border-radius: var(--curve);
-  background: var(--edge);
+  background: var(--catalog-line);
   aspect-ratio: 20/13;
   margin-bottom: 1.15em;
 }
@@ -142,28 +154,10 @@
 .Halo .catalog-cover {
   --curve: 24px;
 }
-.Switch .catalog-filters button[aria-pressed='true'] {
-  background: var(--contrast);
-  color: var(--accent);
-}
 .Switch .catalog-cover,
 .Grove .catalog-cover {
   border: 2px solid currentColor;
   box-shadow: 4px 4px currentColor;
-}
-.Grove #work.landing {
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 15svh;
-}
-.Grove .river-sign.catalog-sign {
-  align-self: center;
-  width: 100%;
-}
-.Grove .catalog {
-  border: 0;
-  margin: 0;
-  padding: 0;
 }
 .Grove .catalog-filters button,
 .Switch .catalog-filters button {
@@ -224,15 +218,6 @@
 @media (max-width: 760px) {
   .Contour .binding > div {
     gap: 2vw;
-  }
-  .Grove .garden-nav {
-    gap: 8px;
-  }
-  .Grove .garden-nav .pixel {
-    padding-inline: 9px;
-  }
-  .Odyssey .film-nav .film-catalog {
-    display: none;
   }
 }
 @media (max-width: 430px) {

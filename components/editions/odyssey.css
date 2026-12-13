@@ -250,9 +250,13 @@
   border-top: 1px solid #ffd7a644;
 }
 .odyssey-work h2,
-.odyssey-work h3 {
+.odyssey-work h3,
+.Odyssey .catalog :is(h2, h3) {
   font-weight: 430;
   letter-spacing: -0.05em;
+}
+.odyssey-work .film-actions {
+  margin-top: 36px;
 }
 .odyssey-work .portfolio {
   --surface: #131627;
@@ -260,7 +264,7 @@
   --stage: radial-gradient(ellipse at 40% 110%, #ffce87, #9d5f4a 32%, #32314d 61%, #101222);
   --turn: film-focus 0.65s both;
 }
-.odyssey-work .film-actions {
+.Odyssey .catalog-section .film-actions {
   border-top: 1px solid #fff3;
   padding-top: 36px;
   margin-top: 7vw;
@@ -373,6 +377,11 @@
   .film-caption {
     font-size: 12px;
     gap: 12px;
+  }
+}
+@media (max-width: 440px) {
+  .film-nav .chapter-button span {
+    display: none;
   }
 }
 @media (max-width: 360px) {

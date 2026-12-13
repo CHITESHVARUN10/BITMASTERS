@@ -103,7 +103,7 @@
   padding: 12px 0;
 }
 .garden-map a {
-  padding: 6px 2.3vw;
+  padding: 6px 1.8vw;
   justify-content: center;
   font: 400 clamp(15px, 1.2vw, 24px) var(--display);
   letter-spacing: -0.08em;
@@ -156,6 +156,12 @@
 .garden .river-sign > div > p {
   margin: 24px 0;
 }
+@media (max-width: 920px) {
+  .garden-map a {
+    padding-inline: 1.2vw;
+    gap: 5px;
+  }
+}
 @media (max-aspect-ratio: 106/100), (max-width: 740px) {
   .garden {
     --lake: max(720px, 100svh);
@@ -188,8 +194,8 @@
   }
   .garden-map a {
     flex-direction: column;
-    font-size: clamp(11px, 3vw, 18px);
-    width: 25%;
+    font-size: clamp(10px, 2.8vw, 18px);
+    width: 20%;
     padding: 2px 0;
   }
   .pixel {
@@ -208,6 +214,9 @@
   align-items: center;
   padding: 9vh 7vw;
   position: relative;
+}
+.garden #catalog .river-sign {
+  width: 100%;
 }
 .landing:nth-of-type(even) {
   justify-content: flex-end;

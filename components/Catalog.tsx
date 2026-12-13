@@ -42,7 +42,7 @@ export default function Catalog({ discuss }: { discuss: (name: string) => void }
   const [group, setGroup] = useState<Group>('All')
   const shown = demos.filter(([, , , category]) => group === 'All' || category === group)
   return (
-    <section id="catalog" className="catalog" aria-labelledby="catalog-title">
+    <div className="catalog">
       <div className="catalog-intro">
         <h2 id="catalog-title">Catalog</h2>
         <p>
@@ -90,6 +90,6 @@ export default function Catalog({ discuss }: { discuss: (name: string) => void }
           </article>
         ))}
       </div>
-    </section>
+    </div>
   )
 }

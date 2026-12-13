@@ -197,10 +197,13 @@ export default function Contour({
       <section className="printroom" id="prints">
         <div className="typeset">II &nbsp; / &nbsp; Selected projects</div>
         <Portfolio work={work} />
+      </section>
+      <section id="catalog" className="catalog-section" aria-labelledby="catalog-title">
+        <div className="typeset">III &nbsp; / &nbsp; Interactive demos</div>
         {catalog}
       </section>
       <div className="signatures" id="signatures">
-        <div className="typeset">III &nbsp; / &nbsp; The people behind the work</div>
+        <div className="typeset">IV &nbsp; / &nbsp; The people behind the work</div>
         <h2>
           Signed by <em>three.</em>
         </h2>
