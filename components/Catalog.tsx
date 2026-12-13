@@ -51,6 +51,7 @@ const editions = {
   Grove: ['index', 'gully'],
   Relay: ['console', 'torsion'],
   Flux: ['gallery', 'split'],
+  Monsoon: ['index', 'gully'],
 } as const satisfies Record<ThemeName, [string, (typeof demos)[number][0]]>
 
 const number = (n: number) => String(n).padStart(2, '0')

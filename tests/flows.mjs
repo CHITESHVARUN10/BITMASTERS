@@ -151,6 +151,7 @@ try {
   for (const theme of [
     'Relay',
     'Flux',
+    'Monsoon',
     'Assembly',
     'Nocturne',
     'Glacier',
@@ -189,7 +190,7 @@ try {
     }
     assert.match(preview, /Project details/)
     assert.match(preview, /In-house/)
-    if (['Relay', 'Flux'].includes(theme)) {
+    if (['Relay', 'Flux', 'Monsoon'].includes(theme)) {
       for (const id of ['services', 'work', 'catalog', 'studio', 'contact']) {
         assert.ok(
           preview.includes('href="#' + id + '"') && preview.includes('id="' + id + '"'),
@@ -197,6 +198,16 @@ try {
         )
       }
       assert.equal(preview.match(/class="story-sequence"/g)?.length, state.site.services.length)
+    }
+    if (theme === 'Flux') assert.match(preview, /class="story-art"[^>]*><canvas/)
+    if (theme === 'Relay' || theme === 'Monsoon') {
+      const assets = [...preview.matchAll(/src="(\/(?:relay|monsoon)\/[^"]+\.webp)"/g)]
+      assert.equal(assets.length, theme === 'Relay' ? 8 : 1)
+      for (const [, path] of assets) {
+        const art = await fetch(base + path)
+        assert.equal(art.headers.get('content-type'), 'image/webp', path)
+        await art.arrayBuffer()
+      }
     }
     if (theme === 'Halo') {
       assert.match(preview, /Trefoil sculpture/)

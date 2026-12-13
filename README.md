@@ -75,9 +75,9 @@ Run `npm run cf:build` and `npm run test:cf` to exercise the app in the local Wo
 
 Use a Node-capable host and persistent MongoDB. Run `npm run build` and `npm start` with the production environment. Configure the real origin, HTTPS, request limits and a trusted proxy that sets the client IP header. Keep secrets server-side. Test backups, recovery, email and access boundaries before onboarding clients. Localhost links and files do not deploy with Git. The application has no payment processor or revenue split.
 
-## Compare the eight themes
+## Compare the themes
 
-With the local server running, choose [Assembly](http://localhost:3000/?theme=Assembly), [Nocturne](http://localhost:3000/?theme=Nocturne), [Glacier](http://localhost:3000/?theme=Glacier), [Halo](http://localhost:3000/?theme=Halo), [Switch](http://localhost:3000/?theme=Switch), [Odyssey](http://localhost:3000/?theme=Odyssey), [Contour](http://localhost:3000/?theme=Contour) or [Grove](http://localhost:3000/?theme=Grove). These URLs preview the preset on published content. They do not change the database. Remove the query string to return to the live selection. In the founder studio, Appearance lets you preview the theme and accent in a separate tab. Use Publish settings to apply the selected design to the public site.
+With the local server running, choose [Assembly](http://localhost:3000/?theme=Assembly), [Nocturne](http://localhost:3000/?theme=Nocturne), [Glacier](http://localhost:3000/?theme=Glacier), [Halo](http://localhost:3000/?theme=Halo), [Switch](http://localhost:3000/?theme=Switch), [Odyssey](http://localhost:3000/?theme=Odyssey), [Contour](http://localhost:3000/?theme=Contour), [Grove](http://localhost:3000/?theme=Grove), [Relay](http://localhost:3000/?theme=Relay), [Flux](http://localhost:3000/?theme=Flux) or [Monsoon](http://localhost:3000/?theme=Monsoon). These URLs preview the preset on published content. They do not change the database. Remove the query string to return to the live selection. In the founder studio, Appearance lets you preview the theme and accent in a separate tab. Use Publish settings to apply the selected design to the public site.
 
 - Assembly and its two colour variants support dragging, arrow keys, Home to reset, and an exploded view.
 - Halo has a rotating glass trefoil. Try the Iris, Silver and Ember finishes, pause the motion, or drag the sculpture. With the sculpture focused, use the arrow keys to turn it and Home to reset the viewing angle.
@@ -85,4 +85,7 @@ With the local server running, choose [Assembly](http://localhost:3000/?theme=As
 - Odyssey is a 54-second tour. Play or scroll through the six services, the founders and contact options. The Luna travel concept illustrates each service. Use Chapters to jump to a scene or Projects to skip the film. Scrolling past the final frame opens the portfolio. Reduced motion keeps the scenes still and hides playback controls.
 - Contour is a print folio. Redraw the cover to change the ink, then scroll through six 3D ink illustrations. Each service opens a matching project brief. Published projects appear before the founders’ signatures.
 - Grove is a pixel landscape. Toggle day or night, then scroll downstream or use the illustrated shortcuts to visit the workshop, archive, tea house and post office.
+- Relay takes apart a music player as you scroll. Each service brings a different 3D object into focus.
+- Flux turns a cloud of points into six illustrations. Move the pointer to look around each shape.
+- Monsoon follows a ferry across Mumbai harbour as the sky darkens and the waterfront lights come on.
 - Published project screenshots open in a full-screen viewer. Swipe or use the arrow keys to change the image. Escape closes it.

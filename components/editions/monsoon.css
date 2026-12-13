@@ -1,0 +1,307 @@
+.Monsoon .story {
+  --tide: 0;
+  --night: 0;
+  --swell: 0;
+  --glass: linear-gradient(120deg, #06253699, #0525396b);
+  color: white;
+}
+.Monsoon .story-art {
+  overflow: hidden;
+  background: #07333e;
+}
+.harbour-view {
+  position: absolute;
+  width: max(100%, 200svh);
+  aspect-ratio: 2;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(calc(1 + 0.18 * var(--tide)));
+  transform-origin: 72% 61%;
+}
+.harbour-view img,
+.harbour-night {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.harbour-view img {
+  object-fit: cover;
+}
+.harbour-view::before,
+.harbour-view::after,
+.Monsoon .story-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.harbour-view::before {
+  z-index: 1;
+  background: linear-gradient(#090e3bfa, #303369a8 47%, #051c49cf 75%, #031734e0);
+  opacity: var(--night);
+}
+.harbour-view::after {
+  background: linear-gradient(#bc255388, #ffbe519c 58%, #d6372985);
+  mix-blend-mode: overlay;
+  opacity: calc(1 - max(0, 2 * var(--tide) - 1, 1 - 2 * var(--tide)));
+}
+.harbour-night {
+  opacity: var(--night);
+  z-index: 2;
+}
+.Monsoon .story-art::after {
+  background: linear-gradient(180deg, #03223e44, transparent 30%, transparent 77%, #021e2f69);
+}
+.harbour-launch {
+  position: absolute;
+  width: clamp(172px, 20vw, 400px);
+  bottom: calc(4% + var(--swell) * 0.7%);
+  left: calc(11% + 63% * var(--tide));
+  transform: rotate(calc(1.5deg * var(--swell)));
+  filter: brightness(calc(1 - 0.37 * var(--night)));
+  z-index: 2;
+}
+.sea-birds {
+  position: absolute;
+  top: calc(19% - 9% * var(--tide));
+  left: calc(46% + 50% * var(--tide));
+  width: 10vw;
+}
+.Monsoon .story-bar {
+  padding-block: 2.5vw;
+}
+.Monsoon .brand {
+  font-family: 'Inter Tight Variable', sans-serif;
+}
+.Monsoon .story-bar nav,
+.Monsoon .story-page > div {
+  background: var(--glass);
+  border: 1px solid #ffffff66;
+  border-top-color: #fff9;
+  box-shadow:
+    0 10px 38px #1223311c,
+    inset 0 1px #ffffff21;
+  backdrop-filter: blur(21px) saturate(1.3);
+  border-radius: 22px;
+}
+.Monsoon .story-bar nav {
+  padding: 0.4em 1.7em;
+  background: #0c477675;
+  border-radius: 15px;
+}
+.Monsoon .story-bar > a:last-child {
+  background: #fff9ed;
+  border-radius: 12px;
+  color: #103542;
+  min-height: 46px;
+  padding: 0 1em;
+}
+.Monsoon .story-page {
+  min-height: 90svh;
+  padding-inline: 5%;
+  scroll-margin-top: 5svh;
+}
+.Monsoon .story-cover {
+  min-height: 100svh;
+  align-items: start;
+  padding-top: max(14svh, 125px);
+}
+.Monsoon .story-page > div {
+  padding: clamp(26px, 3vw, 66px);
+  width: 38vw;
+}
+.Monsoon .story-page h1,
+.Monsoon .story-page h2,
+.Monsoon .show-block h2 {
+  font-family: var(--display);
+  font-weight: 470;
+  line-height: 1.02;
+  letter-spacing: -0.065em;
+}
+.Monsoon .story-page h1 {
+  font-size: clamp(54px, 6vw, 128px);
+}
+.Monsoon .story-page h1.long,
+.Monsoon .story-page h2 {
+  font-size: clamp(45px, 4.3vw, 92px);
+}
+.Monsoon .story-page p {
+  color: #fffdf5;
+  text-shadow: 0 2px 8px #192c3d66;
+  max-width: 32ch;
+  font-size: clamp(16px, 1.24vw, 22px);
+}
+.Monsoon .story-scroll {
+  right: 5%;
+  background: #082737b0;
+  border: 1px solid #ffffff73;
+  border-radius: 28px;
+  padding: 0 1.45em;
+  backdrop-filter: blur(12px);
+  bottom: 6svh;
+}
+.Monsoon #services article:nth-child(odd) {
+  justify-content: end;
+}
+.Monsoon .story-sequence {
+  margin: 0 0 1em;
+}
+.Monsoon .story-sequence a::before {
+  height: 2px;
+}
+.Monsoon .story-sequence a[aria-current='true']::before {
+  height: 8px;
+  border-radius: 1em;
+}
+.Monsoon #work,
+.Monsoon #studio {
+  background: #fff8e9;
+  color: #122f3a;
+  --gray: #47616b;
+  --line: #14343844;
+}
+.Monsoon .portfolio {
+  --stage: linear-gradient(165deg, #7dc5dd 5%, #ffd08d 70%, #ec8758);
+  --surface: #fff8e9;
+  --print: #17343d;
+}
+.Monsoon .show-block h3 {
+  font-family: 'Inter Tight Variable', sans-serif;
+}
+.Monsoon .catalog-section {
+  background: radial-gradient(ellipse at top right, #19606a, transparent 70%);
+}
+.Monsoon .demo-print {
+  box-shadow:
+    0 0 0 5px #fffaeb,
+    0 2vw 3vw #0c212998;
+}
+.Monsoon .demo-picker strong {
+  font-family: 'Inter Tight Variable', sans-serif;
+}
+.Monsoon .show-people span {
+  border: 1px solid #60441c;
+  box-shadow: inset 0 0 0 4px #fff8e9;
+  border-radius: 50% 50% 5px 5px;
+}
+.Monsoon #contact {
+  background:
+    linear-gradient(#012435a9, #041826ed),
+    url('/monsoon/harbour.webp') center bottom/cover;
+  color: white;
+  --gray: #fff9ec;
+}
+.Monsoon .inquiry {
+  --display: 'Inter Tight Variable', sans-serif;
+}
+@media (min-aspect-ratio: 2/1) {
+  .harbour-view {
+    top: 34%;
+    transform-origin: 64% 72%;
+  }
+}
+@media (max-width: 1050px) {
+  .Monsoon .story-page > div {
+    width: 46vw;
+    max-width: 46vw;
+  }
+  .Monsoon .story-bar nav {
+    gap: 1.45vw;
+  }
+  .Monsoon .story-page h1 {
+    font-size: 6.7vw;
+  }
+}
+@media (max-width: 840px) {
+  .harbour-view {
+    left: calc(50% - 24svh);
+    transform-origin: 68% 64%;
+  }
+  .Monsoon .story-bar {
+    padding: 14px 5%;
+  }
+  .Monsoon .story-bar > a:last-child {
+    min-height: 38px;
+  }
+  .Monsoon .story-bar nav {
+    margin-top: 5px;
+    gap: 4px;
+    padding: 0 3vw;
+    border-radius: 13px;
+  }
+  .Monsoon .story-page {
+    padding-inline: 5%;
+    min-height: 88svh;
+    scroll-margin-top: 0;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 19svh;
+  }
+  .Monsoon .story-cover {
+    align-items: end;
+    min-height: 100svh;
+    padding-top: 135px;
+    padding-bottom: 9svh;
+  }
+  .Monsoon .story-cover > div {
+    margin-bottom: 16px;
+  }
+  .Monsoon .story-page > div {
+    width: 100%;
+    max-width: 490px;
+    padding: clamp(20px, 5vw, 30px);
+    background: #05293ea8;
+  }
+  .Monsoon .story-page h1,
+  .Monsoon .story-page h2 {
+    font-size: clamp(43px, 12.6vw, 72px);
+  }
+  .Monsoon .story-page h1.long {
+    font-size: clamp(32px, 8.6vw, 55px);
+  }
+  .Monsoon .story-page p {
+    margin: 0.9em 0 1.2em;
+  }
+  .Monsoon .story-scroll {
+    bottom: 2svh;
+    font-size: 13px;
+    padding: 0 1em;
+  }
+  .harbour-launch {
+    width: 32vw;
+    left: calc(3% + 62% * var(--tide));
+    bottom: calc(1% + 6% * var(--tide));
+  }
+  .sea-birds {
+    width: 23vw;
+    left: calc(12% + 60% * var(--tide));
+  }
+}
+.Monsoon #work {
+  position: relative;
+}
+.Monsoon #work::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: clamp(8px, 2vw, 26px);
+  background: radial-gradient(ellipse at 50% 105%, #fff8e9 69%, transparent 71%) 0 0/8% 100%;
+}
+@media (max-height: 550px) and (min-width: 600px) {
+  .Monsoon #services .story-page {
+    padding: 12px 5%;
+    min-height: 100svh;
+  }
+  .Monsoon #services .story-page > div {
+    padding: 18px;
+    width: min(70vw, 580px);
+  }
+  .Monsoon .story-page h2 {
+    font-size: 36px;
+  }
+  .Monsoon .story-sequence {
+    margin: 0 0 5px;
+  }
+}

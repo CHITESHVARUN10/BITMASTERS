@@ -9,6 +9,7 @@ export const names = [
   'Grove',
   'Relay',
   'Flux',
+  'Monsoon',
 ] as const
 export type ThemeName = (typeof names)[number]
 export const presets: Record<ThemeName, { accent: string; description: string }> = {
@@ -28,6 +29,10 @@ export const presets: Record<ThemeName, { accent: string; description: string }>
     description: 'An exploded music player with six scroll-controlled product views',
   },
   Flux: { accent: '#c5fb88', description: 'A luminous point cloud that reshapes as you scroll' },
+  Monsoon: {
+    accent: '#ffd78a',
+    description: 'A glass-sided voyage along Mumbai harbour from afternoon to dusk',
+  },
 }
 export function findTheme(query?: string | string[]) {
   return typeof query === 'string'

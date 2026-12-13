@@ -87,3 +87,10 @@
   --line: #d8f5f33b;
   --display: 'Space Grotesk Variable', sans-serif;
 }
+.Monsoon {
+  --paper: #07333e;
+  --ink: #fff9ec;
+  --gray: #c6dfda;
+  --line: #fcf6dc55;
+  --display: 'Bodoni Moda Variable', Georgia, serif;
+}
