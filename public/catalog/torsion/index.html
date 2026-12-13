@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Prism Audio · Sound lab | Catalog demo</title>
+    <link rel="stylesheet" href="../assets/base.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="../assets/demo.js" defer></script>
+    <script src="../assets/geometry.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>◫ Prism Audio</b><a href="#lab">Sound lab ↓</a
+        ><a class="back" href="/#catalog">← Catalog <small>Demo</small></a>
+      </header>
+      <div class="hero">
+        <div>
+          <h1>Sound in<br />motion.</h1>
+          <p>
+            A pocket synthesizer that turns a chord into a glass sculpture. Play a note, shape its colour
+            and listen to the layers.
+          </p>
+          <button class="play">▶ &nbsp; Play a chord</button>
+          <output class="state" aria-live="polite">Sound off · Press play to listen</output>
+        </div>
+        <canvas aria-hidden="true"></canvas>
+      </div>
+      <section id="lab">
+        <div class="row">
+          <h2>Shape a chord.</h2>
+          <button class="play">▶ &nbsp; Play a chord</button>
+        </div>
+        <div class="keys" role="group" aria-label="Select chord">
+          <button>Cmaj7</button><button>Am7</button><button>Fmaj7</button><button>G6</button>
+        </div>
+        <div class="board">
+          <label
+            >Voice<select>
+              <option value="sine">Glass</option>
+              <option value="triangle">Felt</option>
+              <option value="sawtooth">Brass</option>
+            </select></label
+          >
+          <label>Brightness <input id="tone" type="range" min="300" max="3100" value="950" /></label
+          ><label>Volume <input id="level" type="range" min="0" max="100" value="28" /></label>
+        </div>
+        <p>
+          These sounds are made in your browser. Change chords while a sound is playing or save the
+          settings for later.
+        </p>
+        <button class="preset">Save patch ↓</button>
+      </section>
+    </main>
+  </body>
+</html>

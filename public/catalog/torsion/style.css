@@ -1,0 +1,155 @@
+main {
+  background: radial-gradient(ellipse at 65% 28%, white 1%, #eaf1fa 52%, #d8e5f7 100%);
+  color: #121e4a;
+}
+header,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.7em;
+}
+header {
+  padding: 2.5cqw 5.5cqw;
+  font-weight: 600;
+}
+header b {
+  font-size: 1.45em;
+  letter-spacing: -0.055em;
+  margin-right: auto;
+}
+.hero {
+  position: relative;
+  padding: 6cqw 5.5cqw 8cqw;
+  min-height: 54cqw;
+}
+.hero canvas {
+  position: absolute;
+  inset: -7% 0 0;
+  width: 100%;
+  height: 103%;
+  pointer-events: none;
+}
+h1,
+h2 {
+  font-size: 9.45cqw;
+  letter-spacing: -0.065em;
+  line-height: 0.92;
+  font-weight: 620;
+}
+.hero p {
+  max-width: 40%;
+  font-size: clamp(16px, 1.6cqw, 30px);
+  margin: 2em 0;
+}
+.play,
+.preset {
+  padding: 1em 1.5em;
+  background: #1544e9;
+  color: white;
+  font-weight: 600;
+  border-radius: 40px;
+}
+output {
+  font-size: 0.86em;
+  margin-top: 1em;
+}
+section {
+  background: #111e49;
+  color: white;
+  padding: 8cqw 6cqw;
+}
+h2 {
+  font-size: 6cqw;
+}
+section .play,
+.preset {
+  background: #b8e7ff;
+  color: #101b47;
+}
+.keys,
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1em;
+  margin: 3em 0;
+}
+.keys button {
+  padding: 1.6em 0;
+  font-size: clamp(18px, 2.6cqw, 52px);
+  background: linear-gradient(#fafaff, #bed3fe);
+  border-radius: 10px;
+  color: #152359;
+  box-shadow: 0 6px #7096e9;
+}
+.keys button[aria-pressed='true'] {
+  background: #2a59fe;
+  color: white;
+  box-shadow: 0 3px #193ecc;
+  transform: translateY(3px);
+}
+.board {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3em;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 1em;
+  accent-color: #a8e1ff;
+}
+select {
+  padding: 0.6em;
+  border: 1px solid #fff6;
+  background: #101f49;
+}
+section p {
+  max-width: 36em;
+  margin-bottom: 1.5em;
+}
+@container (max-width:679px) {
+  header {
+    padding: 22px 5cqw;
+  }
+  header a:first-of-type {
+    display: none;
+  }
+  header b {
+    font-size: 1.24em;
+  }
+  .hero {
+    padding: 9cqw 6cqw 0;
+  }
+  .hero p {
+    max-width: 100%;
+    margin: 1.5em 0;
+  }
+  h1 {
+    font-size: 16cqw;
+  }
+  .hero canvas {
+    position: relative;
+    display: block;
+    inset: auto;
+    width: 100%;
+    height: 89cqw;
+  }
+  .keys {
+    gap: 6px;
+  }
+  .board {
+    grid-template-columns: 1fr;
+    gap: 1.2em;
+  }
+  .row {
+    align-items: start;
+    flex-direction: column;
+  }
+  h2 {
+    font-size: 11cqw;
+  }
+  section {
+    padding-block: 14cqw;
+  }
+}
