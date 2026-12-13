@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Shift — Mumbai's Friday night running club (Demo)</title>
+<meta name="description" content="A fictional Mumbai running club demo: scrub the Friday 5 km route, find your pace group and preview a run pass. Nothing is booked or sent.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+  Night Shift is a self-contained DEMO. The club, coaches, group sizes and
+  every pass are invented. No data leaves this page and nothing is stored.
+-->
+<div class="demo-bar" role="region" aria-label="Demo notice">
+  <span class="demo-tag">Demo</span>
+  <span class="demo-text">Fictional club. Nothing is booked, sent or saved.</span>
+  <a class="demo-link" href="/#catalog"><span aria-hidden="true">←</span> Catalog</a>
+</div>
+
+<main class="site" id="top">
+  <section class="lead">
+    <div class="race" role="img" aria-label="Close-up of a runner in a white windbreaker and sports glasses sprinting through the night"></div>
+    <nav>
+      <b>
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M10 3H30Q40 3 37 11L36 13H7ZM6 16H33Q42 16 38 26H3ZM2 29H34Q32 38 23 38H0Z"/></svg>
+        Night Shift
+      </b>
+      <button type="button" data-go="route">The route</button>
+      <button type="button" data-go="crew">Crews</button>
+      <button type="button" data-go="trial">Get a pass</button>
+    </nav>
+    <div class="pitch">
+      <h1><span>Mumbai runs</span><span>after dark.</span></h1>
+      <p>A free Friday 5 km along the Bandra sea face. Three pace groups, lit streets and a leader who waits for the last person in.</p>
+      <button type="button" class="action" data-go="trial">Find my pace <span aria-hidden="true">↓</span></button>
+    </div>
+    <div class="meta">
+      <span>Every Friday at 7 pm, Bandra Fort entrance</span>
+      <svg viewBox="0 0 120 18" aria-hidden="true"><path d="M0 17H70L83 1H117L102 17H88L100 5H86L76 17Z"/></svg>
+    </div>
+  </section>
+
+  <!-- Route scrubber: drag the slider and a runner moves along the loop -->
+  <section id="route" aria-labelledby="route-title">
+    <div class="intro">
+      <h2 id="route-title">Run it before<br>you run it.</h2>
+      <p>Drag the slider to move along Friday's loop. You will see where the lights are, where the water is and where the walking crew shortcuts back.</p>
+    </div>
+    <div class="compare" id="map">
+      <div class="map-panel">
+        <svg class="route-svg" viewBox="0 0 350 290" fill="none" aria-hidden="true">
+          <g stroke="#355260" stroke-width="1"><path d="M18 290L95 209L121 211L190 133L194 100L292 -10M30 14L121 101L139 100L311 240L354 168M56 -15L147 68L183 60L256 118L366 3M-9 210L84 110L185 209L246 149L337 226M0 232L98 135L228 247L369 104M134 301L355 68M-8 159L154 8L226 67L301 -4M273 298L108 143L44 79M28 305L123 217L212 296M349 273L199 135L151 189L347 -8M0 76L164 230M22 122L119 22L211 95L330 -30"/></g>
+          <path class="loop-base" d="M14 235L124 113L158 143L217 80L187 54L219 18L314 104L236 188L213 167L160 228L125 195L54 273Z" stroke="#2a4752" stroke-width="5" stroke-linejoin="round"/>
+          <path class="loop-done" d="M14 235L124 113L158 143L217 80L187 54L219 18L314 104L236 188L213 167L160 228L125 195L54 273Z" pathLength="100" stroke="#a4edff" stroke-width="5" stroke-linejoin="round"/>
+          <g class="stops"></g>
+          <circle class="runner" r="9" fill="#fff" stroke="#12181c" stroke-width="4"/>
+        </svg>
+        <div class="readout" aria-live="polite">
+          <b class="km"></b>
+          <strong class="place"></strong>
+          <span class="detail"></span>
+        </div>
+      </div>
+      <div class="side-chip">Start</div>
+      <div class="side-chip right">Finish</div>
+      <input type="range" min="0" max="500" value="0" aria-label="Distance along the 5 kilometre route" aria-describedby="route-hint">
+    </div>
+    <div class="compareNav">
+      <button type="button" class="prev">Previous stop</button>
+      <span id="route-hint">Slide or use arrow keys</span>
+      <button type="button" class="next">Next stop</button>
+    </div>
+  </section>
+
+  <section id="trial" class="trial" aria-labelledby="trial-title">
+    <div>
+      <div class="sprint" aria-hidden="true"></div>
+      <h2 id="trial-title">Find your<br>pace.</h2>
+      <p>Tell us how long a 5 km takes you today. We will match you to a crew and show a sample pass for this Friday.</p>
+    </div>
+    <div class="bib">
+      <header><b>Night Shift</b><span class="run-date"></span></header>
+
+      <div class="time-pick">
+        <label for="time">My 5 km time <output class="time-out" for="time"></output></label>
+        <input id="time" type="range" min="20" max="75" step="1" value="40">
+        <div class="pace" role="group" aria-label="Quick picks for your 5 km time">
+          <button type="button" data-time="60">60 min</button>
+          <button type="button" data-time="40">40 min</button>
+          <button type="button" data-time="25">25 min</button>
+        </div>
+      </div>
+
+      <div aria-live="polite">
+        <strong class="group"></strong>
+        <p class="desc"></p>
+        <p class="spots"></p>
+      </div>
+
+      <label class="runner-name"><span>Name on pass</span>
+        <input type="text" maxlength="24" autocomplete="off" placeholder="Your first name">
+      </label>
+      <button type="button" class="action book" aria-expanded="false">Preview my pass <span aria-hidden="true">↗</span></button>
+
+      <div class="pass" hidden>
+        <div class="barcode" aria-hidden="true"></div>
+        <p class="pass-line"></p>
+        <p class="pass-meet">Meet at the Bandra Fort entrance by 6:45 pm. Look for the leader holding your pace flag.</p>
+        <button type="button" class="ghost ics">Download calendar file</button>
+        <small>Sample pass only. No registration was made.</small>
+      </div>
+    </div>
+  </section>
+
+  <section id="crew" aria-labelledby="crew-title">
+    <h2 id="crew-title">Who waits<br>at the line.</h2>
+    <div>
+      <p>Night Shift is run by volunteers: Rohan Kulkarni (tempo), Fatima Shaikh (social jog) and Dev Nair (walk crew). Each of them has run the loop a few hundred times and knows every pothole on it.</p>
+      <h3>Before you come</h3>
+      <details open><summary>What to bring</summary><p>Water, a phone with some charge and something reflective. We lend clip-on lights at the start. Wear shoes you have already run in.</p></details>
+      <details><summary>If it rains</summary><p>Light rain does not cancel the run. If lightning is forecast we post on the club chat by 5 pm and meet for chai instead.</p></details>
+      <details><summary>Bags and phones</summary><p>A volunteer minds a bag stand beside the fort gate. Leave valuables at home. Running with a phone in an armband is fine.</p></details>
+      <details><summary>First time running</summary><p>Choose the walk crew without any guilt. The leader keeps the group together and finishes with you.</p></details>
+    </div>
+  </section>
+
+  <form id="brief" class="enquiry" novalidate>
+    <h2>Your move.</h2>
+    <label for="idea">Anything the leaders should know before your first run?</label>
+    <textarea name="idea" id="idea" rows="2" maxlength="300" required placeholder="A tight calf, a goal of finishing without stopping…"></textarea>
+    <button type="submit" class="action">Send note to the leaders <span aria-hidden="true">↗</span></button>
+    <output class="status" role="status"></output>
+    <div class="sent" hidden>
+      <h3>Noted for Friday.</h3>
+      <blockquote></blockquote>
+      <p>The leaders will see this at the start line. In this demo it stays on your screen.</p>
+      <button type="button" class="again-note">Edit my note</button>
+    </div>
+    <small>This page sends nothing.</small>
+  </form>
+
+  <footer>
+    <svg width="32" height="32" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M10 3H30Q40 3 37 11L36 13H7ZM6 16H33Q42 16 38 26H3ZM2 29H34Q32 38 23 38H0Z"/></svg>
+    Night Shift, a demo club
+    <button type="button" data-go="top">Top <span aria-hidden="true">↑</span></button>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
