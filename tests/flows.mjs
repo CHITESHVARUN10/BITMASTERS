@@ -150,6 +150,7 @@ try {
   console.log('PASS nine catalog demos and previews')
   for (const theme of [
     'Relay',
+    'Flux',
     'Assembly',
     'Nocturne',
     'Glacier',
@@ -188,7 +189,7 @@ try {
     }
     assert.match(preview, /Project details/)
     assert.match(preview, /In-house/)
-    if (['Relay'].includes(theme)) {
+    if (['Relay', 'Flux'].includes(theme)) {
       for (const id of ['services', 'work', 'catalog', 'studio', 'contact']) {
         assert.ok(
           preview.includes('href="#' + id + '"') && preview.includes('id="' + id + '"'),

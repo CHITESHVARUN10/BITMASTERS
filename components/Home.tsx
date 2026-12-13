@@ -14,6 +14,7 @@ import { foreground, type Site, type Exhibit } from '@/lib/content'
 
 const editions: Record<string, React.ComponentType<EditionProps>> = {
   Relay: dynamic(() => import('./editions/Relay')),
+  Flux: dynamic(() => import('./editions/Flux')),
   Contour: dynamic(() => import('./editions/Contour')),
   Grove: dynamic(() => import('./editions/Grove')),
   Odyssey: dynamic(() => import('./editions/Odyssey')),

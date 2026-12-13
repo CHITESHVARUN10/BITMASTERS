@@ -80,3 +80,10 @@
   --line: #1415252b;
   --gray: #535563;
 }
+.Flux {
+  --paper: #050808;
+  --ink: #f1f6ee;
+  --gray: #bbc3c1;
+  --line: #d8f5f33b;
+  --display: 'Space Grotesk Variable', sans-serif;
+}
