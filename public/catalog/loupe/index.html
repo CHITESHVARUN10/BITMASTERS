@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Sona Atelier · Fine jewellery | Catalog demo</title>
+    <link rel="stylesheet" href="../assets/base.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="../assets/demo.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="back" href="/#catalog">← Catalog <small>Demo</small></a
+        ><b>Sona Atelier</b><a href="#visit">Private viewing ↘</a>
+      </header>
+      <section class="piece">
+        <div
+          class="photo"
+          tabindex="0"
+          role="group"
+          aria-label="Jhumka detail. Move the lens by touch, pointer or arrow keys."
+        >
+          <div class="glass" aria-hidden="true">
+            <div class="handle"></div>
+            <div class="rim"><div class="optics"></div></div>
+          </div>
+        </div>
+        <div class="copy">
+          <div class="seal">✧</div>
+          <h1>Emerald <br />Jhumka</h1>
+          <p>
+            A pear-shaped emerald set above a gold filigree dome. A fringe of seed pearls moves with
+            every turn.
+          </p>
+          <div class="price">₹86,000 <small>per pair</small></div>
+          <a class="cta" href="#visit">Book a private viewing</a>
+          <details>
+            <summary>Materials &amp; dimensions</summary>
+            18k yellow gold, emerald, diamond and pearl. Each earring measures 42 mm from stud to fringe.
+          </details>
+          <details>
+            <summary>Caring for your pair</summary>
+            Keep each piece in its own soft pouch. Wipe gently with a dry cloth after wearing.
+          </details>
+        </div>
+      </section>
+      <div class="inspect">
+        <span>Inspect the craft</span><button>Emerald</button><button>Filigree</button
+        ><button>Pearls</button><button>Hide lens</button>
+      </div>
+      <section id="visit">
+        <div>
+          <h2>See it in<br />the light.</h2>
+          <p>Try on the pair at our Mumbai salon. Choose a day and a time to prepare a viewing card.</p>
+        </div>
+        <form>
+          <label>Date <input type="date" required /></label>
+          <fieldset>
+            <legend>Time in Mumbai</legend>
+            <label><input type="radio" name="slot" value="11 am" checked />11 am</label>
+            <label><input type="radio" name="slot" value="2 pm" />2 pm</label>
+            <label><input type="radio" name="slot" value="5 pm" />5 pm</label>
+          </fieldset>
+          <button class="cta">Preview viewing card</button
+          ><small>Catalog demo. No appointment will be made.</small>
+          <div class="card" hidden>
+            <output></output><button type="button">Save viewing card ↓</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

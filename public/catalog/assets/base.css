@@ -1,0 +1,128 @@
+@font-face {
+  font-family: Tight;
+  src: url(tight.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: DM;
+  src: url(dm-sans.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p,
+figure,
+fieldset {
+  margin: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  font:
+    480 clamp(16px, 1.34vw, 23px)/1.5 Tight,
+    sans-serif;
+  letter-spacing: -0.018em;
+}
+main {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  container-type: inline-size;
+}
+fieldset {
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+a,
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+  min-width: 0;
+  max-width: 100%;
+}
+button,
+a {
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-decoration: none;
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+button:active {
+  transform: translateY(2px);
+}
+button:hover,
+a:hover {
+  opacity: 0.82;
+}
+:focus-visible {
+  outline: 3px solid #348aff;
+  outline-offset: 4px;
+}
+[hidden] {
+  display: none !important;
+}
+p {
+  text-wrap: pretty;
+}
+button,
+h1,
+h2,
+h3 {
+  line-height: 1.05;
+}
+.back {
+  display: inline-flex;
+  gap: 0.45em;
+  align-items: center;
+  white-space: nowrap;
+  font:
+    600 clamp(13px, 1.14vw, 18px)/1.1 Tight,
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+.back small {
+  font: inherit;
+  font-size: 0.84em;
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 0.28em 0.4em;
+}
+section {
+  scroll-margin: 1em;
+}
+output {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
