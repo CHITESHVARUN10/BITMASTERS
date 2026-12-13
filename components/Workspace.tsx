@@ -25,6 +25,8 @@ import {
   Paperclip,
   ArrowRight,
 } from 'lucide-react'
+import { PortfolioDesk, PublicationEditor } from './PortfolioDesk'
+import { isPrivateEntry, journalTypes } from '@/lib/projects'
 import { Appearance } from './Appearance'
 import { ReviewForm } from './Review'
 import { Brand } from './Mark'
@@ -120,6 +122,8 @@ export default function Workspace({ admin }: { admin: boolean }) {
   const lock = useRef(false)
   const [refreshing, setRefreshing] = useState(false)
   const [lastSync, setLastSync] = useState(0)
+  const [publication, setPublication] = useState('Project')
+  const [journal, setJournal] = useState('All')
   const [queue, setQueue] = useState('All')
   const request = useRef(0)
   async function refresh(source: 'manual' | 'initial' | 'save' | 'focus' = 'initial') {
@@ -194,6 +198,9 @@ export default function Workspace({ admin }: { admin: boolean }) {
   }, [notice])
   function go(t: string, id = '') {
     setQueue('All')
+    setJournal('All')
+    setKind(admin ? 'Note' : 'Message')
+    if (t === 'Portfolio') setPublication('Project')
     select(t)
     focus(id)
     edit(null)
@@ -310,7 +317,7 @@ export default function Workspace({ admin }: { admin: boolean }) {
       (r) =>
         (r.next || r.deadline) &&
         (r.kind !== 'bill' || (r.outstanding ?? r.balance) > 0) &&
-        !['Done', 'Won', 'Lost', 'Launched'].includes(r.status) &&
+        !['Done', 'Won', 'Lost', 'Launched', 'Completed'].includes(r.status) &&
         ['lead', 'entry', 'project', 'bill'].includes(r.kind),
     )
     .sort((a, b) => (a.next || a.deadline).localeCompare(b.next || b.deadline))
@@ -532,21 +539,64 @@ export default function Workspace({ admin }: { admin: boolean }) {
   function detail(project: RecordData) {
     const updates = entries.filter((x) => x.project === pid),
       docs = bills.filter((x) => x.project === pid)
+    const linked = works.find((w) => w.linkedProject === pid)
+    const pending = updates.filter((r) => r.type === 'Approval' && r.status === 'Pending')
+    const visible = updates.filter((r) => journal === 'All' || r.type === journal)
     return (
       <>
         <button onClick={() => go('Projects')}>
           <ArrowLeft size={17} /> All projects
         </button>
-        <section className="sheet">
-          <div className="toolbar between">
-            <span className="tag">{project.status}</span>
-            <b>{project.progress}% complete</b>
+        <section className="sheet project-overview">
+          <div className="project-phase">
+            <div>
+              <span className="tag">{project.status}</span>
+              <div className="copy">{project.body}</div>
+            </div>
+            <div className="completion">
+              <b>{project.progress}%</b> complete
+            </div>
           </div>
-          <progress max="100" value={project.progress} />
-          <p>
-            {project.name} · {project.client} {project.deadline && ' / Target ' + project.deadline}
-          </p>
-          <div className="copy">{project.body}</div>
+          <progress max="100" aria-label="Project progress" value={project.progress} />
+          <div className="project-facts">
+            <div>
+              <span>Client</span>
+              {project.name}
+              {admin && <p>{project.client}</p>}
+            </div>
+            {project.owner && project.owner !== 'Unassigned' && (
+              <div>
+                <span>Project lead</span>
+                {project.owner}
+              </div>
+            )}
+            {project.deadline && (
+              <div>
+                <span>Target date</span>
+                {new Date(project.deadline + 'T00:00:00').toLocaleDateString('en-IN', {
+                  dateStyle: 'medium',
+                })}
+              </div>
+            )}
+            {pending.length > 0 && (
+              <a href={'#entry-' + pending[0]._id} onClick={() => setJournal('All')}>
+                {pending.length} awaiting approval <ArrowRight size={15} />
+              </a>
+            )}
+          </div>
+          {admin && !!project.responsibilities?.length && (
+            <div className="responsibilities">
+              <strong>
+                <Lock size={14} /> Team responsibilities
+              </strong>
+              {project.responsibilities.map((r: RecordData, i: number) => (
+                <div key={i}>
+                  <b>{r.name}</b>
+                  <span>{r.part}</span>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="toolbar">
             {project.url && (
               <a target="_blank" href={project.url} rel="noreferrer">
@@ -556,6 +606,21 @@ export default function Workspace({ admin }: { admin: boolean }) {
             {admin && (
               <>
                 <button onClick={() => newEditor('project', project)}>Edit project</button>
+                <button
+                  onClick={() =>
+                    newEditor(
+                      'publish',
+                      linked || {
+                        type: 'Project',
+                        origin: 'BitMasters',
+                        linkedProject: pid,
+                        title: project.title,
+                      },
+                    )
+                  }
+                >
+                  {linked ? 'Edit portfolio entry' : 'Add to portfolio'}
+                </button>
                 <button
                   onClick={() => {
                     if (
@@ -594,70 +659,115 @@ export default function Workspace({ admin }: { admin: boolean }) {
             </div>
           )}
         </section>
-        <div className="columns">
+        <div className="columns journal-layout">
           <div>
-            <h3>Project journal</h3>
-            <form
-              className="card"
-              key={draft}
-              onSubmit={(e) => {
-                const data = form(e)
-                run('entry', { project: pid, type: kind, owner: '', deadline: '', ...data }, () =>
-                  bump(draft + 1),
-                )
-              }}
-            >
-              {admin && (
-                <label>
-                  Entry type
-                  <select value={kind} onChange={(e) => setKind(e.target.value)}>
-                    {['Note', 'Task', 'Milestone', 'Update', 'Approval', 'Message', 'Handover'].map(
-                      (k) => (
-                        <option key={k}>{k}</option>
-                      ),
-                    )}
-                  </select>
-                </label>
-              )}
-              <p>
-                {['Note', 'Task'].includes(kind) ? (
-                  <>
-                    <Lock size={13} /> Private to founders
-                  </>
-                ) : (
-                  'Shared with the project team and client'
-                )}
-              </p>
-              {['Task', 'Milestone'].includes(kind) && (
-                <div className="gridform">
+            <div className="journal-heading">
+              <h3>{admin ? 'Project journal' : 'Project updates'}</h3>
+              <select
+                aria-label="Filter project updates"
+                value={journal}
+                onChange={(e) => setJournal(e.target.value)}
+              >
+                <option value="All">All entries</option>
+                {journalTypes
+                  .filter((t) => admin || !isPrivateEntry(t))
+                  .map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+              </select>
+            </div>
+            <details className="journal-composer" key={draft} open={admin && updates.length === 0}>
+              <summary>
+                <Plus size={17} />
+                {admin ? 'Log an entry' : 'Send a message'}
+              </summary>
+              <form
+                onSubmit={(e) => {
+                  const data = form(e)
+                  run('entry', { project: pid, type: kind, owner: '', deadline: '', ...data }, () => {
+                    setJournal('All')
+                    setKind(admin ? 'Note' : 'Message')
+                    bump(draft + 1)
+                  })
+                }}
+              >
+                {admin && (
                   <label>
-                    Owner
-                    <select name="owner">
-                      {site.founders.map((f) => (
-                        <option key={f.name}>{f.name}</option>
+                    Entry type
+                    <select value={kind} onChange={(e) => setKind(e.target.value)}>
+                      {journalTypes.map((k) => (
+                        <option key={k}>{k}</option>
                       ))}
                     </select>
                   </label>
+                )}
+                <p>
+                  {isPrivateEntry(kind) ? (
+                    <>
+                      <Lock size={13} /> Private to founders
+                    </>
+                  ) : (
+                    'Shared with the project team and client'
+                  )}
+                </p>
+                {['Meeting', 'Change'].includes(kind) && (
                   <label>
-                    Due
-                    <input type="date" name="deadline" />
+                    {kind === 'Meeting' ? 'Meeting date' : 'Change date'}
+                    <input
+                      required
+                      type="date"
+                      name="occurredOn"
+                      defaultValue={new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' })}
+                    />
                   </label>
-                </div>
+                )}
+                {['Task', 'Milestone'].includes(kind) && (
+                  <div className="gridform">
+                    <label>
+                      Owner
+                      <select name="owner">
+                        {site.founders.map((f) => (
+                          <option key={f.name}>{f.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Due
+                      <input type="date" name="deadline" />
+                    </label>
+                  </div>
+                )}
+                <label>
+                  {admin ? 'Details' : 'Message or feedback'}
+                  <textarea
+                    name="body"
+                    required
+                    maxLength={6000}
+                    placeholder={
+                      kind === 'Meeting'
+                        ? 'Who attended, decisions and next steps'
+                        : kind === 'Change'
+                          ? 'What changed, why and how you tested it'
+                          : undefined
+                    }
+                  />
+                </label>
+                <FilePicker project={pid} />
+                <button className="pill">
+                  {isPrivateEntry(kind) ? 'Save privately' : 'Share ' + kind.toLowerCase()}
+                </button>
+              </form>
+            </details>
+            {!visible.length &&
+              empty(
+                journal === 'All' ? 'Project updates will appear here.' : 'No entries of this type yet.',
               )}
-              <label>
-                {admin ? 'Details' : 'Message or feedback'}
-                <textarea name="body" required maxLength={6000} />
-              </label>
-              <FilePicker project={pid} />
-              <button className="pill">
-                {['Note', 'Task'].includes(kind) ? 'Save privately' : 'Share ' + kind.toLowerCase()}
-              </button>
-            </form>
-            {updates.map((r) => (
-              <article className="card" key={r._id}>
+            {visible.map((r) => (
+              <article className="card journal-entry" key={r._id} id={'entry-' + r._id}>
                 <div className="toolbar between">
                   <b>
                     {!r.shared && <Lock size={14} />} {r.type}
+                    {r.occurredOn && ' · ' + r.occurredOn}
                   </b>
                   {r.status && <span className="tag">{r.status}</span>}
                 </div>
@@ -679,7 +789,10 @@ export default function Workspace({ admin }: { admin: boolean }) {
                 )}
                 {!admin && r.type === 'Approval' && r.status === 'Pending' && (
                   <div className="toolbar">
-                    <button onClick={() => run('decision', { id: r._id, approve: true })}>
+                    <button
+                      className="pill"
+                      onClick={() => run('decision', { id: r._id, approve: true })}
+                    >
                       Approve
                     </button>
                     <button onClick={() => run('decision', { id: r._id, approve: false })}>
@@ -790,7 +903,15 @@ export default function Workspace({ admin }: { admin: boolean }) {
             <button onClick={() => newEditor('lead', latestLead)}>Discard edits and load latest</button>
           </div>
         )}
-        {editor ? (
+        {editor?.mode === 'publish' ? (
+          <PublicationEditor
+            item={editor.item || { type: 'Project' }}
+            projects={projects}
+            founders={founders}
+            run={run}
+            close={() => edit(null)}
+          />
+        ) : editor ? (
           <Editor
             key={editor.item?.updated}
             {...editor}
@@ -805,7 +926,11 @@ export default function Workspace({ admin }: { admin: boolean }) {
             <div className="metrics">
               {[
                 ['Inquiries', leads.filter((x) => x.status === 'New inquiry').length, 'New inquiries'],
-                ['Projects', projects.filter((x) => x.status !== 'Launched').length, 'Active projects'],
+                [
+                  'Projects',
+                  projects.filter((x) => !['Launched', 'Completed'].includes(x.status)).length,
+                  'Active projects',
+                ],
                 ['Schedule', schedule.length, 'Scheduled items'],
               ].map(([t, n, k]) => (
                 <button key={k} onClick={() => go(String(t))}>
@@ -962,22 +1087,14 @@ export default function Workspace({ admin }: { admin: boolean }) {
             {!bills.length && empty('No documents yet.')}
           </>
         ) : tab === 'Portfolio' ? (
-          <>
-            {create('publish', 'Add content')}
-            <p>Publish projects, testimonials and partners on the public site.</p>
-            {works.map((r) => (
-              <button className="card projectrow" key={r._id} onClick={() => newEditor('publish', r)}>
-                <div>
-                  <h4>{r.title}</h4>
-                  <p>
-                    {r.type} · {r.status}
-                    {r.soloFounder && ' · Individual project by ' + r.soloFounder}
-                  </p>
-                </div>{' '}
-                Edit
-              </button>
-            ))}
-          </>
+          <PortfolioDesk
+            works={works}
+            projects={projects}
+            edit={(item) => newEditor('publish', item)}
+            open={(id) => go('Projects', id)}
+            type={publication}
+            select={setPublication}
+          />
         ) : (
           <Appearance
             site={site}

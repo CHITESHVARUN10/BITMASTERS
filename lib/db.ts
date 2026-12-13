@@ -83,7 +83,16 @@ export async function published() {
             image: x.image,
             gallery: x.gallery || [],
             url: x.url,
-            credit: type === 'Project' && x.soloFounder ? '' : x.credit,
+            // Only the public work label leaves Studio. The project link and contributor names stay private.
+            credit:
+              type !== 'Project'
+                ? x.credit
+                : [
+                    x.origin || (x.soloFounder ? 'Personal project' : ''),
+                    !x.soloFounder && x.credit !== x.origin && x.credit,
+                  ]
+                    .filter(Boolean)
+                    .join(' · '),
           }) as Exhibit,
       )
   return {

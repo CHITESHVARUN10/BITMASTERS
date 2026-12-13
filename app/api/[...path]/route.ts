@@ -7,6 +7,7 @@ import { current, derive, hash, signIn, token, verify } from '@/lib/auth'
 import * as s from '@/lib/schema'
 import { pdf } from '@/lib/pdf'
 import { send, sync, mailReady, inboxReady } from '@/lib/mail'
+import { isPrivateEntry } from '@/lib/projects'
 import { defaults } from '@/lib/content'
 
 export const runtime = 'nodejs'
@@ -185,7 +186,9 @@ async function handle(req: NextRequest) {
         imap: inboxReady(),
       })
     }
-    const projects = await store.find({ kind: 'project', client: user.login }).toArray()
+    const projects = await store
+      .find({ kind: 'project', client: user.login }, { projection: { responsibilities: 0 } })
+      .toArray()
     const records = await store
       .find({
         project: { $in: projects.map((x) => String(x._id)) },
@@ -247,7 +250,7 @@ async function handle(req: NextRequest) {
       (!admin && v.type !== 'Message')
     )
       return denied()
-    const shared = !['Note', 'Task'].includes(v.type)
+    const shared = !isPrivateEntry(v.type)
     return insert('entry', {
       ...v,
       shared,
@@ -349,6 +352,8 @@ async function handle(req: NextRequest) {
         : action === 'project'
           ? s.project.parse(body)
           : s.publish.parse(body)
+    if ('linkedProject' in data && data.linkedProject && !(await projectFor(data.linkedProject)))
+      return fail('Choose an existing Studio project.')
     if ('image' in data && !(await validImage(data.image))) return denied()
     if ('gallery' in data)
       for (const image of data.gallery) if (!(await validImage(image))) return denied()

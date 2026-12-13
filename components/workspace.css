@@ -940,3 +940,298 @@ summary {
     margin-top: 6px;
   }
 }
+
+/* Studio publication library and project workspace */
+.publication-tabs,
+.part-line,
+.project-phase,
+.project-facts,
+.journal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.publication-tabs {
+  margin: 12px 0;
+}
+.publication-tabs .queues {
+  margin: 0;
+}
+.publication-row {
+  padding: 22px;
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto auto;
+  gap: 18px;
+  align-items: center;
+}
+.publication-row + .publication-row {
+  border-top: 1px solid var(--line);
+}
+.publication-row p {
+  margin: 5px 0;
+  white-space: pre-line;
+}
+.publication-row a {
+  margin-inline-end: 12px;
+}
+.publication-row button + a {
+  margin-left: 14px;
+}
+.publication-art {
+  display: grid;
+  aspect-ratio: 1.5;
+  place-items: center;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--muted-panel);
+  color: var(--gray);
+}
+.publication-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 0;
+}
+.tag[data-live='true'] {
+  color: var(--signal);
+  background: color-mix(in srgb, var(--signal) 10%, transparent);
+}
+.publication-form h3 {
+  margin: 0;
+}
+.publication-source {
+  padding: 16px 20px;
+  background: var(--muted-panel);
+  border-radius: 12px;
+}
+.publication-source .gridform,
+.publication-source p {
+  margin: 0;
+}
+.team-plan,
+.screenshots,
+.save-publication {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.part-line {
+  align-items: end;
+  margin-bottom: 14px;
+}
+.part-line label {
+  flex: 1 1 150px;
+  margin: 0;
+}
+.part-line label + label {
+  flex-grow: 2;
+}
+.part-line button {
+  padding: 14px 8px;
+}
+.screen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.screen-grid .upload {
+  min-width: 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  background: var(--muted-panel);
+  margin: 0;
+}
+.screen-grid img {
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: contain;
+}
+.screen-grid .row {
+  justify-content: space-between;
+  font-size: 14px;
+}
+.screen-grid label,
+.save-publication label {
+  margin: 0;
+}
+.save-publication {
+  margin-bottom: 0;
+}
+.save-publication select {
+  min-width: 145px;
+}
+.project-overview .copy {
+  max-width: 62ch;
+  margin-bottom: 0;
+}
+.project-phase > div:first-child {
+  flex: 1 1 220px;
+}
+.completion {
+  display: grid;
+  text-align: right;
+  color: var(--gray);
+  font-size: 14px;
+}
+.completion b {
+  font: 600 clamp(32px, 3.2vw, 50px)/1.1 var(--display);
+  color: var(--ink);
+  letter-spacing: -0.04em;
+}
+.project-overview progress {
+  appearance: none;
+  margin: 18px 0;
+  height: 8px;
+  background: var(--muted-panel);
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.project-overview progress::-webkit-progress-bar {
+  background: var(--muted-panel);
+}
+.project-overview progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 10px;
+}
+.project-overview progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.project-facts {
+  align-items: start;
+  justify-content: start;
+  gap: 12px 6%;
+  font-weight: 650;
+}
+.project-facts span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--gray);
+  font:
+    500 13px 'Manrope Variable',
+    sans-serif;
+}
+.project-facts p {
+  margin: 0;
+}
+.project-facts a {
+  color: var(--signal);
+  align-self: center;
+  margin-left: auto;
+}
+.project-overview .toolbar,
+.responsibilities {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  margin-top: 20px;
+}
+.responsibilities > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 25%) 1fr;
+  gap: 18px;
+  padding: 10px 0 0;
+  font-size: 14px;
+}
+.journal-layout {
+  margin-top: 8px;
+}
+.journal-heading select {
+  width: auto;
+  max-width: 50%;
+  font-size: 14px;
+  margin: 0;
+  padding: 8px;
+}
+.journal-composer {
+  margin-bottom: 16px;
+}
+.journal-composer summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 16px;
+  background: var(--panel);
+  font-size: 14px;
+}
+.journal-composer[open] summary svg {
+  transform: rotate(45deg);
+}
+.journal-entry {
+  scroll-margin-top: 20px;
+}
+.journal-entry:target {
+  outline: 2px solid var(--signal);
+}
+.journal-entry .attachment {
+  display: block;
+}
+.journal-entry .attachment img {
+  border-radius: 8px;
+  object-fit: contain;
+  display: block;
+}
+.journal-entry .toolbar:first-child {
+  margin-bottom: 6px;
+}
+.journal-entry p {
+  margin: 4px 0;
+}
+.journal-entry p:empty,
+.project-overview .toolbar:empty {
+  display: none;
+}
+.desk:not([data-studio]) .workspace {
+  padding-top: 28px;
+}
+.desk:not([data-studio]) .heading {
+  margin: 0 0 18px;
+}
+.desk:not([data-studio]) h2 {
+  font-size: clamp(30px, 3.3vw, 54px);
+}
+.desk:not([data-studio]) .card,
+.desk:not([data-studio]) .sheet {
+  border-radius: 14px;
+}
+@media (max-width: 800px) {
+  .publication-row {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+  .publication-row .tag {
+    justify-self: start;
+  }
+  .publication-row button + a {
+    margin-left: 0;
+  }
+  .project-facts a {
+    margin-left: 0;
+  }
+  .part-line {
+    gap: 8px;
+  }
+  .part-line label:first-child {
+    flex-basis: 100%;
+  }
+  .journal-heading {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .desk .journal-heading h3 {
+    font-size: 22px;
+  }
+  .desk:not([data-studio]) .heading {
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .desk:not([data-studio]) .refresh span {
+    display: none;
+  }
+}

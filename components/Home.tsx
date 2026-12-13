@@ -464,10 +464,7 @@ export default function Home({
             <section className="wrap section">
               {quotes.map((q) => (
                 <blockquote key={q._id}>
-                  “{q.body}”
-                  <p>
-                    {q.title} / {q.credit}
-                  </p>
+                  “{q.body}”<p>{[q.title, q.credit].filter(Boolean).join(', ')}</p>
                 </blockquote>
               ))}
             </section>

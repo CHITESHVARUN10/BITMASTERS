@@ -119,7 +119,10 @@ export default function Catalog({ theme, discuss }: { theme: string; discuss: (n
       <div className="catalog-intro">
         <div>
           <h2 id="catalog-title">Catalog</h2>
-          <p>Explore working demos for fictional businesses.</p>
+          <p>
+            Try our interactive designs. Pick the features you like and we’ll tailor them to your
+            business.
+          </p>
         </div>
         <div className="catalog-filters" role="group" aria-label="Filter demos">
           {groups.map((label) => (

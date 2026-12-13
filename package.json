@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "demo:portal": "node scripts/demo-portal.mjs",
     "build": "next build",
     "start": "next start",
     "cf:build": "opennextjs-cloudflare build && node scripts/worker-assets.mjs",

@@ -175,7 +175,7 @@
       `DTSTART:${ymd}T133000Z`, `DTEND:${ymd}T150000Z`, // 7:00 to 8:30 pm IST
       `SUMMARY:Night Shift Friday run (${g.name}${g.left === 0 ? ', waitlist' : ''})`,
       'LOCATION:Bandra Fort entrance\\, Mumbai',
-      'DESCRIPTION:Demo event from a fictional club. Meet at 6:45 pm.',
+      'DESCRIPTION:Sample running event. Meet at 6:45 pm.',
       'END:VEVENT', 'END:VCALENDAR',
     ].join('\r\n');
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));

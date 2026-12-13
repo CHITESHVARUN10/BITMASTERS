@@ -93,11 +93,13 @@ export function FilePicker({
   initial = '',
   project = '',
   name = 'image',
+  preview,
   onChange,
 }: {
   initial?: string
   project?: string
   name?: string
+  preview?: string
   onChange?: (path: string) => void
 }) {
   // Use the latest draft when an upload finishes after other inputs have changed.
@@ -112,6 +114,7 @@ export function FilePicker({
     [msg, error] = useState('')
   return (
     <div className="upload">
+      {preview && path && <img src={path} alt={preview} />}
       <input name={name} value={path} readOnly type="hidden" />
       {path ? (
         <div className="row">
@@ -128,7 +131,7 @@ export function FilePicker({
         </div>
       ) : (
         <label>
-          {project ? 'Screenshot or PDF' : 'Image'} · max 4 MB
+          {project ? 'Screenshot or PDF' : preview || 'Image'} · max 4 MB
           <input
             type="file"
             accept={'image/png,image/jpeg,image/webp' + (project ? ',application/pdf' : '')}
@@ -166,6 +169,7 @@ export const projectStates = [
   'Development',
   'Testing',
   'Launched',
+  'Completed',
   'Maintenance',
   'On hold',
 ]
@@ -189,9 +193,7 @@ export function Editor({
   const [lines, setLines] = useState([{ item: '', qty: 1, rate: 0 }])
   const [amounts, setAmounts] = useState({ tax: 0, discount: 0, paid: 0, tds: 0 })
   const [recipient, setTo] = useState(item.email || '')
-  const [content, setContent] = useState(item.type || 'Project')
-  const [individual, setIndividual] = useState(Boolean(item.soloFounder))
-  const [creator, setCreator] = useState<string>(item.soloFounder || '')
+  const [parts, setParts] = useState<{ name: string; part: string }[]>(item.responsibilities || [])
   const owners = ['Unassigned', ...site.founders.map((f) => f.name)]
   function field(
     name: string,
@@ -259,79 +261,57 @@ export function Editor({
         {field('deadline', 'Target date', 'date')}
         {field('status', 'Phase', projectStates)}
         {field('progress', 'Progress (%)', 'number', true, item.progress ?? 0)}
-        {field('body', 'Scope visible to the client', 'textarea')}
-        <p>
-          All project details above are visible to this client. Use private notes for internal
-          discussions.
-        </p>
-      </>
-    ),
-    publish: (
-      <>
-        <label>
-          Content
-          <select name="type" value={content} onChange={(e) => setContent(e.target.value)}>
-            <option>Project</option>
-            <option>Testimonial</option>
-            <option>Partner</option>
-          </select>
-        </label>
-        {field('title', 'Project, person or partner', 'text', true)}
-        {field('category', 'Category')}
-        <label>
-          Public credit / organisation
-          <input
-            name="credit"
-            defaultValue={item.credit}
-            disabled={content === 'Project' && individual}
-          />
-        </label>
-        {content === 'Project' && (
-          <div className="wide">
-            <label className="check">
-              <input
-                type="checkbox"
-                role="switch"
-                checked={individual}
-                onChange={(e) => setIndividual(e.target.checked)}
-              />
-              Individual project
-            </label>
-            {individual && (
-              <>
-                <label>
-                  Created by (studio only)
-                  <select
-                    name="soloFounder"
-                    required
-                    value={creator}
-                    onChange={(e) => setCreator(e.target.value)}
-                  >
-                    <option value="">Choose a founder</option>
-                    {Array.from(new Set([...site.founders.map((f) => f.name), creator]))
-                      .filter(Boolean)
-                      .map((name) => (
-                        <option key={name}>{name}</option>
-                      ))}
-                  </select>
-                </label>
-                <p>The public project will show neither the creator nor an individual credit.</p>
-              </>
-            )}
-          </div>
-        )}
-        {field('body', 'Case study or testimonial', 'textarea')}
-        {field('url', 'Public link', 'url')}
-        <FilePicker initial={item.image} />
-        <details className="wide">
-          <summary>More project screenshots</summary>
-          <div className="gridform">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <FilePicker key={i} initial={item.gallery?.[i]} name={'shot' + i} />
-            ))}
-          </div>
-        </details>
-        {field('status', 'Visibility', ['Draft', 'Published'])}
+        {field('body', 'Project description and scope', 'textarea')}
+        <p>Clients can see the scope, lead, phase, progress, link and target date.</p>
+        <section className="wide team-plan">
+          <h4>Team responsibilities</h4>
+          <p>Visible to founders only. Assign a part of the build to each person.</p>
+          {parts.map((part, i) => (
+            <div className="part-line" key={i}>
+              <label>
+                Team member
+                <select
+                  required
+                  value={part.name}
+                  onChange={(e) =>
+                    setParts(parts.map((p, j) => (i === j ? { ...p, name: e.target.value } : p)))
+                  }
+                >
+                  <option value="">Choose a founder</option>
+                  {Array.from(new Set([...founders, part.name]))
+                    .filter(Boolean)
+                    .map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                </select>
+              </label>
+              <label>
+                Responsibility
+                <input
+                  required
+                  maxLength={240}
+                  value={part.part}
+                  placeholder="e.g. Checkout and payments"
+                  onChange={(e) =>
+                    setParts(parts.map((p, j) => (i === j ? { ...p, part: e.target.value } : p)))
+                  }
+                />
+              </label>
+              <button
+                type="button"
+                aria-label={'Remove responsibility ' + (i + 1)}
+                onClick={() => setParts(parts.filter((_, j) => i !== j))}
+              >
+                <Trash2 size={17} />
+              </button>
+            </div>
+          ))}
+          {parts.length < 15 && (
+            <button type="button" onClick={() => setParts([...parts, { name: '', part: '' }])}>
+              <Plus size={16} /> Assign responsibility
+            </button>
+          )}
+        </section>
       </>
     ),
     mail: (
@@ -472,7 +452,6 @@ export function Editor({
               lead: 'Contact details',
               project: 'Project details',
               bill: 'Create document',
-              publish: 'Website content',
               mail: 'New company email',
             }[mode]
           }
@@ -483,11 +462,10 @@ export function Editor({
         className="gridform"
         onSubmit={(e) => {
           const data = form(e)
-          if (mode === 'publish') {
-            if (data.soloFounder) data.credit = item.credit || ''
-            data.gallery = [0, 1, 2, 3, 4].map((i) => data['shot' + i]).filter(Boolean)
+          if (mode === 'project') {
+            data.progress = Number(data.progress)
+            data.responsibilities = parts
           }
-          if (mode === 'project') data.progress = Number(data.progress)
           run(
             mode,
             {

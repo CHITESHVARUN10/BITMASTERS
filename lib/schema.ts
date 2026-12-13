@@ -1,4 +1,5 @@
 import { callbackTimes, statuses } from './inquiries'
+import { origins, publicationTypes, journalTypes, isSolo } from './projects'
 import { names } from './themes'
 import { z } from 'zod'
 export const text = z.string().trim().max(6000)
@@ -56,6 +57,10 @@ export const lead = z.object({
 })
 export const project = z.object({
   title: required,
+  responsibilities: z
+    .array(z.object({ name: required.max(120), part: required.max(240) }))
+    .max(15)
+    .default([]),
   client: email,
   name: required,
   body: text,
@@ -67,24 +72,55 @@ export const project = z.object({
 })
 export const entry = z.object({
   project: id,
-  type: z.enum(['Note', 'Task', 'Milestone', 'Update', 'Approval', 'Message', 'Handover']),
+  type: z.enum(journalTypes),
+  occurredOn: z.union([z.iso.date(), z.literal('')]).default(''),
   body: required,
   image,
   owner: text,
   deadline: text,
 })
-export const publish = z.object({
-  title: required,
-  type: z.enum(['Project', 'Partner', 'Testimonial']),
-  category: text,
-  body: text,
-  image,
-  gallery: z.array(image).max(5).default([]),
-  credit: text,
-  soloFounder: text.default(''),
-  url,
-  status: z.enum(['Draft', 'Published']),
-})
+export const publish = z
+  .object({
+    title: required,
+    type: z.enum(publicationTypes),
+    origin: z.enum(origins).optional(),
+    linkedProject: z.union([id, z.literal('')]).default(''),
+    contributors: text.default(''),
+    category: text,
+    body: text,
+    image,
+    gallery: z.array(image).max(5).default([]),
+    credit: text,
+    soloFounder: text.default(''),
+    url,
+    status: z.enum(['Draft', 'Published']),
+  })
+  .transform((data, ctx) => {
+    if (data.type !== 'Project') {
+      if (data.type === 'Testimonial' && !data.body)
+        ctx.addIssue({ code: 'custom', path: ['body'], message: 'Enter the testimonial.' })
+      return {
+        ...data,
+        origin: '',
+        linkedProject: '',
+        contributors: '',
+        soloFounder: '',
+        gallery: [],
+        image: '',
+        category: '',
+        url: data.type === 'Partner' ? data.url : '',
+      }
+    }
+    const origin = data.origin ?? (data.soloFounder ? 'Personal project' : 'BitMasters')
+    if (isSolo(origin) && !data.soloFounder)
+      ctx.addIssue({ code: 'custom', path: ['soloFounder'], message: 'Choose the project creator.' })
+    return {
+      ...data,
+      origin,
+      soloFounder: isSolo(origin) ? data.soloFounder : '',
+      contributors: isSolo(origin) ? '' : data.contributors,
+    }
+  })
 export const bill = z.object({
   project: id,
   type: z.enum(['Invoice', 'Quotation', 'Receipt']),

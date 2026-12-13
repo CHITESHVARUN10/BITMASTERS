@@ -231,6 +231,8 @@ try {
     assert.match(preview.slice(0, workStart), /href="#catalog"|aria-controls="catalog"/)
     const section = preview.slice(catalogStart, preview.indexOf('</section>', catalogStart))
     assert.match(section, /id="catalog-title">Catalog<\/h2>/)
+    assert.match(section, /Try our interactive designs/)
+    assert.doesNotMatch(section, /fictional businesses/i)
     const picker = section.slice(
       section.indexOf('class="demo-picker"'),
       section.indexOf('class="demo-stage"'),
@@ -315,6 +317,7 @@ try {
     url: '',
     status: 'Design',
     progress: 30,
+    responsibilities: [{ name: 'Test founder', part: 'Private release work' }],
   }
   const { id: project } = await founder('project', projectData)
   const { id: second } = await founder('project', { ...projectData, client: 'other@example.test' })
@@ -329,12 +332,27 @@ try {
   const portalState = await customer('state')
   assert.equal(portalState.dashboards, undefined)
   assert.equal(portalState.founders, undefined)
+  assert.equal(portalState.records[0].responsibilities, undefined)
+  assert.equal(
+    (await founder('state')).records.find((x) => x._id === project).responsibilities[0].part,
+    'Private release work',
+  )
   const data = { project, type: 'Note', body: 'Confidential', owner: '', deadline: '', image: '' }
   const upload = new FormData()
   upload.append('file', new Blob([Buffer.from('89504e470d0a1a0a', 'hex')]), 'test.png')
   upload.append('project', project)
   const image = (await founder('upload', upload)).path
   await founder('entry', { ...data, image })
+  for (const type of ['Meeting', 'Change']) {
+    const log = { ...data, type, occurredOn: '2026-12-12', body: 'Internal ' + type }
+    await customer('entry', log, 403)
+    await founder('entry', log)
+    assert.equal((await founder('state')).records.find((x) => x.type === type).shared, false)
+    assert.equal(
+      (await customer('state')).records.some((x) => x.type === type),
+      false,
+    )
+  }
   await customer(image.slice(5), null, 403)
   await customer('entry', { ...data, type: 'Message', image }, 403)
   await customer('project', projectData, 403)
@@ -392,6 +410,22 @@ try {
     gallery: [picture],
     status: 'Draft',
   }
+  await founder('publish', { ...work, origin: 'Personal project' }, 400)
+  await founder('publish', { ...work, linkedProject: leadID }, 400)
+  await founder('publish', { ...work, linkedProject: project, image }, 403)
+  await customer('publish', { ...work, linkedProject: project }, 403)
+  await founder('publish', { ...work, type: 'Testimonial', body: '' }, 400)
+  const testimonial = await founder('publish', {
+    ...work,
+    type: 'Testimonial',
+    title: 'A reviewer',
+    body: 'Our approved quote',
+    status: 'Published',
+  })
+  const quote = (await founder('state')).records.find((x) => x._id === testimonial.id)
+  assert.deepEqual(quote.gallery, [])
+  assert.equal(quote.linkedProject, '')
+  assert.match(await (await fetch(base)).text(), /Our approved quote/)
   const posted = await founder('publish', work)
   await guest(picture.slice(5), null, 403)
   await founder('publish', { ...work, id: posted.id, status: 'Published' })
@@ -417,7 +451,34 @@ try {
   assert.doesNotMatch(page, /Private owner|Private credit|soloFounder/)
   await founder('publish', { ...work, id: posted.id, status: 'Published' })
   assert.equal((await founder('state')).records.find((r) => r._id === posted.id).soloFounder, '')
-  console.log('PASS portfolio draft and published media')
+  await founder('publish', {
+    ...work,
+    id: posted.id,
+    status: 'Published',
+    origin: 'Team project',
+    linkedProject: project,
+    contributors: 'Private contributors',
+    url: 'https://example.test/public-work',
+  })
+  const linked = (await founder('state')).records.find((x) => x._id === posted.id)
+  assert.equal(linked.linkedProject, project)
+  const publicPage = await (await fetch(base)).text()
+  assert.match(publicPage, /Team project/)
+  assert.match(publicPage, /https:\/\/example.test\/public-work/)
+  assert.ok(!publicPage.includes(project))
+  assert.doesNotMatch(
+    publicPage,
+    /Private contributors|Internal Meeting|Private release work|client@example.test|Website scope/,
+  )
+  await founder('publish', {
+    ...work,
+    id: posted.id,
+    origin: 'Independent client work',
+    soloFounder: 'Private owner',
+    status: 'Published',
+  })
+  assert.match(await (await fetch(base)).text(), /Independent client work/)
+  console.log('PASS portfolio origins, links, attribution, testimonials and published media')
   console.log('PASS billing calculations, PDF and sharing rules')
 } finally {
   proc.kill('SIGTERM')

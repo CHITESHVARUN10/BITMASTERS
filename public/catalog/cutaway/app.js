@@ -187,7 +187,7 @@
       'About the space today:',
       form.elements.idea.value.trim(),
       '',
-      'Sample brief from a fictional studio. Nothing has been quoted.',
+      'Sample design brief. Nothing has been quoted.',
     ].join('\n');
   }
   function needText() {
