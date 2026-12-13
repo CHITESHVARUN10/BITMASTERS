@@ -74,3 +74,9 @@
   --line: #32274344;
   --display: 'Silkscreen', monospace;
 }
+.Relay {
+  --paper: #fff;
+  --ink: #0c0e14;
+  --line: #1415252b;
+  --gray: #535563;
+}

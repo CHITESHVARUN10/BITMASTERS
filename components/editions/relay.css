@@ -1,0 +1,178 @@
+.Relay .story-art {
+  display: grid;
+  align-items: center;
+  width: 50%;
+  isolation: isolate;
+}
+.Relay .story-art::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: clamp(22px, 3vw, 56px);
+  background: linear-gradient(
+    163deg,
+    #eff6ff 0%,
+    color-mix(in srgb, var(--accent) 34%, white) 37%,
+    var(--accent) 87%
+  );
+  z-index: -1;
+}
+.relay-display {
+  position: relative;
+  width: min(56vw, 93svh);
+  aspect-ratio: 1;
+  margin: auto;
+}
+.relay-display img {
+  position: absolute;
+  translate: -50% -50%;
+  filter: drop-shadow(0 2vw 1vw #080c7036);
+}
+.relay-display img:nth-child(3) {
+  filter: drop-shadow(-1.8vw 3vw 1.25vw #08117260);
+}
+.Relay .story-art::after {
+  content: '';
+  position: absolute;
+  bottom: 9%;
+  left: 14%;
+  width: 65%;
+  height: 4%;
+  background: #0e156c6b;
+  filter: blur(15px);
+  border-radius: 50%;
+  transform: rotate(-6deg) scaleX(calc(1 - 0.4 * var(--lift, 0)));
+  z-index: -1;
+}
+.Relay .story-page {
+  padding-left: 58%;
+}
+.Relay .story-page h1 {
+  font-weight: 650;
+}
+.Relay .story-bar nav {
+  margin-left: auto;
+  gap: 1.55vw;
+}
+.Relay .story-bar > a:last-child {
+  margin-left: 1.8vw;
+  color: white;
+  background: #101114;
+  padding: 0 1.2em;
+  border-radius: 40px;
+}
+.Relay #work {
+  background: #f3f5fa;
+}
+.Relay .portfolio {
+  --stage: linear-gradient(135deg, #d9eeff, var(--accent));
+}
+.Relay #studio {
+  background: #11131b;
+  color: white;
+  --line: #fff4;
+  --gray: #d2d5e1;
+}
+.Relay .demo-console .demo-picker button {
+  border-radius: 9px;
+  overflow: hidden;
+  opacity: 0.68;
+}
+.Relay .demo-console .demo-picker button:is([aria-pressed='true'], :hover) {
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 6px var(--accent);
+  opacity: 1;
+}
+.Relay .demo-console .demo-picker span {
+  display: none;
+}
+.Relay .demo-console .demo-print {
+  border-radius: 16px;
+  box-shadow: 0 1vw 3vw #18265124;
+}
+@media (max-width: 1100px) {
+  .Relay .story-bar {
+    font-size: 14px;
+    padding-inline: 4%;
+  }
+}
+@media (max-width: 840px) {
+  .Relay .story {
+    --window: clamp(310px, 48svh, 540px);
+  }
+  .Relay .story-bar {
+    padding-inline: 6%;
+  }
+  .Relay .story-bar nav {
+    gap: 4px;
+  }
+  .Relay .story-art {
+    width: 100%;
+    background: white;
+    z-index: 1;
+  }
+  .Relay .story-art::before {
+    inset: 6px 7px 0;
+  }
+  .relay-display {
+    width: min(88vw, calc(var(--window) - 110px));
+    translate: 0 calc(46px - 46px * var(--lift, 0));
+    scale: calc(1 + 0.18 * var(--lift, 0));
+  }
+  .Relay .story-page {
+    padding: 4svh 7%;
+    min-height: 54svh;
+    scroll-margin-top: var(--window);
+    background: white;
+  }
+  .Relay .story-cover {
+    padding-top: calc(var(--window) + 3svh);
+    min-height: 100svh;
+    display: block;
+    padding-bottom: 9svh;
+  }
+  .Relay .story-cover > div {
+    max-width: 540px;
+  }
+  .Relay .story-scroll {
+    right: 7%;
+    bottom: 9svh;
+    font-size: 14px;
+  }
+  .Relay #services {
+    scroll-margin-top: var(--window);
+    padding-bottom: 6svh;
+  }
+}
+@media (max-width: 420px) {
+  .Relay .story-cover {
+    padding-bottom: 90px;
+  }
+  .Relay .story-scroll {
+    left: 7%;
+    right: auto;
+    bottom: 22px;
+  }
+}
+@media (max-width: 840px) and (max-height: 600px) {
+  .Relay .story {
+    --window: 43svh;
+  }
+  .Relay .story-art {
+    position: absolute;
+    width: 100%;
+    height: 340px;
+  }
+  .Relay .story-cover {
+    padding-top: 360px;
+    margin-top: 0;
+  }
+  .Relay .story-page,
+  .Relay #services {
+    scroll-margin-top: 0;
+  }
+  .relay-display {
+    width: 220px;
+  }
+}

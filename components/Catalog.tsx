@@ -49,6 +49,7 @@ const editions = {
   Odyssey: ['console', 'loupe'],
   Contour: ['index', 'cutaway'],
   Grove: ['index', 'gully'],
+  Relay: ['console', 'torsion'],
 } as const satisfies Record<ThemeName, [string, (typeof demos)[number][0]]>
 
 const number = (n: number) => String(n).padStart(2, '0')

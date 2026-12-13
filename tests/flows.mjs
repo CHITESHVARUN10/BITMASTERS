@@ -149,6 +149,7 @@ try {
   }
   console.log('PASS nine catalog demos and previews')
   for (const theme of [
+    'Relay',
     'Assembly',
     'Nocturne',
     'Glacier',
@@ -187,6 +188,15 @@ try {
     }
     assert.match(preview, /Project details/)
     assert.match(preview, /In-house/)
+    if (['Relay'].includes(theme)) {
+      for (const id of ['services', 'work', 'catalog', 'studio', 'contact']) {
+        assert.ok(
+          preview.includes('href="#' + id + '"') && preview.includes('id="' + id + '"'),
+          theme + id,
+        )
+      }
+      assert.equal(preview.match(/class="story-sequence"/g)?.length, state.site.services.length)
+    }
     if (theme === 'Halo') {
       assert.match(preview, /Trefoil sculpture/)
       assert.match(preview, /class="halo-rings"/)
