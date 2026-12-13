@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Petal House · Florist | Catalog demo</title>
+    <link rel="stylesheet" href="../assets/base.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="../assets/demo.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <div class="mast">
+        <header>
+          <a class="back" href="/#catalog">← Catalog <small>Demo</small></a
+          ><b>Petal House</b><a href="#order">Send flowers ↘</a>
+        </header>
+        <div class="flower">
+          <img src="peony.webp" width="1024" height="1024" alt="A ruffled coral peony in full bloom" />
+        </div>
+        <div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="intro">
+          <h1>Peonies,<br />in season.</h1>
+          <p>Coral blooms, eucalyptus and a handwritten note, tied by hand in Mumbai.</p>
+          <a class="cta" href="#order">Compose a bouquet</a>
+        </div>
+      </div>
+      <section id="order">
+        <div class="options">
+          <h2>For someone<br />special.</h2>
+          <fieldset>
+            <legend>Choose your stems</legend>
+            <button>Five</button><button>Nine</button><button>Fifteen</button>
+          </fieldset>
+          <label
+            >Ribbon colour<select>
+              <option value="#bd4961">Rose</option>
+              <option value="#786087">Lavender</option>
+              <option value="#537c68">Sage</option>
+            </select></label
+          >
+          <label
+            >Gift message<textarea
+              maxlength="145"
+              rows="3"
+              placeholder="A little something for you…"
+            ></textarea>
+          </label>
+          <label
+            >Delivery<select id="area">
+              <option value="0">Studio pickup</option>
+              <option value="180">Mumbai delivery</option>
+            </select></label
+          >
+        </div>
+        <div class="preview">
+          <div class="note">
+            <img src="peony.webp" width="98" height="98" alt="" />
+            <p></p>
+            <span>Petal House</span>
+          </div>
+          <output aria-live="polite"></output>
+          <button class="cta">Save bouquet details ↓</button
+          ><small>Sample order only. No payment or delivery.</small>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

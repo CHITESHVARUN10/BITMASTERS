@@ -1,0 +1,242 @@
+.petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  perspective: 760px;
+  transform-style: preserve-3d;
+}
+.petals i {
+  position: absolute;
+  width: 5cqw;
+  height: 3.5cqw;
+  border-radius: 5% 82% 10% 84%;
+  background: radial-gradient(ellipse at 0% 85%, #630923, #d5385f 36%, #ff957d 75%, #fedca8);
+  box-shadow:
+    inset 0 -0.5cqw 1cqw #ad1847a6,
+    inset 0 0.25cqw 0.2cqw #ffe6be66;
+}
+.petals i:nth-child(1) {
+  top: 71%;
+  left: 48%;
+  rotate: 75deg;
+  filter: blur(2px);
+}
+.petals i:nth-child(2) {
+  top: 21%;
+  right: 38%;
+  rotate: 140deg;
+  scale: 0.42;
+}
+.petals i:nth-child(3) {
+  bottom: 6%;
+  right: 16%;
+  rotate: -33deg;
+  scale: 1.12;
+  filter: blur(1.3px);
+}
+.petals i:nth-child(4) {
+  top: 86%;
+  left: 33%;
+  rotate: 130deg;
+  scale: 0.58;
+}
+@font-face {
+  font-family: Bod;
+  src: url(../assets/bodoni.woff2);
+  font-weight: 400 900;
+  font-display: swap;
+}
+body {
+  background: #fff5e9;
+  color: #3f132a;
+}
+.mast {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 75% 50%, #712136, #3b1127 43%, #210e20 80%);
+  color: #fff1e4;
+  min-height: 64cqw;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2.8cqw 5cqw;
+}
+header b {
+  font:
+    560 2em Bod,
+    serif;
+  letter-spacing: -0.065em;
+}
+header a {
+  width: 25%;
+}
+header a:last-child {
+  text-align: right;
+}
+.intro {
+  padding: 8cqw 0 9cqw 6cqw;
+}
+h1,
+h2,
+.note {
+  font:
+    470 8.6cqw/0.95 Bod,
+    serif;
+  letter-spacing: -0.07em;
+  font-variation-settings: 'opsz' 42;
+}
+.intro p {
+  margin: 2em 0;
+  line-height: 1.55;
+  width: 33%;
+  max-width: 24em;
+  font-size: clamp(17px, 1.64cqw, 28px);
+}
+.flower {
+  position: absolute;
+  width: 56%;
+  top: 13%;
+  left: 49%;
+  z-index: -1;
+  filter: drop-shadow(-12px 30px 35px #14020a6e);
+}
+.flower img {
+  width: 100%;
+  display: block;
+  height: auto;
+}
+.cta {
+  display: inline-block;
+  background: #ffddcc;
+  color: #3b1126;
+  border-radius: 40px;
+  padding: 1em 1.8em;
+  font-weight: 600;
+}
+section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 9cqw;
+  padding: 9cqw 7cqw;
+}
+h2 {
+  font-size: 6cqw;
+  line-height: 1.06;
+}
+label,
+fieldset {
+  display: block;
+  margin-top: 1.7em;
+}
+fieldset button {
+  background: none;
+  border: 1px solid #75194355;
+  border-radius: 4em;
+  padding: 0.8em 1.35em;
+  margin: 0.75em 0.3em 0 0;
+}
+fieldset button[aria-pressed='true'],
+section .cta {
+  color: white;
+  background: #5c1536;
+}
+select,
+textarea {
+  width: 100%;
+  margin-top: 0.5em;
+  padding: 0.7em;
+  display: block;
+  background: transparent;
+  border: 1px solid #75194355;
+  border-radius: 4px;
+}
+.preview {
+  text-align: center;
+}
+.note {
+  background: #fffdf8;
+  box-shadow: 0 0.45em 1em #71194320;
+  text-align: center;
+  font-size: clamp(25px, 2.35cqw, 46px);
+  line-height: 1.23;
+  transform: rotate(3deg);
+  padding: 1.2em;
+  letter-spacing: -0.03em;
+  border-top: 0.36em solid var(--ribbon, #bd4961);
+}
+.note p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  margin: 0.6em 0;
+}
+.note span {
+  font:
+    500 0.56em Tight,
+    sans-serif;
+}
+output {
+  margin: 2.6em 0 1em;
+  font-size: 1.1em;
+}
+small {
+  display: block;
+  margin-top: 1em;
+}
+@container (max-width:680px) {
+  header {
+    padding-block: 20px;
+  }
+  header b {
+    font-size: 1.52em;
+  }
+  header a {
+    width: auto;
+  }
+  header a:last-child {
+    display: none;
+  }
+  .mast {
+    display: flex;
+    flex-direction: column;
+  }
+  .intro {
+    padding: 9cqw 6cqw 0;
+  }
+  .intro p {
+    width: 92%;
+    margin: 1.4em 0;
+  }
+  h1 {
+    font-size: 15cqw;
+  }
+  h2 {
+    font-size: 12cqw;
+  }
+  .flower {
+    position: relative;
+    width: 98%;
+    order: 3;
+    left: 10%;
+    margin: -4cqw 0 -7cqw;
+  }
+  .petals i:first-child {
+    left: 7%;
+  }
+  .petals i:nth-child(2) {
+    right: 17%;
+  }
+  section {
+    display: block;
+    padding: 14cqw 6cqw;
+  }
+  .preview {
+    margin: 14cqw 2cqw 0;
+  }
+  fieldset button {
+    padding: 0.8em 1.1em;
+  }
+}
