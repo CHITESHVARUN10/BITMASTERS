@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Stamp Loop · Printed tape | Catalog demo</title>
+    <link rel="stylesheet" href="../assets/base.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="../assets/demo.js" defer></script>
+    <script src="../assets/geometry.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="back" href="/#catalog">← Catalog <small>Demo</small></a
+        ><span>Custom packing tape</span><a href="#quote">Get a price ↘</a>
+      </header>
+      <div class="mast">
+        <h1>Stamp Loop</h1>
+        <canvas aria-hidden="true"></canvas>
+      </div>
+      <section class="design">
+        <label>Your print<input id="print" maxlength="20" value="Stamp Loop" /></label>
+        <label
+          >Ink<select id="ink">
+            <option value="#deff69">Lime</option>
+            <option value="#fff5dc">Bone</option>
+            <option value="#ff8258">Tangerine</option>
+            <option value="#efb1ff">Lilac</option>
+          </select></label
+        >
+        <button class="rotate">Rotate proof ↻</button>
+      </section>
+      <div class="proof" aria-hidden="true"></div>
+      <section id="quote">
+        <h2>By the roll.</h2>
+        <div>
+          <p>Black packing tape, printed in one colour. Each roll is 48 mm wide and 50 metres long.</p>
+          <label
+            >Rolls <output class="count">10</output
+            ><input type="range" id="qty" min="5" max="100" value="10" step="5"
+          /></label>
+          <output class="total" aria-live="polite"></output>
+          <button class="save">Save print quote ↓</button
+          ><small>Sample pricing. No order is placed.</small>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

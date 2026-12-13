@@ -1,0 +1,151 @@
+@font-face {
+  font-family: Poster;
+  src: url(../assets/poster.woff2);
+  font-weight: 800;
+  font-display: swap;
+}
+main {
+  background: #ff582d;
+  color: #181619;
+  font-weight: 620;
+}
+header,
+.design {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2cqw 5cqw;
+  gap: 1em;
+}
+.mast {
+  height: 49cqw;
+  position: relative;
+}
+h1,
+h2,
+.proof {
+  font:
+    800 20cqw/0.92 Poster,
+    sans-serif;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: -0.036em;
+}
+canvas {
+  position: absolute;
+  inset: -5% 0 0;
+  width: 100%;
+  height: 112%;
+  pointer-events: none;
+}
+.design {
+  padding: 2cqw 6cqw 4cqw;
+  align-items: end;
+}
+.design label {
+  flex: 1;
+}
+.design label:first-child {
+  flex: 2;
+}
+input,
+select {
+  width: 100%;
+  border: none;
+  border-bottom: 2px solid;
+  padding: 0.6em 0;
+  background: transparent;
+  display: block;
+  font-size: 1.35em;
+  border-radius: 0;
+  line-height: 1.4;
+  height: 2.75em;
+}
+button {
+  color: #181619;
+  background: #deff69;
+  padding: 1.2em 1.7em;
+  font-weight: 750;
+}
+.proof {
+  background: #181619;
+  color: #deff69;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 5.2cqw;
+  padding: 0.35em 0 0.42em;
+  text-align: left;
+  letter-spacing: 0.015em;
+}
+#quote {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6cqw;
+  background: #fff5dc;
+  padding: 9cqw 6cqw;
+}
+h2 {
+  text-align: left;
+  font-size: 11cqw;
+}
+p {
+  margin-bottom: 2em;
+  font-size: 1.16em;
+  max-width: 27em;
+}
+#qty {
+  accent-color: #191719;
+}
+.count {
+  float: right;
+}
+.total {
+  font-size: 1.35em;
+  margin-bottom: 1em;
+}
+.save {
+  background: #181619;
+  color: #fff5dc;
+}
+small {
+  display: block;
+  margin-top: 1em;
+}
+@container (max-width:680px) {
+  header {
+    padding-block: 24px;
+    font-size: 14px;
+  }
+  header span {
+    display: none;
+  }
+  .mast {
+    height: 66cqw;
+  }
+  canvas {
+    height: 115%;
+    top: -4%;
+  }
+  .design {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    padding: 6cqw;
+  }
+  .rotate {
+    grid-column: 1/-1;
+  }
+  input,
+  select {
+    font-size: 17px;
+  }
+  .proof {
+    font-size: 9cqw;
+  }
+  #quote {
+    grid-template-columns: 1fr;
+    padding-block: 14cqw;
+  }
+  h2 {
+    font-size: 16cqw;
+  }
+}
