@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Trail — hand-drawn travel itineraries for India (Demo)</title>
+<meta name="description" content="A fictional travel planning service demo: build a bespoke day-by-day itinerary for Kerala, Spiti, Hampi or Meghalaya. Nothing is booked, quoted or sent.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+  Paper Trail is a self-contained DEMO. The planners, prices and itineraries are
+  invented samples. Nothing is booked, quoted or sent, and nothing is stored.
+-->
+<div class="demo-bar" role="region" aria-label="Demo notice">
+  <span class="demo-tag">Demo</span>
+  <span class="demo-text">Fictional planning service. Nothing is booked, sent or saved.</span>
+  <a class="demo-link" href="/#catalog"><span aria-hidden="true">←</span> Catalog</a>
+</div>
+
+<main class="site" id="top">
+  <div class="desk" id="desk">
+    <header>
+      <button type="button" class="word" data-go="desk">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 32Q12 4 21 21T36 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="1 6.5" stroke-linecap="round"/><circle cx="36" cy="8" r="4" fill="currentColor"/></svg>
+        Paper Trail
+      </button>
+      <button type="button" data-go="about">Meet the planners</button>
+      <button type="button" data-go="notes">My itinerary <span aria-hidden="true">↓</span></button>
+    </header>
+
+    <div class="spread">
+      <div class="intro">
+        <div class="sticker" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><defs><path id="circle" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0"/></defs><text><textPath href="#circle" textLength="225"> made by hand ★ made by hand ★ </textPath></text><g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"><path d="M28 51Q50 86 72 51M40 35V44M59 35V44"/></g></svg>
+        </div>
+        <h1>Let's put your<br>trip on paper.<svg viewBox="0 0 300 36" aria-hidden="true"><path d="M9 29Q122 2 296 11Q145 6 36 33"/></svg></h1>
+        <p>Paper Trail plans journeys across India, one at a time and all by hand. Open the folder, choose how you like to travel and watch a day-by-day itinerary appear on the next page.</p>
+        <button type="button" class="penbutton" data-go="folder">Plan my trip
+          <svg viewBox="0 0 80 36" aria-hidden="true"><path d="M3 17Q45 26 74 9M53 5L74 9L66 30"/></svg>
+        </button>
+      </div>
+
+      <!-- The builder: three tabbed sheets inside a manila folder -->
+      <div class="folder" id="folder">
+        <div class="back"></div>
+        <div class="tabs" role="group" aria-label="Itinerary builder sheets">
+          <button type="button">Where</button>
+          <button type="button">How</button>
+          <button type="button">Extras</button>
+        </div>
+        <div class="leaf">
+          <small class="serial"></small>
+          <h2></h2>
+          <div class="options"></div>
+          <p class="season" aria-live="polite"></p>
+          <div class="nextrow">
+            <button type="button" class="backward">← Back</button>
+            <button type="button" class="forward"></button>
+          </div>
+        </div>
+        <svg class="clip" viewBox="0 0 44 132" aria-hidden="true"><defs><linearGradient id="silver"><stop stop-color="#5b526a"/><stop offset=".45" stop-color="white"/><stop offset=".83" stop-color="#a9a1a6"/><stop offset="1" stop-color="#47396b"/></linearGradient></defs><path d="M6 54V22C6 -1 38 0 38 21V110C38 132 10 132 10 110V37C10 20 29 20 29 37V95" fill="none" stroke="url(#silver)" stroke-width="6" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="pencil" aria-hidden="true"><i></i></div>
+  </div>
+
+  <!-- The output page: updates live as the folder changes -->
+  <section id="notes" aria-labelledby="notes-title">
+    <div class="sheet">
+      <h2 id="notes-title">Your draft itinerary</h2>
+      <p class="date"></p>
+      <div class="empty">
+        <p>Nothing is on paper yet. Pick a destination in the folder and a day-by-day plan will be drawn here.</p>
+        <button type="button" class="take" data-go="folder">Open the folder</button>
+      </div>
+      <div class="plan" hidden>
+        <p class="cost" aria-live="polite"></p>
+        <ol class="days"></ol>
+        <label class="wishes">Anything else your planner should know?
+          <textarea rows="2" maxlength="400" placeholder="We are celebrating an anniversary, so one quiet dinner would be lovely…"></textarea>
+        </label>
+        <p class="footnote">Prices are indicative and rounded. A planner confirms the real cost before you decide anything. This draft stays on your device.</p>
+        <div class="buttons">
+          <button type="button" class="take">Copy itinerary</button>
+          <button type="button" class="save">Save as .txt</button>
+          <button type="button" class="revise" data-go="folder">Revise</button>
+          <button type="button" class="clear">Start a new sketch</button>
+        </div>
+        <output class="status" role="status"></output>
+      </div>
+    </div>
+    <aside>
+      <svg viewBox="0 0 105 75" aria-hidden="true"><path d="M100 6C65 78 7 21 49 12C78 7 52 66 7 60L24 46M7 60L27 71"/></svg>
+      <h3>Keep this bit!</h3>
+      <p>Take the itinerary to a call with a planner, or hold it up beside quotes from other agents. The shape of a good trip should survive any price.</p>
+    </aside>
+  </section>
+
+  <section id="about" aria-labelledby="about-title">
+    <div class="memo">
+      <h2 id="about-title">From the three of us</h2>
+      <p>You will always talk to the person who drew your route. Between us we have spent about nine years walking, riding and taking overnight trains around India, and every itinerary starts from a place one of us has slept in.</p>
+      <div class="sign"><span>Meera Iyer</span><span>Kabir Sandhu</span><span>Tanvi Joshi</span></div>
+    </div>
+    <div class="behind">
+      <h3>How a plan works</h3>
+      <p>Four steps, none of them rushed.</p>
+      <details open><summary>The first call</summary><p>Twenty minutes, no cost. We ask who is travelling, how long you can be away and what a perfect day would feel like.</p></details>
+      <details><summary>How we price</summary><p>One fixed fee per itinerary, shown before you commit. We tell you if a hotel or driver pays us a commission, and we skip it when a cheaper choice suits you better.</p></details>
+      <details><summary>When plans change</summary><p>Every itinerary has a spare half day and a rainy-day swap for each stop. If a road closes, your planner rebooks the next leg before you wake up.</p></details>
+    </div>
+  </section>
+
+  <footer>
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 32Q12 4 21 21T36 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="1 6.5" stroke-linecap="round"/><circle cx="36" cy="8" r="4" fill="currentColor"/></svg>
+    Paper Trail, a demo service
+    <button type="button" data-go="desk">Back to the desk <span aria-hidden="true">↑</span></button>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

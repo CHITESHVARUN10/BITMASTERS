@@ -1,0 +1,183 @@
+/* ==========================================================================
+   Paper Trail (demo) — styles
+   Design plan (frontend-design pass):
+   - Palette: iris desk #c4baf8, ink violet #30225f, manila #efe887,
+     coral #ff704b, copy paper #fffdf6.
+   - Type: DM Mono for typed sheets, Caveat for the planners' handwriting
+     (headings, sign-offs, the pen button).
+   - Memorable moment: a manila folder you open, with tabbed sheets that
+     become a day-by-day itinerary typed on the next page.
+   - Everything is tilted a few degrees like a real desk; text blocks stay
+     left aligned and readable (line length under 60 characters).
+   - Container-query units keep proportions; breakpoints at 900 and 680px
+     cover tablets and phones down to 360px.
+   ========================================================================== */
+
+@font-face{font-family:Hand;font-weight:400 700;font-display:swap;src:url(fonts/caveat-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:Type;font-weight:400;font-display:swap;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2")}
+
+/* ---- Reset and helpers -------------------------------------------------- */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body,h1,h2,h3,p,ol,ul,blockquote{margin:0}
+ol,ul{padding:0;list-style:none}
+body{background:#c4baf8}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:none;padding:0;cursor:pointer;touch-action:manipulation}
+button,summary,a{transition:transform .2s,color .2s,background-color .2s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+summary{cursor:pointer}
+:focus-visible{outline:3px solid #1481fd;outline-offset:3px}
+[hidden]{display:none!important}
+
+/* ---- Demo bar --------------------------------------------------------------- */
+.demo-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:7px 14px;background:#30225f;color:#fffdf6;font:400 13px/1.3 Type,monospace}
+.demo-tag{background:#efe887;color:#30225f;border-radius:3px;padding:2px 9px;font-weight:700;transform:rotate(-2deg)}
+.demo-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo-link{color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;padding:4px 2px}
+.demo-link:hover{color:#efe887}
+@media(max-width:420px){.demo-text{display:none}.demo-link{margin-left:auto}}
+
+/* ---- Shell ----------------------------------------------------------------------- */
+.site{--ink:#30225f;--bg:#c4baf8;--folder:#efe887;--coral:#ff704b;--stock:#fffdf6;container-type:inline-size;overflow:clip;position:relative;line-height:1.42;color:var(--ink);background:var(--bg);font-family:Type,monospace}
+.site p{text-wrap:pretty}
+.site svg{flex-shrink:0}
+.site h1,.site h2,.site h3{text-wrap:balance}
+.site button,.site summary,.site h1,.site h2{line-height:1.05}
+textarea{display:block;width:100%;resize:vertical;font-size:max(16px,1em)}
+.status{display:block;min-height:1.6em;margin-top:8px;font-size:.88em;color:#5f5571}
+
+.desk{position:relative;isolation:isolate;background:radial-gradient(ellipse at 8% 5%,#e0dbff,transparent 68%),linear-gradient(31deg,#9284d55c,transparent),var(--bg)}
+/* Paper grain on the desk, the memo and the notes sheet */
+.desk:after,.memo:before,.sheet:after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.085;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.95' d='M0 0h140v140H0z'/%3E%3C/svg%3E") 0 0/140px;mix-blend-mode:multiply}
+
+header,.word,footer,.penbutton,.nextrow,.buttons{display:flex;align-items:center;gap:2.1em}
+header{padding:2.2cqw 4.5cqw;font-size:clamp(13px,1.17cqw,20px)}
+.word,footer{letter-spacing:-.065em;gap:.4em;font-weight:700}
+.word{margin-right:auto;font-size:1.6em}
+.word svg,footer svg{width:1.4em;height:auto}
+header button:last-child{border:1.6px solid;padding:.75em 1.05em;border-radius:6px;box-shadow:2px 2px;transform:rotate(2deg)}
+header button:hover,footer button:hover{text-decoration:underline;text-underline-offset:.25em}
+
+.spread{display:grid;grid-template-columns:41fr 48fr;align-items:center;gap:2cqw;padding:7.6cqw 6.5cqw 11cqw 5.5cqw}
+h1,h2,h3,.sign,.penbutton{font-family:Hand,cursive;font-weight:700;letter-spacing:-.04em}
+h1{font-size:9.25cqw;line-height:.84;letter-spacing:-.064em;position:relative;transform:rotate(-6deg);margin:0 0 5cqw -1cqw}
+h1 svg,.penbutton svg,aside svg{fill:none;stroke:currentColor;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+h1 svg{position:absolute;width:73%;bottom:-21%;left:5%;color:#e95531;stroke-width:5}
+.intro p{font-size:clamp(15px,1.48cqw,28px);max-width:24em;width:86%;line-height:1.55;letter-spacing:-.045em}
+.penbutton{font-size:clamp(26px,3cqw,54px);gap:.5em;transform:rotate(-3deg);margin-top:1em}
+.penbutton svg{width:2.5em;transition:transform .25s}
+.penbutton:hover svg{transform:translateX(.5em)}
+
+/* ---- Folder and leaf ---------------------------------------------------------------- */
+.folder{isolation:isolate;position:relative;transform:rotate(3deg);padding:1.8cqw 1.7cqw 2.7cqw 2.5cqw;scroll-margin:60px}
+.back,.back:after,.back:before{position:absolute;inset:0;background:var(--folder);border-radius:1cqw;box-shadow:0 2px 1px #958542,0 7px 10px #30225f33,1cqw 2cqw 3cqw #27185035}
+.back{z-index:-1}
+.back:before,.back:after{content:'';inset:3% 5% 6% 5%;background:#ebe9df;transform:rotate(-4deg);border-radius:.18em;box-shadow:0 1px 5px #30225f66}
+.back:after{transform:rotate(2deg);background:#f7f6f2}
+.tabs{position:absolute;bottom:calc(100% - 4px);display:flex;gap:.28em;left:0;font-size:clamp(13px,1.36cqw,23px);width:100%;isolation:isolate}
+.tabs button{background:#eeeaff;padding:1em .5em;border-radius:.7em .7em 0 0;width:29%;box-shadow:inset 0 -8px 12px #30225f17;letter-spacing:-.055em}
+.tabs button[aria-pressed=true]{background:var(--folder);box-shadow:none;transform:translateY(2px)}
+.tabs button:hover{padding-top:.75em}
+.leaf{background:var(--stock);position:relative;transform:rotate(-1deg);box-shadow:1px 1px 6px #30225f4d;font-size:clamp(14px,1.34cqw,26px);padding:2.5cqw 3cqw 2.3cqw 3.4cqw;letter-spacing:-.05em;min-height:33cqw;display:flex;flex-direction:column}
+.serial,.date{color:#635986}
+.serial{display:block}
+.leaf h2{font-size:2.58em;line-height:.95;margin:.33em 0 .4em;display:flex;align-items:center}
+.group{margin:.4em 0 .9em}
+.group-name{font-family:Hand,cursive;font-weight:700;font-size:1.5em;letter-spacing:-.03em;line-height:1;display:block;margin-bottom:.1em;color:#5837be}
+.option{display:flex;align-items:center;gap:.7em;width:100%;text-align:left;letter-spacing:-.055em;border-bottom:1px solid #b5acd0;padding:.7em 0;line-height:1.3}
+.option:before{content:'';width:1em;height:1em;flex:none;border:1.6px solid;border-radius:3px;transform:rotate(-3deg)}
+.option[aria-pressed=true]:before{background:var(--folder) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M2 8L7 15L16 2' fill='none' stroke='%2330225f' stroke-width='3'/%3E%3C/svg%3E") center/contain}
+.option:hover{background:#efe88755}
+.option small{margin-left:auto;color:#635986;font-size:.85em;padding-left:.5em;text-align:right}
+.season{margin-top:.6em;padding:.6em .8em;background:#efe88766;border-left:3px solid var(--coral);min-height:0}
+.season:empty{display:none}
+.nextrow{margin-top:auto;padding:1.5em 0 .2em;gap:1em}
+.nextrow .forward,.take,.save{background:var(--ink);color:var(--stock);border-radius:4px;padding:.88em 1.1em;letter-spacing:-.045em;box-shadow:0 3px 0 #151333}
+.forward{margin-left:auto}
+.forward:hover,.buttons button:hover{transform:translateY(-3px)}
+.backward{margin-left:1.2em}
+.clip{width:3cqw;position:absolute;top:-1.2cqw;right:4cqw;transform:rotate(7deg);filter:drop-shadow(2px 2px 1px #0004)}
+.sticker{background:var(--coral);width:10cqw;color:#371c54;border-radius:50%;position:absolute;bottom:9.8cqw;left:43%;transform:rotate(-19deg);box-shadow:1px 2px 3px #3724554a,inset 1px 2px 3px #ffffff5e;transition:transform .4s;z-index:2;pointer-events:none}
+.sticker:hover{transform:rotate(25deg)}
+.sticker svg{width:100%;display:block;fill:currentColor;font-size:11px;font-weight:bold;stroke:none}
+.pencil{width:27cqw;height:1.8cqw;position:absolute;bottom:5.6cqw;left:10cqw;background:linear-gradient(#eb4d28 18%,#ff896c 20% 48%,#ee532d 50% 76%,#ae321c 78%);transform:rotate(-10deg);filter:drop-shadow(0 .4cqw .35cqw #30225f66);border-radius:.35cqw 0 0 .35cqw}
+.pencil:after,.pencil:before{content:'';position:absolute;top:0;bottom:0}
+.pencil:after{left:99%;width:4cqw;background:linear-gradient(90deg,#ffdda1 72%,#211930 72%);clip-path:polygon(0 0,100% 50%,0 100%)}
+.pencil:before{width:2.4cqw;left:2.5cqw;background:repeating-linear-gradient(90deg,transparent 0 .35cqw,#0003 .35cqw .45cqw),linear-gradient(#77677c,#fff 35%,#867e89 75%,#322f39)}
+.pencil i{position:absolute;right:2cqw;top:.56cqw;width:6cqw;height:.38cqw;background:repeating-linear-gradient(90deg,var(--ink) 0 .14cqw,transparent .14cqw .35cqw)}
+
+/* ---- Itinerary page and about ------------------------------------------------------------ */
+#notes,#about{padding:8cqw;display:grid;grid-template-columns:1.9fr 1fr;gap:6cqw;align-items:start;font-size:clamp(15px,1.31cqw,24px);letter-spacing:-.04em}
+#notes{background:var(--ink)}
+.sheet,.memo{background:var(--stock);padding:4cqw;position:relative;box-shadow:0 8px 30px #160d3444}
+.sheet{box-shadow:4px 5px #a9a2bf,8px 9px #ded8ff,12px 18px 20px #17113566}
+.sheet h2,.memo h2,h3{font-size:2.65em;line-height:1}
+.date{margin:.6em 0 1.2em;padding-bottom:1em;border-bottom:2px dashed #63598666;font-size:.86em}
+.empty p{max-width:30em;margin-bottom:1.2em;line-height:1.6}
+.cost{font-size:1.1em;margin-bottom:1em}
+.cost b{font-family:Hand,cursive;font-size:1.9em;letter-spacing:-.03em;color:#5837be}
+.days{display:grid;gap:1em;counter-reset:d}
+.days li{padding:.9em 1em;background:#f4f0ff;border-left:4px solid var(--coral);border-radius:0 4px 4px 0}
+.days li.depart{border-left-color:#8c80c2;background:#efeaf7}
+.days strong{display:block;font-family:Hand,cursive;font-size:1.55em;letter-spacing:-.03em;line-height:1.1;margin-bottom:.25em}
+.days span{display:block;margin:.2em 0;line-height:1.45;max-width:42em}
+.days span.extra{color:#a3290f;font-weight:700}
+.wishes{display:block;margin-top:1.5em;font-weight:700}
+textarea{margin:.6em 0 1.2em;background:#ece7f7;border:none;border-radius:4px;color:var(--ink);padding:.86em;letter-spacing:-.03em;font-weight:400}
+.footnote{font-size:.88em;color:#5f5571}
+.buttons{margin-top:1.4em;flex-wrap:wrap;gap:1em}
+.save{background:var(--folder);color:var(--ink)}
+.revise,.clear{text-decoration:underline;text-underline-offset:.25em}
+aside{color:var(--folder);transform:rotate(4deg)}
+aside svg{width:8em;margin:0 0 1em -2em}
+aside p,.memo p,.behind p{margin:1em 0;line-height:1.65}
+#about{grid-template-columns:1.1fr 1fr;align-items:center}
+.memo{transform:rotate(-3deg)}
+.memo:after{content:'';background:#efe887bb;position:absolute;top:-1.5cqw;left:30%;width:40%;height:3.6cqw;transform:rotate(5deg);box-shadow:0 2px 1px #0001}
+.sign{display:flex;gap:.25em .75em;flex-wrap:wrap;font-size:1.6em;color:#5837be}
+details{border-top:1px dashed}
+summary{padding:1em 0}
+footer{padding:2.5em 6cqw;font-size:clamp(13px,1.25cqw,21px)}
+footer button{margin-left:auto;font-weight:400}
+
+/* ---- Tablet and phone ----------------------------------------------------------------------------- */
+@container(max-width:900px){
+  .tabs button{font-size:12px}
+  .clip{right:2cqw}
+  .leaf h2{font-size:2.15em}
+  .sticker{bottom:9.5cqw;left:44%}
+  .pencil{bottom:7cqw}
+  #notes{grid-template-columns:1.8fr 1fr;padding:7cqw 5cqw}
+}
+@container(max-width:680px){
+  header{padding:20px 5cqw;gap:1em}
+  header button:nth-child(2){display:none}
+  .spread,#notes,#about{grid-template-columns:1fr;gap:12cqw;padding:8cqw 6cqw 15cqw}
+  h1{font-size:17cqw;margin:0 0 11cqw 1cqw}
+  h1 svg{width:66%}
+  .intro{position:relative}
+  .intro p{font-size:16px;width:100%;max-width:28em}
+  .penbutton{margin:1em 0 1.7em;font-size:29px}
+  .penbutton svg{transform:rotate(53deg)}
+  .folder{transform:rotate(1.6deg);padding:4cqw 3cqw 6cqw;scroll-margin-top:70px}
+  .tabs button{width:30%;font-size:13px}
+  .leaf{padding:6cqw 5cqw;font-size:15px}
+  .leaf h2{font-size:2.16em}
+  .clip{width:5.5cqw;right:5cqw}
+  .sticker{width:17cqw;bottom:auto;left:auto;top:2cqw;right:-1cqw;transform:rotate(15deg)}
+  .pencil{width:42cqw;left:36cqw;bottom:6cqw;height:3cqw;transform:rotate(-5deg)}
+  #notes,#about{padding:16cqw 6cqw}
+  .sheet,.memo{padding:6cqw 5cqw}
+  .sheet h2,.memo h2,h3{font-size:2.3em}
+  aside{transform:none}
+  aside svg{display:none}
+  .memo:after{height:7cqw;top:-4cqw}
+  .buttons{font-size:14px}
+  .nextrow{gap:.55em}
+  .forward{padding:.88em .7em}
+  .backward{margin-left:0}
+}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
