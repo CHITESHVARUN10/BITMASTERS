@@ -107,7 +107,15 @@ function Seal({ name, index, ink }: { name: string; index: number; ink: string }
     </div>
   )
 }
-export default function Contour({ site, work, partners, quotes, inquire, review }: EditionProps) {
+export default function Contour({
+  site,
+  work,
+  partners,
+  quotes,
+  inquire,
+  review,
+  catalog,
+}: EditionProps) {
   const [print, draw] = useState(0)
   const palette = [site.accent, ...inks.slice(1)]
   const motion = useMotion(site.motion)
@@ -122,6 +130,7 @@ export default function Contour({ site, work, partners, quotes, inquire, review 
           <div>
             <a href="#folds">Services</a>
             <a href="#prints">Work</a>
+            <a href="#catalog">Catalog</a>
             <a href="#signatures">People</a>
           </div>
           <a href="/portal">
@@ -188,6 +197,7 @@ export default function Contour({ site, work, partners, quotes, inquire, review 
       <section className="printroom" id="prints">
         <div className="typeset">II &nbsp; / &nbsp; Selected projects</div>
         <Portfolio work={work} />
+        {catalog}
       </section>
       <div className="signatures" id="signatures">
         <div className="typeset">III &nbsp; / &nbsp; The people behind the work</div>

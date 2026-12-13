@@ -120,6 +120,34 @@ try {
   await founder('site', { ...state.site, theme: 'Glacier' })
   assert.equal((await guest('theme')).theme, 'Glacier')
   assert.match(await (await fetch(base)).text(), /Glacier/)
+  // These first-party demos must remain reachable regardless of the published portfolio.
+  const catalog = [
+    'loupe',
+    'pneumatic',
+    'cutaway',
+    'split',
+    'bloom',
+    'loop',
+    'gully',
+    'torsion',
+    'open-file',
+  ]
+  for (const slug of catalog) {
+    const response = await fetch(base + '/catalog/' + slug + '/index.html')
+    assert.equal(response.status, 200, slug)
+    const html = await response.text()
+    assert.match(html, /href="\/#catalog"/)
+    assert.match(html, /content="noindex"/)
+    const cover = await fetch(base + '/catalog/previews/' + slug + '.webp')
+    assert.equal(cover.headers.get('content-type'), 'image/webp', slug)
+    await cover.arrayBuffer()
+    for (const [, asset] of html.matchAll(/(?:href|src)="([^"]+\.(?:js|css|svg|webp))"/g)) {
+      const file = await fetch(new URL(asset, response.url))
+      assert.equal(file.status, 200, slug + ' / ' + asset)
+      await file.arrayBuffer()
+    }
+  }
+  console.log('PASS nine catalog demos and previews')
   for (const theme of [
     'Assembly',
     'Nocturne',
@@ -133,6 +161,10 @@ try {
     const preview = await (await fetch(base + '/?theme=' + theme.toLowerCase())).text()
     assert.match(preview, new RegExp('class="public ' + theme + '"'))
     assert.match(preview, /class="portfolio"/)
+    assert.equal(preview.match(/id="catalog"/g)?.length, 1, theme)
+    for (const slug of catalog) {
+      assert.ok(preview.includes('href="/catalog/' + slug + '/index.html"'), theme + ' / ' + slug)
+    }
     assert.match(preview, /Project details/)
     assert.match(preview, /In-house/)
     if (theme === 'Halo') {

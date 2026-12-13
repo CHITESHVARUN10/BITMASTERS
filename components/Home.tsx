@@ -4,6 +4,7 @@ import { ArrowUpRight, ArrowDown, ArrowRight, Plus, Minus, X, Menu, Check } from
 import dynamic from 'next/dynamic'
 import { type EditionProps } from './editions/shared'
 import Lab from './Lab'
+import Catalog from './Catalog'
 import Portfolio from './Portfolio'
 import Assembly from './Assembly'
 import Halo, { HaloRings } from './Halo'
@@ -17,11 +18,13 @@ const editions: Record<string, React.ComponentType<EditionProps>> = {
   Odyssey: dynamic(() => import('./editions/Odyssey')),
 }
 function Inquiry({
+  reference,
   close,
   review,
   service,
   services,
 }: {
+  reference: string
   close: () => void
   review: boolean
   service: number
@@ -106,6 +109,11 @@ function Inquiry({
               Project details
               <textarea
                 name="body"
+                defaultValue={
+                  reference
+                    ? 'I’d like to use the ' + reference + ' demo in your Catalog as a reference. '
+                    : ''
+                }
                 required
                 maxLength={4000}
                 placeholder="What would you like to build or improve?"
@@ -192,6 +200,7 @@ export default function Home({
   quotes: Exhibit[]
   partners: Exhibit[]
 }) {
+  const [reference, setReference] = useState('')
   const [menu, setMenu] = useState(false),
     [modal, setModal] = useState(''),
     [selectedService, activate] = useState(-1),
@@ -250,6 +259,15 @@ export default function Home({
     }
   }, [site])
   const Edition = editions[site.theme]
+  const catalog = (
+    <Catalog
+      discuss={(name) => {
+        activate(-1)
+        setReference(name)
+        start()
+      }}
+    />
+  )
   function start() {
     setMenu(false)
     setModal('project')
@@ -262,6 +280,7 @@ export default function Home({
       <div className="pointer" ref={cursor} />
       {Edition ? (
         <Edition
+          catalog={catalog}
           site={site}
           work={work}
           quotes={quotes}
@@ -283,6 +302,7 @@ export default function Home({
                 <Brand />
                 <nav className={menu ? 'show' : ''} onClick={() => setMenu(false)}>
                   <a href="#work">Work</a>
+                  <a href="#catalog">Catalog</a>
                   <a href="#services">Services</a>
                   <a href="#studio">Studio</a>
                   <a className="mobile" href="/portal">
@@ -362,6 +382,7 @@ export default function Home({
             <div className="wrap">
               <h2>Selected work</h2>
               <Portfolio work={work} />
+              {catalog}
             </div>
           </section>
           <section className="wrap section split" id="services">
@@ -522,7 +543,11 @@ export default function Home({
           service={selectedService}
           services={site.services}
           review={modal === 'review'}
-          close={() => setModal('')}
+          reference={reference}
+          close={() => {
+            setModal('')
+            setReference('')
+          }}
         />
       )}
     </main>

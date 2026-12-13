@@ -1,0 +1,247 @@
+/* A container query also covers Grove's narrow sign and embedded theme previews. */
+.catalog {
+  --edge: color-mix(in srgb, currentColor 24%, transparent);
+  --curve: 14px;
+  container-type: inline-size;
+  border-top: 1px solid var(--edge);
+  margin-top: clamp(72px, 9vw, 144px);
+  padding-block: clamp(46px, 6vw, 108px) 12px;
+  font:
+    520 clamp(15px, 1.1vw, 20px)/1.45 'Manrope Variable',
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.catalog-intro,
+.catalog-filters,
+.catalog-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+.catalog .catalog-intro h2 {
+  margin: 0;
+}
+.catalog .catalog-intro p {
+  font-size: clamp(16px, 1.65cqw, 26px);
+  max-width: 32em;
+  margin: 0;
+}
+.catalog p,
+.catalog small {
+  color: inherit;
+  opacity: 0.82;
+}
+.catalog-filters {
+  justify-content: start;
+  gap: 0.55em;
+  flex-wrap: wrap;
+  margin-block: 2.6em 1.8em;
+}
+.catalog-filters button {
+  border: 1px solid var(--edge);
+  border-radius: 40px;
+  font-size: 0.94em;
+  padding: 0.72em 1.15em;
+  min-height: 42px;
+  font-weight: 650;
+}
+.catalog-filters button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--contrast);
+  border-color: transparent;
+}
+.catalog-filters span {
+  margin-left: auto;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3em 2.4cqw;
+}
+.catalog-grid article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+.catalog-grid a {
+  display: block;
+  text-decoration: none;
+}
+.catalog-grid a:hover {
+  opacity: 1;
+}
+.catalog-cover {
+  overflow: hidden;
+  border-radius: var(--curve);
+  background: var(--edge);
+  aspect-ratio: 20/13;
+  margin-bottom: 1.15em;
+}
+.catalog-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.catalog-title {
+  margin-top: 0.4em;
+}
+.catalog .catalog-title h3 {
+  font-size: clamp(24px, 2.45cqw, 42px);
+  line-height: 1.12;
+  margin: 0;
+}
+.catalog-title svg {
+  flex: none;
+  transition: transform 0.22s;
+}
+.catalog-grid p {
+  font-size: 1em;
+  margin: 0.65em 0 0.4em;
+  line-height: 1.5;
+}
+.catalog-grid button {
+  margin-top: auto;
+  align-self: flex-start;
+  min-height: 42px;
+  font-size: 0.92em;
+  gap: 0.35em;
+  font-weight: 720;
+}
+.catalog-grid button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public:not(.still) .catalog-grid a:is(:hover, :focus-visible) img {
+    transform: scale(1.045);
+  }
+  .public:not(.still) .catalog-grid a:is(:hover, :focus-visible) svg {
+    transform: translate(3px, -3px);
+  }
+}
+.Contour .catalog,
+.Grove .catalog {
+  --curve: 0;
+}
+.Contour .catalog-title h3 {
+  font-size: clamp(29px, 3cqw, 54px);
+  letter-spacing: -0.05em;
+}
+.Contour .catalog small {
+  font-family: monospace;
+}
+.Odyssey .catalog-cover {
+  --curve: 5px;
+}
+.Halo .catalog-cover {
+  --curve: 24px;
+}
+.Switch .catalog-filters button[aria-pressed='true'] {
+  background: var(--contrast);
+  color: var(--accent);
+}
+.Switch .catalog-cover,
+.Grove .catalog-cover {
+  border: 2px solid currentColor;
+  box-shadow: 4px 4px currentColor;
+}
+.Grove #work.landing {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 15svh;
+}
+.Grove .river-sign.catalog-sign {
+  align-self: center;
+  width: 100%;
+}
+.Grove .catalog {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.Grove .catalog-filters button,
+.Switch .catalog-filters button {
+  border: 2px solid;
+  border-radius: var(--curve);
+}
+.Grove .catalog-title h3 {
+  font:
+    800 clamp(22px, 2.4cqw, 36px) 'Manrope Variable',
+    sans-serif;
+}
+@container (max-width:860px) {
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4cqw;
+  }
+  .catalog-intro {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+@container (max-width:575px) {
+  .catalog-grid {
+    grid-template-columns: 1fr;
+    row-gap: 2.15em;
+  }
+  .catalog-filters {
+    margin-block: 1.6em;
+    gap: 0.4em;
+  }
+  .catalog-filters button {
+    padding: 0.6em 0.9em;
+    font-size: 14px;
+  }
+  .catalog-filters span {
+    font-size: 13px;
+  }
+}
+@media (min-width: 821px) and (max-width: 1280px) {
+  .public header.wrap nav {
+    position: static;
+    transform: none;
+    gap: 1.45vw;
+    font-size: 14px;
+  }
+  .public header.wrap .actions {
+    gap: 1.45vw;
+  }
+}
+@media (max-width: 950px) and (min-width: 821px) {
+  .public header.wrap .brand {
+    font-size: 22px;
+  }
+  .public header.wrap .pill {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .Contour .binding > div {
+    gap: 2vw;
+  }
+  .Grove .garden-nav {
+    gap: 8px;
+  }
+  .Grove .garden-nav .pixel {
+    padding-inline: 9px;
+  }
+  .Odyssey .film-nav .film-catalog {
+    display: none;
+  }
+}
+@media (max-width: 430px) {
+  .Contour .binding {
+    flex-wrap: wrap;
+  }
+  .Contour .binding > div {
+    order: 3;
+    flex-basis: 100%;
+    gap: 10px;
+  }
+}

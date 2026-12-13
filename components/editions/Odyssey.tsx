@@ -22,7 +22,15 @@ const clock = (seconds: number) =>
 const number = (n: number) => String(n).padStart(2, '0')
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 
-export default function Odyssey({ site, work, partners, quotes, inquire, review }: EditionProps) {
+export default function Odyssey({
+  site,
+  work,
+  partners,
+  quotes,
+  inquire,
+  review,
+  catalog,
+}: EditionProps) {
   const root = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null)
   const motion = useMotion(site.motion)
@@ -57,6 +65,11 @@ export default function Odyssey({ site, work, partners, quotes, inquire, review 
     playback(false)
     const target = i === 0 ? 0 : (i + 0.5) / count
     window.scrollTo({ top: target * distance(), behavior: motion ? 'smooth' : 'instant' })
+  }
+  function openCatalog() {
+    set('')
+    playback(false)
+    document.getElementById('catalog')?.scrollIntoView({ behavior: motion ? 'smooth' : 'instant' })
   }
   function projects() {
     set('')
@@ -169,6 +182,9 @@ export default function Odyssey({ site, work, partners, quotes, inquire, review 
             <div>
               <button className="film-work" onClick={projects}>
                 Projects
+              </button>
+              <button className="film-catalog" onClick={openCatalog}>
+                Catalog
               </button>
               <a href="/portal">Client portal</a>
               <button className="chapter-button" onClick={() => open('Chapters')}>
@@ -359,6 +375,7 @@ export default function Odyssey({ site, work, partners, quotes, inquire, review 
         <div className="wrap">
           <h2>Selected projects</h2>
           <Portfolio work={work} />
+          {catalog}
           <div className="film-actions">
             <button onClick={() => contact()}>
               Start a project <ArrowUpRight size={18} />
@@ -379,6 +396,9 @@ export default function Odyssey({ site, work, partners, quotes, inquire, review 
                   <ArrowUpRight />
                 </button>
               ))}
+              <button onClick={openCatalog}>
+                Catalog <ChevronDown />
+              </button>
               <button onClick={projects}>
                 Selected projects <ChevronDown />
               </button>

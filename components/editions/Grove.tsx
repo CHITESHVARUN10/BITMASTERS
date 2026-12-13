@@ -139,7 +139,7 @@ function Garden({ night, move }: { night: boolean; move: boolean }) {
   }, [night, move])
   return <canvas ref={el} aria-hidden />
 }
-export default function Grove({ site, work, partners, quotes, inquire, review }: EditionProps) {
+export default function Grove({ site, work, partners, quotes, inquire, review, catalog }: EditionProps) {
   const [night, toggle] = useState(false),
     [service, pick] = useState(0)
   const motion = useMotion(site.motion)
@@ -156,6 +156,9 @@ export default function Grove({ site, work, partners, quotes, inquire, review }:
           >
             {night ? <Sun size={20} /> : <Moon size={20} />}
           </button>
+          <a className="pixel" href="#catalog">
+            Catalog
+          </a>
           <a className="pixel" href="/portal">
             Client portal <ArrowUpRight size={17} />
           </a>
@@ -240,6 +243,7 @@ export default function Grove({ site, work, partners, quotes, inquire, review }:
               </a>
             )}
           </div>
+          {i === 1 && <div className="river-sign catalog-sign">{catalog}</div>}
         </section>
       ))}
     </div>

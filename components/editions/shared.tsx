@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, type ReactNode } from 'react'
 import type { Site, Exhibit } from '@/lib/content'
 import { ArrowUpRight, X } from 'lucide-react'
 export type EditionProps = {
+  catalog: ReactNode
   site: Site
   work: Exhibit[]
   partners: Exhibit[]
