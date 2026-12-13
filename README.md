@@ -4,7 +4,7 @@ An interactive studio website, private founder workspace and client portal. Next
 
 ## Run your own copy
 
-Use Node.js 22.13 or newer and npm. The first start needs internet access for the MongoDB binary.
+Use Node.js 22.19 or newer and npm. The first start needs internet access for the MongoDB binary.
 
 ```sh
 git clone --branch master https://github.com/CHITESHVARUN10/BITMASTERS.git
@@ -58,6 +58,20 @@ npm test
 Tests launch the built server with an isolated temporary MongoDB instance and no mail credentials. They exercise account activation, login, inquiries, design publishing, review revocation, client isolation, protected files, approvals, billing and PDFs.
 
 ## Deployment checklist
+
+### Cloudflare Workers
+
+Deploy the website, studio, portal and API together as the `bitmasters` Worker. Keep the database on MongoDB Atlas or another persistent MongoDB host reachable by your Worker. Create a database user with `readWrite` access to `bitmasters`. Use the Atlas Drivers connection string with `/bitmasters` before its query parameters. Configure Atlas network access for your Worker and the machine that will provision founder accounts.
+
+- **First deploy** — Register your `workers.dev` subdomain under Cloudflare Workers & Pages. Run `npm ci`, `npx wrangler login`, then `npm run cf:build`. Create a private environment file with `MONGODB_URI` and `SITE_URL=https://bitmasters.<your-subdomain>.workers.dev` and deploy with `npm run cf:deploy -- --secrets-file /path/to/private/runtime.env`.
+- **GitHub deploys** — After the first deploy, open the `bitmasters` Worker’s Settings → Builds and connect `CHITESHVARUN10/BITMASTERS`. Select `master` and leave the root directory at the repository root. Use `npm run cf:build` as the build command and `npm run cf:deploy` as the deploy command. Subsequent deploys preserve existing runtime secrets.
+- **Custom domain** — Add it under Settings → Domains & Routes. Update `SITE_URL` under Settings → Variables and Secrets to its exact HTTPS origin, without a trailing slash. Forms use this origin to validate requests.
+- **Founders and clients** — Run `BITMASTERS_INVITE_DIR=.local/production npm run accounts` locally with the production `MONGODB_URI` and public `SITE_URL` set in the environment. Open the private one-time setup links to create founder passwords. Founders can then generate client portal invitations from their projects. The production database starts empty unless you import existing data.
+- **Mailbox** — Add the optional mailbox variables and store `MAIL_PASSWORD` as a runtime secret. Verify SMTP and IMAP with the intended mailbox provider.
+
+Run `npm run cf:build` and `npm run test:cf` to exercise the app in the local Workers runtime with an isolated database. Verify sign-in and PDFs on the deployed Worker as well. Their CPU usage can exceed the Workers Free request limit.
+
+### Node.js hosting
 
 Use a Node-capable host and persistent MongoDB. Run `npm run build` and `npm start` with the production environment. Configure the real origin, HTTPS, request limits and a trusted proxy that sets the client IP header. Keep secrets server-side. Test backups, recovery, email and access boundaries before onboarding clients. Localhost links and files do not deploy with Git. The application has no payment processor or revenue split.
 

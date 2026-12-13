@@ -9,22 +9,36 @@ const uri = mongo.getUri('test')
 const client = await new MongoClient(uri).connect()
 const port = String(35000 + Math.floor(Math.random() * 5000))
 const base = 'http://127.0.0.1:' + port
-const proc = spawn(
-  process.execPath,
-  ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', port],
-  {
-    stdio: 'inherit',
-    env: {
-      ...process.env,
-      MONGODB_URI: uri,
-      SITE_URL: base,
-      MAIL_USER: '',
-      MAIL_PASSWORD: '',
-      SMTP_HOST: '',
-      IMAP_HOST: '',
-    },
+const worker = process.argv.includes('--worker')
+const args = worker
+  ? [
+      'node_modules/wrangler/bin/wrangler.js',
+      'dev',
+      '--local',
+      '--ip',
+      '127.0.0.1',
+      '--port',
+      port,
+      '--var',
+      'MONGODB_URI:' + uri,
+      '--var',
+      'SITE_URL:' + base,
+    ]
+  : ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', port]
+const proc = spawn(process.execPath, args, {
+  stdio: 'inherit',
+  env: {
+    ...process.env,
+    WRANGLER_HIDE_BANNER: 'true',
+    CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false',
+    MONGODB_URI: uri,
+    SITE_URL: base,
+    MAIL_USER: '',
+    MAIL_PASSWORD: '',
+    SMTP_HOST: '',
+    IMAP_HOST: '',
   },
-)
+})
 function agent() {
   let cookie = ''
   return async (path, body, status = 200) => {

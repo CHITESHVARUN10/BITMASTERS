@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { ObjectId } from 'mongodb'
 import { ZodError } from 'zod'
-import { db, published } from '@/lib/db'
+import { db, published, withDatabase } from '@/lib/db'
 import { current, derive, hash, signIn, token, verify } from '@/lib/auth'
 import * as s from '@/lib/schema'
 import { pdf } from '@/lib/pdf'
@@ -41,8 +41,9 @@ async function handle(req: NextRequest) {
   }
   const body = post && action !== 'upload' ? await req.json() : {}
   if (post && ['login', 'claim', 'inquiry'].includes(action)) {
+    const ipHeader = process.env.BITMASTERS_WORKER === '1' ? 'cf-connecting-ip' : 'x-real-ip'
     const bucket = hash(
-      [action, req.headers.get('x-real-ip') || 'local', Math.floor(Date.now() / 600000)].join('/'),
+      [action, req.headers.get(ipHeader) || 'local', Math.floor(Date.now() / 600000)].join('/'),
     )
     const hit = await d
       .collection('limits')
@@ -396,7 +397,7 @@ async function handle(req: NextRequest) {
 }
 async function api(req: NextRequest) {
   try {
-    return await handle(req)
+    return await withDatabase(() => handle(req))
   } catch (e) {
     if (e instanceof ZodError)
       return fail('Check the ' + e.issues[0].path.join(' ') + ' field. ' + e.issues[0].message)

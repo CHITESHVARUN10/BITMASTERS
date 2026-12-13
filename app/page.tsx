@@ -1,5 +1,5 @@
 import Home from '@/components/Home'
-import { published } from '@/lib/db'
+import { published, withDatabase } from '@/lib/db'
 import { findTheme, presets } from '@/lib/themes'
 export const dynamic = 'force-dynamic'
 export default async function Page({
@@ -7,7 +7,7 @@ export default async function Page({
 }: {
   searchParams: Promise<{ theme?: string | string[]; accent?: string }>
 }) {
-  const [data, query] = await Promise.all([published(), searchParams])
+  const [data, query] = await Promise.all([withDatabase(published), searchParams])
   const preview = findTheme(query.theme)
   if (preview) {
     const accent =

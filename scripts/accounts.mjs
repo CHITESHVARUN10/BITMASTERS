@@ -1,15 +1,17 @@
 import { MongoClient } from 'mongodb'
 import { randomBytes, createHash } from 'node:crypto'
 import { writeFileSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
 import env from '@next/env'
 env.loadEnvConfig(process.cwd(), true)
+const inviteDir = process.env.BITMASTERS_INVITE_DIR || '.local'
 const client = await new MongoClient(
   process.env.MONGODB_URI || 'mongodb://127.0.0.1:27187/bitmasters',
 ).connect()
 try {
   const users = client.db().collection('users')
   await users.createIndex({ login: 1 }, { unique: true })
-  mkdirSync('.local', { recursive: true, mode: 0o700 })
+  mkdirSync(inviteDir, { recursive: true, mode: 0o700 })
   for (const [login, name] of [
     ['pranav', 'Pranav Sawant'],
     ['chitesh', 'Chitesh Varun'],
@@ -31,7 +33,7 @@ try {
       { upsert: true },
     )
     writeFileSync(
-      '.local/' + login + '.txt',
+      join(inviteDir, login + '.txt'),
       'Login: ' +
         login +
         '\n' +

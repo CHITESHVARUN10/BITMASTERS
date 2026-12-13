@@ -3,18 +3,18 @@ import { mark } from './content'
 import type { Document } from 'mongodb'
 import { join } from 'node:path'
 export function pdf(b: Document) {
-  const doc = new PDFDocument({ size: 'A4', margin: 0 })
+  const font = (weight: string) =>
+    join(
+      process.env.BITMASTERS_WORKER === '1' ? '/bundle' : process.cwd(),
+      'node_modules/@fontsource/noto-sans/files/noto-sans-latin-' + weight + '-normal.woff',
+    )
+  const doc = new PDFDocument({ size: 'A4', margin: 0, font: font('400') })
   const chunks: Buffer[] = []
   const result = new Promise<Buffer>((resolve, reject) => {
     doc.on('data', (v) => chunks.push(v))
     doc.on('end', () => resolve(Buffer.concat(chunks)))
     doc.on('error', reject)
   })
-  const font = (weight: string) =>
-    join(
-      process.cwd(),
-      'node_modules/@fontsource/noto-sans/files/noto-sans-latin-' + weight + '-normal.woff',
-    )
   doc.registerFont('regular', font('400')).registerFont('bold', font('700'))
   const ink = '#191a1b',
     gray = '#5c6065',
