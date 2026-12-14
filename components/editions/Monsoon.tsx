@@ -1,16 +1,22 @@
 import Showcase, { type Scene } from './Showcase'
+import { particles } from './particleField'
 import { type EditionProps, random } from './shared'
 import '@fontsource-variable/bodoni-moda/standard.css'
 import './monsoon.css'
 
-const sail: Scene = (root, _site, motion) => ({
-  render(position) {
-    const t = motion ? position / 6 : 0
-    root.style.setProperty('--tide', String(t))
-    root.style.setProperty('--night', String(Math.max(0, (t - 0.34) / 0.66)))
-    root.style.setProperty('--swell', String(Math.sin(t * 36)))
-  },
-})
+const sail: Scene = (root, site, motion) => {
+  const lights = particles(root, site, motion)
+  return {
+    render(position) {
+      const t = motion ? position / 6 : 0
+      root.style.setProperty('--tide', String(t))
+      root.style.setProperty('--night', String(Math.max(0, (t - 0.34) / 0.66)))
+      root.style.setProperty('--swell', String(Math.sin(t * 36)))
+      lights.render(position)
+    },
+    dispose: lights.dispose,
+  }
+}
 
 // A two-deck harbour launch and its broken reflection in the wake.
 function Ferry() {
@@ -111,6 +117,9 @@ function Harbour() {
         <use href="#gull" transform="translate(37 49) scale(.46) rotate(9)" />
         <use href="#gull" transform="translate(131 66) scale(.32)" />
       </svg>
+      <div className="harbour-lights">
+        <canvas />
+      </div>
       <Ferry />
     </>
   )

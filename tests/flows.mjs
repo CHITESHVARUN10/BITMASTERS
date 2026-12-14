@@ -258,6 +258,7 @@ try {
       }
       assert.equal(preview.match(/class="story-sequence"/g)?.length, state.site.services.length)
     }
+    assert.equal(preview.includes('class="harbour-lights"><canvas'), theme === 'Monsoon', theme)
     if (theme === 'Flux') assert.match(preview, /class="story-art"[^>]*><canvas/)
     if (theme === 'Relay' || theme === 'Monsoon') {
       const assets = [...preview.matchAll(/src="(\/(?:relay|monsoon)\/[^"]+\.webp)"/g)]
