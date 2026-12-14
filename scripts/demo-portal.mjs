@@ -1,3 +1,4 @@
+import { developmentIdentity } from './signing-key.mjs'
 // This demo always creates its own disposable database, even if the checkout uses Atlas.
 import { MongoMemoryServer } from 'mongodb-memory-server-core'
 import { MongoClient } from 'mongodb'
@@ -119,6 +120,7 @@ try {
       stdio: 'inherit',
       env: {
         ...process.env,
+        PDF_SIGNING_IDENTITY: await developmentIdentity(),
         MONGODB_URI: uri,
         SITE_URL: base,
         BITMASTERS_WORKER: '0',

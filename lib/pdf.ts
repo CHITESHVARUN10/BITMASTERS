@@ -2,7 +2,10 @@ import PDFDocument from 'pdfkit'
 import { mark } from './content'
 import type { Document } from 'mongodb'
 import { join } from 'node:path'
-export function pdf(b: Document) {
+import { signatureField, signPdf } from './signature'
+
+export async function issuePdf(b: Document) {
+  const issued = new Date()
   const font = (weight: string) =>
     join(
       process.env.BITMASTERS_WORKER === '1' ? '/bundle' : process.cwd(),
@@ -91,6 +94,15 @@ export function pdf(b: Document) {
     write(cash(value), 376, y, 10, true, ink, 166, true)
   })
   doc.rect(42, 802, 510, 3).fill(accent)
+  write(
+    'Digitally signed by BitMasters   /   Check your copy in the client portal under Documents.',
+    42,
+    811,
+    8,
+    false,
+    gray,
+  )
+  signatureField(doc, issued)
   doc.end()
-  return result
+  return signPdf(await result, issued)
 }

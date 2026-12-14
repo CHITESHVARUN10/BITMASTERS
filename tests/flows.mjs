@@ -1,7 +1,10 @@
+import { createIdentity } from '../scripts/signing-key.mjs'
+const identity = await createIdentity('BitMasters test')
 import { MongoMemoryServer } from 'mongodb-memory-server-core'
 import { MongoClient } from 'mongodb'
 import { spawn } from 'node:child_process'
-import { randomBytes, createHash } from 'node:crypto'
+import { ContentInfo, SignedData } from 'pkijs'
+import { randomBytes, createHash, verify as checkSignature, X509Certificate } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { setTimeout as wait } from 'node:timers/promises'
 const mongo = await MongoMemoryServer.create({ binary: { version: '8.0.12' } })
@@ -23,6 +26,8 @@ const args = worker
       'MONGODB_URI:' + uri,
       '--var',
       'SITE_URL:' + base,
+      '--var',
+      'PDF_SIGNING_IDENTITY:' + identity,
     ]
   : ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', port]
 const proc = spawn(process.execPath, args, {
@@ -32,6 +37,7 @@ const proc = spawn(process.execPath, args, {
     WRANGLER_HIDE_BANNER: 'true',
     CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false',
     MONGODB_URI: uri,
+    PDF_SIGNING_IDENTITY: identity,
     SITE_URL: base,
     MAIL_USER: '',
     MAIL_PASSWORD: '',
@@ -390,9 +396,40 @@ try {
     body: 'Thank you',
   })
   await customer('pdf/' + bill.id, null, 403)
+  const hashFile = (bytes) => createHash('sha256').update(bytes).digest('hex')
+  const archived = await client.db().collection('records').findOne({ kind: 'bill' })
+  assert.equal(archived.signature.sha256, hashFile(archived.issuedPdf.buffer))
+  const verifyPath = 'verify-pdf/' + bill.id
+  const proof = { sha256: archived.signature.sha256 }
+  await guest(verifyPath, proof, 401)
+  await customer(verifyPath, proof, 403)
   await founder('share', { id: bill.id })
   const pdf = await customer('pdf/' + bill.id)
   assert.equal(pdf.toString('ascii', 0, 4), '%PDF')
+  assert.equal(hashFile(pdf), proof.sha256)
+  const bytes = pdf.toString('latin1')
+  assert.match(bytes, /\/FT \/Sig/)
+  const [, start, end, tail] = bytes.match(/\/ByteRange \[0 (\d+) (\d+) (\d+)\]/).map(Number)
+  assert.equal(end + tail, pdf.length)
+  const cms = ContentInfo.fromBER(Buffer.from(bytes.slice(start + 1, end - 1), 'hex'))
+  const envelope = new SignedData({ schema: cms.content })
+  const signed = Buffer.concat([pdf.subarray(0, start), pdf.subarray(end)])
+  const pinned = new X509Certificate(Buffer.from(identity.split('.')[1], 'base64'))
+  const proofBytes = Buffer.from(envelope.signerInfos[0].signature.valueBlock.valueHexView)
+  assert.ok(checkSignature('SHA256', signed, pinned.publicKey, proofBytes))
+  signed[7] ^= 1
+  assert.ok(!checkSignature('SHA256', signed, pinned.publicKey, proofBytes))
+  assert.equal((await customer(verifyPath, proof)).valid, true)
+  await other(verifyPath, proof, 403)
+  await founder(verifyPath, { sha256: '' }, 400)
+  const changed = Buffer.from(pdf)
+  changed[end - 2] ^= 1
+  for (const copy of [changed, Buffer.concat([pdf, Buffer.from('extra')]), signed]) {
+    assert.equal((await founder(verifyPath, { sha256: hashFile(copy) })).valid, false)
+  }
+  assert.ok(!(await founder('state')).records.some((x) => x.issuedPdf))
+  assert.ok(!(await customer('state')).records.some((x) => x.issuedPdf))
+  console.log('PASS pinned PDF signature, tampering, trailing bytes and copy verification')
   assert.equal((await customer('state')).records.find((x) => x.kind === 'bill').balance, 1500)
   await other('pdf/' + bill.id, null, 403)
   await founder('payment', { id: bill.id, amount: 1400, tds: 100, reference: 'Test transfer' })
@@ -401,6 +438,8 @@ try {
   assert.equal(paid.outstanding, 0)
   assert.equal(paid.balance, 1500)
   assert.equal(paid.payments.length, 1)
+  assert.deepEqual(await founder('pdf/' + bill.id), pdf)
+  assert.deepEqual(await customer('pdf/' + bill.id), pdf)
   const galleryUpload = new FormData()
   galleryUpload.append('file', upload.get('file'))
   const picture = (await founder('upload', galleryUpload)).path

@@ -97,3 +97,13 @@ With the local server running, choose [Assembly](http://localhost:3000/?theme=As
 - Flux turns a cloud of points into six illustrations. Move the pointer to look around each shape.
 - Monsoon follows a ferry across Mumbai harbour as the sky darkens and the waterfront lights come on.
 - Published project screenshots open in a full-screen viewer. Swipe or use the arrow keys to change the image. Escape closes it.
+
+## Signed quotations, invoices and receipts
+
+Run `npm run signing:key` once on a trusted machine. It writes an owner-only, ignored `.local/signing.env` file and refuses to overwrite it. Back it up in your secret manager. Set its `PDF_SIGNING_IDENTITY` value as a server secret on every production instance before issuing documents. For Cloudflare, use the Worker's encrypted secrets. Keep this value out of build logs, source control and public variables. Development and the portal demo have a separate local identity. Tests use a disposable identity.
+
+The value pairs a base64 DER PKCS#8 RSA private key with a base64 DER X.509 certificate, separated by a dot. The generated 3072-bit certificate is self-signed for three years. Rotate before expiry. PDF viewers may show unknown signer until the recipient [independently confirms the certificate fingerprint](https://helpx.adobe.com/acrobat/desktop/protect-documents/encrypt-with-certificates/import-via-digital-sign.html). The signing time uses the server clock. There is no external timestamp or independent identity validation.
+
+Each issuance embeds a detached [CMS signature](https://www.rfc-editor.org/info/rfc5652/) with SHA-256 and archives the exact PDF with its digest and certificate fingerprint. Studio, portal and email use the same bytes. Protect and back up these records alongside the rest of MongoDB. Signing fails closed when the identity is missing or invalid. Archived files remain available after rotation. An older record gets its first signed version on the next download or attachment. Previously distributed unsigned copies cannot be authenticated retroactively. Browser printouts and files uploaded to a project are outside this workflow.
+
+Use **Documents → Verify a PDF** on the relevant record. The browser sends only a hash of the chosen file. The server requires an exact match and validates the signature against the certificate fingerprint recorded at issuance. This checks the issued version. Delivery to a particular mailbox is a separate question.

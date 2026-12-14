@@ -23,6 +23,7 @@ import {
   Check,
   Lock,
   Paperclip,
+  ShieldCheck,
   ArrowRight,
 } from 'lucide-react'
 import { PortfolioDesk, PublicationEditor } from './PortfolioDesk'
@@ -77,6 +78,70 @@ function Attachment({ path }: { path: string }) {
         <img src={path} alt="Project attachment" onError={() => isFile(true)} />
       )}
     </a>
+  )
+}
+function PdfCheck({ bill }: { bill: RecordData }) {
+  const [result, setResult] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [verified, setVerified] = useState(false)
+  const [fingerprint, setFingerprint] = useState('')
+  async function check(file: File) {
+    setVerified(false)
+    setFingerprint('')
+    if (file.size > 5000000 || !file.size) {
+      setResult('Choose a PDF up to 5 MB.')
+      return
+    }
+    setBusy(true)
+    setResult('Checking the signature…')
+    try {
+      const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+      const sha256 = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('')
+      const response = await api('verify-pdf/' + bill._id, { sha256 })
+      setVerified(response.valid)
+      if (response.valid) setFingerprint(response.fingerprint)
+      setResult(
+        response.valid
+          ? 'Exact match. BitMasters signed this copy on ' + date(response.signedAt) + ' IST.'
+          : 'This file does not match the signed original for ' +
+              bill.number +
+              '. Check the document number or download a fresh copy.',
+      )
+    } catch (e) {
+      setResult(e instanceof ApiError ? e.message : 'Verification unavailable. Try again over HTTPS.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <details className="pdf-check">
+      <summary>
+        <ShieldCheck size={17} /> Verify a PDF
+      </summary>
+      <p>Choose your copy of {bill.number}. Only its SHA-256 hash leaves your device.</p>
+      <input
+        type="file"
+        accept=".pdf,application/pdf"
+        aria-label={'Check a copy of ' + bill.number}
+        disabled={busy}
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          if (file) void check(file)
+          else {
+            setResult('')
+            setFingerprint('')
+          }
+        }}
+      />
+      <div role="status" data-match={verified}>
+        {result}
+      </div>
+      {fingerprint && (
+        <small>
+          Signing certificate · SHA-256 <code>{fingerprint}</code>
+        </small>
+      )}
+    </details>
   )
 }
 export default function Workspace({ admin }: { admin: boolean }) {
@@ -534,6 +599,7 @@ export default function Workspace({ admin }: { admin: boolean }) {
           <button onClick={() => run('share', { id: r._id })}>Share with client</button>
         )}
       </div>
+      <PdfCheck bill={r} />
     </article>
   )
   function detail(project: RecordData) {

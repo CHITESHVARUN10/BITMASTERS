@@ -1235,3 +1235,39 @@ summary {
     display: none;
   }
 }
+
+.pdf-check {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font-size: 14px;
+}
+.pdf-check summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 650;
+}
+.pdf-check summary::-webkit-details-marker {
+  display: none;
+}
+.pdf-check input {
+  max-width: 100%;
+  width: fit-content;
+  font-size: 14px;
+}
+.pdf-check [role='status']:not(:empty) {
+  margin-block: 12px;
+  font-weight: 650;
+  border-left: 3px solid #eb7638;
+  padding-inline: 10px;
+}
+.pdf-check [data-match='true']:not(:empty) {
+  border-color: #14ad83;
+}
+.pdf-check code {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 5px;
+}

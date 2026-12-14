@@ -1,9 +1,11 @@
+import { developmentIdentity } from './signing-key.mjs'
 import env from '@next/env'
 import { mkdirSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { resolve } from 'node:path'
 import { MongoMemoryServer } from 'mongodb-memory-server-core'
 env.loadEnvConfig(process.cwd(), true)
+process.env.PDF_SIGNING_IDENTITY ||= await developmentIdentity()
 let db
 if (!process.env.MONGODB_URI) {
   const dbPath = resolve('.local/mongo')

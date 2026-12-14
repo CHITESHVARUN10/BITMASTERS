@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
-import { MongoServerError, ObjectId } from 'mongodb'
+import { MongoServerError, ObjectId, type WithId, type Document } from 'mongodb'
 import { ZodError } from 'zod'
 import { db, withDatabase } from '@/lib/db'
 import { current, derive, hash, signIn, token, verify } from '@/lib/auth'
 import * as s from '@/lib/schema'
-import { pdf } from '@/lib/pdf'
+import { issuePdf } from '@/lib/pdf'
+import { original, SigningUnavailable, verifySignature } from '@/lib/signature'
 import { send, sync, mailReady, inboxReady } from '@/lib/mail'
 import { isPrivateEntry } from '@/lib/projects'
 import { defaults } from '@/lib/content'
@@ -156,12 +157,29 @@ async function handle(req: NextRequest) {
     })
   }
   if (!user) return fail('Sign in first.', 401)
+  // Older records predate signing. Archive the first signed copy exactly once, even
+  // when a client and a founder request the same original concurrently.
+  async function documentBytes(b: WithId<Document>) {
+    if (b.signature || b.issuedPdf) return original(b)
+    const issued = await issuePdf(b)
+    const saved = await store.updateOne(
+      { _id: b._id, kind: 'bill', signature: { $exists: false }, issuedPdf: { $exists: false } },
+      { $set: issued },
+    )
+    if (saved.modifiedCount) return issued.issuedPdf
+    const winner = await store.findOne({ _id: b._id, kind: 'bill' })
+    if (!winner) throw Error('Bill missing')
+    return original(winner)
+  }
   const author = user.name
   const projectFor = (id: string) =>
     store.findOne({ _id: oid(id), kind: 'project', ...(!admin ? { client: user.login } : {}) })
   if (!post && action === 'state') {
     if (admin) {
-      const records = await store.find({}).sort({ created: -1 }).toArray()
+      const records = await store
+        .find({}, { projection: { issuedPdf: 0 } })
+        .sort({ created: -1 })
+        .toArray()
       const config = await d.collection('sites').findOne({ current: true })
       const founders = await users.distinct('name', { role: 'founder' })
       const versions = await d.collection('history').find().sort({ _id: -1 }).limit(10).toArray()
@@ -190,19 +208,30 @@ async function handle(req: NextRequest) {
       .find({ kind: 'project', client: user.login }, { projection: { responsibilities: 0 } })
       .toArray()
     const records = await store
-      .find({
-        project: { $in: projects.map((x) => String(x._id)) },
-        kind: { $in: ['entry', 'bill'] },
-        shared: true,
-      })
+      .find(
+        {
+          project: { $in: projects.map((x) => String(x._id)) },
+          kind: { $in: ['entry', 'bill'] },
+          shared: true,
+        },
+        { projection: { issuedPdf: 0 } },
+      )
       .sort({ created: -1 })
       .toArray()
     return json({ user, records: [...projects, ...records] })
   }
-  if (!post && action === 'pdf') {
+  if ((!post && action === 'pdf') || (post && action === 'verify-pdf')) {
     const b = await store.findOne({ _id: oid(key), kind: 'bill' })
     if (!b || (!admin && (!b.shared || !(await projectFor(b.project))))) return denied()
-    return new Response(new Uint8Array(await pdf(b)), {
+    if (post) {
+      if (!b.signature) return fail('No signed original yet. Download a new copy to issue one.', 409)
+      if (typeof body.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(body.sha256))
+        return fail('Invalid file digest.')
+      if (body.sha256 !== b.signature.sha256) return json({ valid: false })
+      const valid = await verifySignature(original(b), b.signature.fingerprint)
+      return json({ valid, signedAt: b.signature.signedAt, fingerprint: b.signature.fingerprint })
+    }
+    return new Response(new Uint8Array(await documentBytes(b)), {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': 'attachment; filename="' + b.number + '.pdf"',
@@ -397,7 +426,7 @@ async function handle(req: NextRequest) {
         { upsert: true, returnDocument: 'after' },
       )
     const number = 'BM-' + created.slice(0, 4) + '-' + String(counter!.value).padStart(4, '0')
-    return insert('bill', {
+    const bill = {
       ...v,
       subtotal,
       total,
@@ -406,7 +435,9 @@ async function handle(req: NextRequest) {
       name: p.name,
       client: p.client,
       shared: false,
-    })
+      created,
+    }
+    return insert('bill', { ...bill, ...(await issuePdf(bill)) })
   }
   if (action === 'payment') {
     const v = s.payment.parse(body)
@@ -447,7 +478,7 @@ async function handle(req: NextRequest) {
     if (v.attachment) {
       const b = await store.findOne({ _id: oid(v.attachment), kind: 'bill', client: v.email })
       if (!b) return denied()
-      attached.push({ filename: b.number + '.pdf', content: await pdf(b) })
+      attached.push({ filename: b.number + '.pdf', content: await documentBytes(b) })
     }
     const messageId = await send(v.email, v.subject, v.body, v.reply, attached)
     return insert('mail', { ...v, messageId, status: 'Sent' })
@@ -458,6 +489,11 @@ async function api(req: NextRequest) {
   try {
     return await withDatabase(() => handle(req))
   } catch (e) {
+    if (e instanceof SigningUnavailable)
+      return fail(
+        'PDF signing is unavailable. Ask a founder to check the server signing certificate.',
+        503,
+      )
     if (e instanceof ZodError)
       return fail('Check the ' + e.issues[0].path.join(' ') + ' field. ' + e.issues[0].message)
     if (e instanceof SyntaxError) return fail('Invalid request.')
