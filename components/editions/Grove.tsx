@@ -236,7 +236,7 @@ export default function Grove({ site, work, partners, quotes, inquire, review, c
             )}
             {name === 'Contact' && (
               <>
-                <h2>{site.available ? 'Open for projects' : 'Booking ahead'}</h2>
+                <h2>Get in touch</h2>
                 <div className="plant-list">
                   <button className="pixel peach" onClick={() => inquire()}>
                     Start a project

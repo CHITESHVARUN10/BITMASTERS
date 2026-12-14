@@ -1044,18 +1044,3 @@
     padding-inline: 16px;
   }
 }
-@media (max-width: 760px) {
-  .Contour .binding > div {
-    gap: 2vw;
-  }
-}
-@media (max-width: 430px) {
-  .Contour .binding {
-    flex-wrap: wrap;
-  }
-  .Contour .binding > div {
-    order: 3;
-    flex-basis: 100%;
-    gap: 10px;
-  }
-}

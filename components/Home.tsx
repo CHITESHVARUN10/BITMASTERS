@@ -334,10 +334,6 @@ export default function Home({
                 <>
                   <div className="stage wrap">
                     <div className="lead">
-                      <div className="available">
-                        <b />
-                        {site.available ? 'Available for new projects' : 'Booking future projects'}
-                      </div>
                       <h1 onDoubleClick={() => flip(!reveal)}>
                         {site.headline}
                         <span>.</span>

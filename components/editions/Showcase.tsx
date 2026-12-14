@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ArrowDown, ArrowUpRight, ArrowUp } from 'lucide-react'
+import EditionNav from './EditionNav'
 import { Mark } from '../Mark'
 import Portfolio from '../Portfolio'
 import { StudioDetails, studioStory, useMotion, type EditionProps } from './shared'
@@ -16,6 +17,15 @@ export type Scene = (
 }
 
 type Props = EditionProps & { artwork: ReactNode; scene: Scene }
+
+// On phones the free space moves below the outgoing copy, then rises
+// with the next heading. Ease to rest at each end, including reverse scroll.
+export function portraitDrift(position: number) {
+  const fraction = position % 1
+  const peak = 0.33
+  const t = fraction < peak ? fraction / peak : (1 - fraction) / (1 - peak)
+  return 0.55 * t * t * (3 - 2 * t)
+}
 
 // Measure real chapter centres so text can reflow, even with custom studio copy.
 // Position 0 is the cover. Positions 1–6 are the six services.
@@ -43,6 +53,7 @@ function useStory(scene: Scene, site: Site) {
       const position = motion ? raw : Math.round(raw)
       if (position === last) return
       last = position
+      art.style.setProperty('--drift', String(portraitDrift(position)))
       player.render(position)
     }
     function request() {
@@ -50,7 +61,7 @@ function useStory(scene: Scene, site: Site) {
     }
     function measure() {
       const top = root.getBoundingClientRect().top
-      const middle = (innerHeight + (art.offsetHeight < innerHeight * 0.8 ? art.offsetHeight : 0)) / 2
+      const middle = art.offsetHeight / 2
       centers = chapters.map((chapter, i) => {
         const rect = chapter.getBoundingClientRect()
         return i === 0 ? 0 : rect.top - top + rect.height / 2 - middle
@@ -60,6 +71,7 @@ function useStory(scene: Scene, site: Site) {
     }
     const resize = new ResizeObserver(measure)
     resize.observe(root)
+    resize.observe(art)
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', request, { passive: true })
     measure()
@@ -97,13 +109,13 @@ export default function Showcase({
             <Mark />
             BitMasters
           </a>
-          <nav aria-label="Main">
+          <EditionNav>
             <a href="#services">Services</a>
             <a href="#work">Work</a>
             <a href="#catalog">Catalog</a>
             <a href="#studio">Studio</a>
             <a href="#contact">Contact</a>
-          </nav>
+          </EditionNav>
           <a href="/portal">
             Client portal <ArrowUpRight size={17} />
           </a>
@@ -186,7 +198,6 @@ export default function Showcase({
         <div className="wrap">
           <div>
             <h2>Get in touch</h2>
-            <p>{site.available ? 'Available for new projects' : 'Booking future projects'}</p>
             <button className="story-cta" onClick={() => inquire()}>
               Start a project <ArrowUpRight />
             </button>

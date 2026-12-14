@@ -1,4 +1,4 @@
-import type { Scene } from './Showcase'
+import { portraitDrift, type Scene } from './Showcase'
 import { surfaces } from './particleField'
 import { random } from './shared'
 
@@ -49,7 +49,7 @@ export const harbourLights: Scene = (root, site, motion) => {
   const canvas = root.querySelector('canvas')!
   const ctx = canvas.getContext('2d')
   if (!ctx) return { render() {} }
-  const rows = innerWidth < 700 ? 30 : 45,
+  const rows = min(innerWidth, innerHeight) < 700 ? 30 : 45,
     count = rows * rows * 3
   const shape = surfaces(rows, true)
   const map = lightMap(['#3fcad8', '#78f5ef', '#edfff5', '#ffac58', site.accent, '#fff2c7'])
@@ -82,11 +82,11 @@ export const harbourLights: Scene = (root, site, motion) => {
     }
     ctx.setTransform(pixel, 0, 0, pixel, 0, 0)
     ctx.clearRect(0, 0, w, h)
-    const wide = w >= 600 && h <= 550
+    const wide = w >= 560 && h <= 550
     const stacked = w <= 840 && !wide
-    const span = stacked ? 0.065 : wide ? 0.29 : w <= 1050 ? 0.26 : 0.24
+    const span = stacked ? 0.048 : wide ? 0.29 : w <= 1050 ? 0.26 : 0.24
     const radius = stacked
-      ? min(w * 0.32, h * 0.15)
+      ? min(w * 0.374, h * 0.18)
       : wide
         ? min(w * 0.15, h * 0.27)
         : min(w * 0.182, h * 0.29)
@@ -100,7 +100,7 @@ export const harbourLights: Scene = (root, site, motion) => {
     const change = sin(phase * PI)
     const center = w * (0.5 + span * bank * cos(phase * PI))
     const crossing = stacked ? span + 0.34 * change ** 2 : span
-    const level = h * (stacked ? 0.19 + 0.39 * change : 0.415 + 0.085 * change)
+    const level = h * (stacked ? 0.22 + portraitDrift(p) : 0.415 + 0.085 * change)
     const turn = 0.36 + 0.22 * sin(p * 2.5) + 0.22 * max(0, 1 - abs(p - 2)) + dx
     const tilt = 0.13 + 0.4 * cos(p * 2) + dy
     const ca = cos(turn),
@@ -108,7 +108,7 @@ export const harbourLights: Scene = (root, site, motion) => {
       ct = cos(tilt),
       st = sin(tilt)
     const size = max(4.4, (radius / rows) * 1.68) * (1 - 0.27 * change)
-    const water = h * 0.755
+    const water = h * (stacked ? 0.88 : 0.755)
     // A broad cool shade behind the highlights allows the harbour to show through.
     const haze = ctx.createRadialGradient(center, level, 0, center, level, radius * 1.62)
     haze.addColorStop(0, '#002441b5')
@@ -147,8 +147,8 @@ export const harbourLights: Scene = (root, site, motion) => {
       const d = size * (0.77 + 0.31 * depth + 0.44 * power) * (flare ? 2.5 : 1)
       ctx.globalAlpha = min(1, 0.54 + 0.29 * depth + 0.31 * power)
       ctx.drawImage(map, band * 64, flare ? 64 : 0, 64, 64, px - d / 2, py - d / 2, d, d)
-      if (!stacked && i % 7 === 0) {
-        const line = water + (1 - up) * h * 0.101
+      if (i % (stacked ? 12 : 7) === 0) {
+        const line = water + (1 - up) * h * (stacked ? 0.052 : 0.101)
         const ripple = sin(line * 0.53 + p * 9)
         ctx.globalAlpha = (0.14 + power * 0.34) * reveal
         ctx.drawImage(

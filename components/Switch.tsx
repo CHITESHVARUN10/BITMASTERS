@@ -57,10 +57,6 @@ export default function Switch({
     <>
       <div className="switch-layout wrap">
         <div className="poster">
-          <div className="available">
-            <b />
-            {site.available ? 'Available for new projects' : 'Booking future projects'}
-          </div>
           <h1 className={site.headline.length > 21 ? 'long' : ''}>
             {site.headline}
             <span>.</span>

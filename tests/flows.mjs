@@ -230,6 +230,14 @@ try {
     const preview = await (await fetch(base + '/?theme=' + theme.toLowerCase())).text()
     assert.match(preview, new RegExp('class="public ' + theme + '"'))
     assert.match(preview, /class="portfolio"/)
+    assert.doesNotMatch(
+      preview,
+      /Available for new projects|Booking future projects|Open for commissions|Open for projects/,
+    )
+    if (['Contour', 'Flux', 'Relay', 'Monsoon'].includes(theme)) {
+      const menu = preview.match(/class="edition-toggle"[^>]*aria-controls="([^"]+)"/)
+      assert.ok(menu && preview.includes('<nav id="' + menu[1] + '" aria-label="Main"'), theme)
+    }
     assert.equal(preview.match(/id="catalog"/g)?.length, 1, theme)
     // The Catalog must be reachable from the opening navigation and independent of Work.
     const workId = theme === 'Contour' ? 'prints' : 'work'

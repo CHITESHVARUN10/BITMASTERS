@@ -7,13 +7,12 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  --window: 100svh;
+  --window: 100dvh;
 }
 .story-art {
   position: sticky;
   top: 0;
   height: var(--window);
-
   pointer-events: none;
   z-index: -1;
 }
@@ -71,7 +70,6 @@
   overflow-wrap: anywhere;
 }
 .story-page p,
-.showcase #contact .wrap > div > p,
 .showcase #studio .wrap > p {
   font-size: var(--body);
   max-width: 34ch;
@@ -156,6 +154,9 @@
   grid-template-columns: 1fr 1fr;
   gap: 5vw;
 }
+.showcase #contact h2 {
+  margin-bottom: 0.5em;
+}
 .showcase #contact button:not(.story-cta) {
   display: flex;
   margin-top: 1.25em;
@@ -186,25 +187,6 @@
 @media (max-width: 840px) {
   .story-bar {
     padding: 18px 6%;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .story-bar nav {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
-    gap: 4px;
-    font-size: clamp(12px, 3.4vw, 15px);
-  }
-  .story-bar .brand {
-    font-size: 22px;
-    gap: 6px;
-  }
-  .story-bar .brand svg {
-    width: 27px;
-  }
-  .story-bar > a:last-child {
-    font-size: 14px;
   }
   .story-page > div {
     max-width: none;
@@ -219,7 +201,8 @@
     font-size: clamp(38px, 10vw, 68px);
   }
   .story-page p {
-    margin: 1em 0 1.2em;
+    font-size: 16px;
+    margin-block: 0.85em;
   }
   .story-page {
     min-height: 75svh;
@@ -237,9 +220,7 @@
     padding: 0.8em 1.25em;
     gap: 1.45em;
   }
-  .story-sequence {
-    margin-bottom: 0.7em;
-  }
+
   .showcase #contact .wrap,
   .show-people {
     grid-template-columns: 1fr;
@@ -259,5 +240,98 @@
   }
   .show-people p {
     margin-block: 6px;
+  }
+}
+
+/* One continuous backdrop. The text has its own soft edge so it stays
+   legible even while the illustration passes underneath it. */
+@media (max-width: 840px) {
+  :is(.Flux, .Relay) .showcase .story-page {
+    min-height: 100svh;
+    padding: 47svh 6% 5svh;
+    scroll-margin-top: 0;
+    justify-content: center;
+  }
+  :is(.Flux, .Relay) .showcase .story-page > div {
+    position: relative;
+    width: min(100%, 530px);
+    max-width: none;
+    isolation: isolate;
+  }
+  :is(.Flux, .Relay) .showcase .story-page > div::before {
+    content: '';
+    position: absolute;
+    inset: -4svh -50vw;
+    background: linear-gradient(transparent, var(--paper) 12%, var(--paper) 88%, transparent);
+    z-index: -1;
+    pointer-events: none;
+  }
+  :is(.Flux, .Relay) .showcase .story-cover {
+    padding-bottom: 8svh;
+  }
+  :is(.Flux, .Relay) .showcase .story-scroll {
+    bottom: 1svh;
+    font-size: 14px;
+  }
+  .story-sequence {
+    margin-bottom: 0.25em;
+  }
+  .story-sequence a {
+    width: clamp(30px, 10vw, 46px);
+    flex-shrink: 1;
+  }
+}
+@media (max-width: 840px) and (max-height: 680px) {
+  .showcase .story-cover h1 {
+    font-size: clamp(39px, 7.8svh, 53px);
+  }
+  .showcase .story-page h2 {
+    font-size: clamp(30px, 8.9vw, 42px);
+  }
+  .showcase .story-page p {
+    font-size: 15px;
+  }
+  .story-scroll {
+    display: none;
+  }
+}
+@media (min-width: 560px) and (max-width: 1024px) and (max-height: 550px) {
+  .showcase .story .story-page {
+    padding: 12px 5%;
+    min-height: 100svh;
+    scroll-margin-top: 0;
+    justify-content: start;
+    align-items: center;
+  }
+  .showcase .story .story-cover {
+    padding-block: 64px 16px;
+  }
+  .showcase .story .story-page > div {
+    width: 47%;
+    max-width: none;
+  }
+  .showcase .story .story-page > div::before,
+  .showcase .story-scroll {
+    display: none;
+  }
+  .showcase .story .story-page h1,
+  .showcase .story .story-page h2 {
+    font-size: clamp(34px, min(6.3vw, 12svh), 60px);
+  }
+  .showcase .story .story-page h1.long {
+    font-size: clamp(30px, 4vw, 46px);
+  }
+  .showcase .story .story-page p {
+    font-size: clamp(14px, 1.8vw, 17px);
+    max-width: 40ch;
+    margin: 10px 0 14px;
+    line-height: 1.38;
+  }
+  .showcase .story-cta {
+    min-height: 44px;
+    padding: 9px 17px;
+  }
+  .story-sequence {
+    margin: 0 0 6px;
   }
 }

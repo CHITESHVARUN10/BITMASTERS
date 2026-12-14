@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState } from 'react'
 import { ArrowUpRight, ArrowDown, Shuffle } from 'lucide-react'
+import EditionNav from './EditionNav'
 import { Mark } from '../Mark'
 import ContourPrint from './ContourPrint'
 import Portfolio from '../Portfolio'
@@ -122,25 +123,24 @@ export default function Contour({
   return (
     <div className="folio" id="top">
       <div className="frontispiece">
-        <Ribbon print={print} follow={motion && site.cursor} />
+        <div className="print-window">
+          <Ribbon print={print} follow={motion && site.cursor} />
+        </div>
         <div className="binding">
           <a href="#top" aria-label="BitMasters cover">
             <Mark />
           </a>
-          <div>
+          <EditionNav>
             <a href="#folds">Services</a>
             <a href="#prints">Work</a>
             <a href="#catalog">Catalog</a>
             <a href="#signatures">People</a>
-          </div>
+          </EditionNav>
           <a href="/portal">
             Client portal <ArrowUpRight size={16} />
           </a>
         </div>
         <div className="ink-title">
-          <div className="typeset">
-            <i /> Independent software studio &nbsp; / &nbsp; India
-          </div>
           <h1>
             Bit<em>Masters</em>
           </h1>
@@ -229,9 +229,6 @@ export default function Contour({
       </div>
       <div className="endpaper" id="contact">
         <div>
-          <div className="typeset">
-            {site.available ? 'Open for commissions' : 'Booking future work'}
-          </div>
           <h2>
             Drop us <em>a line.</em>
           </h2>

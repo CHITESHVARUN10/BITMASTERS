@@ -7,7 +7,7 @@ type Point = [number, number, number]
 
 // Corresponding points on seven surfaces. Keeping the same point identities
 // makes the transition reversible at any scroll speed.
-function surface(shape: number, u: number, v: number, index: number, harbour: boolean): Point {
+function surface(shape: number, u: number, v: number, index: number, compact: boolean): Point {
   const a = u * tau,
     b = v * tau
   switch (shape) {
@@ -29,7 +29,7 @@ function surface(shape: number, u: number, v: number, index: number, harbour: bo
       const width = 0.425 + 0.035 * cos(b)
       if (index % 10 === 0) return [(u - 0.5) * 0.28, -0.73 + 0.026 * sin(b), 0.12]
       if (index % 10 === 1) return [(u - 0.5) * 0.42, 0.77 + 0.014 * sin(b), 0.12]
-      if (harbour) {
+      if (compact) {
         // Trace the rounded screen radially so the smaller field still has continuous edges.
         const r = (abs(cos(a)) ** 9 + abs(sin(a)) ** 9) ** (-1 / 9)
         const x = cos(a) * r,
@@ -83,14 +83,14 @@ function surface(shape: number, u: number, v: number, index: number, harbour: bo
   }
 }
 
-export function surfaces(rows: number, harbour: boolean) {
+export function surfaces(rows: number, compact: boolean) {
   const rand = random(817)
   const cols = rows * 3,
     count = cols * rows
   const shapes: Float32Array[] = []
   function pointsFor(shape: number) {
     if (shapes[shape]) return shapes[shape]
-    const noiseSource = harbour ? random(817 + shape) : rand
+    const noiseSource = compact ? random(817 + shape) : rand
     const points = new Float32Array(count * 3)
     for (let i = 0; i < count; i++) {
       let u = (i % cols) / cols,
@@ -100,8 +100,8 @@ export function surfaces(rows: number, harbour: boolean) {
         else v = Math.floor(v * 14) / 14
       }
       // Stagger adjacent rows to avoid visible gaps along the straight edges.
-      if (harbour && (shape === 2 || shape === 3)) u = (u + Math.floor(i / cols) * 0.618034) % 1
-      const xyz = surface(shape, u, v, i, harbour)
+      if (compact && (shape === 2 || shape === 3)) u = (u + Math.floor(i / cols) * 0.618034) % 1
+      const xyz = surface(shape, u, v, i, compact)
       const noise = i % 11 === 0 ? 0.1 : 0.006
       for (let k = 0; k < 3; k++) points[i * 3 + k] = xyz[k] + (noiseSource() - 0.5) * noise
     }
@@ -114,9 +114,10 @@ export const particles: Scene = (root, site, motion) => {
   const canvas = root.querySelector('canvas')!
   const ctx = canvas.getContext('2d')
   if (!ctx) return { render() {} }
-  const rows = innerWidth < 700 ? 48 : 86
+  const compact = Math.min(innerWidth, innerHeight) < 700
+  const rows = compact ? 48 : 86
   const count = rows * rows * 3
-  const pointsFor = surfaces(rows, false)
+  const pointsFor = surfaces(rows, compact)
   for (let shape = 0; shape <= 6; shape++) pointsFor(shape)
   const palette = ['#3958ca', '#387bd5', '#20bdce', '#68decd', site.accent, '#ecffe7']
   let x = 0,

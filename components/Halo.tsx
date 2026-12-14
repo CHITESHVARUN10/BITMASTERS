@@ -43,10 +43,6 @@ export default function Halo({ site, start }: { site: Site; start: () => void })
   return (
     <div className="halo-stage wrap">
       <div className="halo-copy">
-        <div className="available">
-          <b />
-          {site.available ? 'Available for new projects' : 'Booking future projects'}
-        </div>
         <h1 className={site.headline.length > 22 ? 'long' : ''}>
           {site.headline}
           <span>.</span>

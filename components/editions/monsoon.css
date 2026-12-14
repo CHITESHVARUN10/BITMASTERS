@@ -197,7 +197,7 @@
 }
 @media (min-aspect-ratio: 2/1) {
   .harbour-view {
-    top: 34%;
+    top: max(34%, calc(100% - 25vw));
     transform-origin: 64% 72%;
   }
 }
@@ -224,12 +224,6 @@
   }
   .Monsoon .story-bar > a:last-child {
     min-height: 38px;
-  }
-  .Monsoon .story-bar nav {
-    margin-top: 5px;
-    gap: 4px;
-    padding: 0 3vw;
-    border-radius: 13px;
   }
   .Monsoon .story-page {
     padding-inline: 5%;
@@ -272,7 +266,7 @@
   .harbour-launch {
     width: 32vw;
     left: calc(3% + 62% * var(--tide));
-    bottom: calc(1% + 6% * var(--tide));
+    bottom: calc(1% + 1% * var(--swell));
   }
   .sea-birds {
     width: 23vw;
@@ -310,14 +304,39 @@
 @media (max-width: 840px) {
   .Monsoon #services .story-page {
     min-height: 100svh;
-    padding-block: 35svh 11svh;
+    padding-block: 43svh 10svh;
     justify-content: center;
   }
   .Monsoon #services article:nth-child(odd) {
     justify-content: center;
   }
+  .Monsoon #services .story-page > div {
+    padding: clamp(14px, 2.5svh, 24px) 5%;
+  }
+  .Monsoon #services .story-sequence {
+    margin-bottom: 0.35em;
+  }
+  .Monsoon #services h2 {
+    font-size: clamp(32px, 10vw, 54px);
+  }
+  .Monsoon #services .story-page p {
+    margin-block: 0.75em;
+    max-width: none;
+  }
 }
-@media (max-height: 550px) and (min-width: 600px) {
+@media (max-height: 550px) and (min-width: 560px) {
+  .Monsoon .story-bar {
+    background: linear-gradient(#012338ab, transparent);
+  }
+  .Monsoon .story-cover > div {
+    padding: 14px 18px;
+    margin: 0;
+  }
+  .harbour-launch {
+    width: 16vw;
+    left: calc(55% + 23% * var(--tide));
+    bottom: 1%;
+  }
   .Monsoon #services .story-page {
     padding: 12px 5%;
     min-height: 100svh;
@@ -331,8 +350,8 @@
     width: min(54vw, 580px);
     max-width: none;
   }
-  .Monsoon .story-page h2 {
-    font-size: 36px;
+  .Monsoon #services .story-page h2 {
+    font-size: clamp(30px, 4.1vw, 40px);
   }
   .Monsoon .story-sequence {
     margin: 0 0 5px;

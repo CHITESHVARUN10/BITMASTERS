@@ -285,9 +285,6 @@ export default function Odyssey({
             )}
             {ending && (
               <div className="film-copy">
-                <div className="cue">
-                  {site.available ? 'Available for new projects' : 'Booking future projects'}
-                </div>
                 <h2>What’s your story?</h2>
                 <p>Tell us about the product you want to make.</p>
                 <div className="film-actions">

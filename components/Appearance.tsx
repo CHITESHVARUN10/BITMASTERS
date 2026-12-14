@@ -270,7 +270,7 @@ export function Appearance({ site, revision, publishedBy, versions, busy, run }:
               </button>
             </div>
             <div className="studio-switches">
-              {(['motion', 'cursor', 'available'] as const).map((k) => (
+              {(['motion', 'cursor'] as const).map((k) => (
                 <label className="check" key={k}>
                   <input
                     type="checkbox"
@@ -282,7 +282,6 @@ export function Appearance({ site, revision, publishedBy, versions, busy, run }:
                     {
                       motion: 'Motion effects',
                       cursor: 'Interactive cursor',
-                      available: 'Available for projects',
                     }[k]
                   }
                 </label>
