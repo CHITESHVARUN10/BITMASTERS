@@ -168,7 +168,7 @@ export const harbourLights: Scene = (root, site, motion) => {
   }
   function tick(now: number) {
     frame = 0
-    const follow = 1 - Math.exp(-min(55, now - last) / 57)
+    const follow = 1 - Math.exp(-min(80, max(1, now - last)) / 57)
     last = now
     current += (goal - current) * follow
     dx += (tx - dx) * follow
@@ -196,8 +196,11 @@ export const harbourLights: Scene = (root, site, motion) => {
   if (motion && site.cursor) window.addEventListener('pointermove', pointer)
   return {
     render(p) {
+      // Only jump when the actual scroll target skips a large distance.
+      // Accumulated easing lag during a fast continuous scroll must not snap.
+      const jump = abs(p - goal) > 0.6
       goal = p
-      if (!motion || abs(current - goal) > 0.48 || p === current || p < 0.23) {
+      if (!motion || jump || p === current || p < 0.23) {
         current = goal
         paint()
       } else schedule()
