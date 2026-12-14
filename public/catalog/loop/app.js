@@ -1,4 +1,10 @@
 // Loop: a printed continuous tape wrapped around a spatial figure eight.
+const stock = [
+  ['Parcel slim', 24, 75, 'Small boxes and mailers'],
+  ['Studio standard', 48, 125, 'Everyday shipping cartons'],
+  ['Warehouse wide', 72, 165, 'Large corrugated boxes'],
+]
+let roll = 1
 let tape
 function makeTape() {
   tape = document.createElement('canvas')
@@ -113,11 +119,20 @@ function refresh() {
   const value = $('#print').value.trim().toUpperCase() || 'STAMP LOOP'
   $('.proof').textContent = (' + ' + value + ' ').repeat(18)
   $('.proof').style.color = $('#ink').value
+  all('.rolls i').forEach((b) => {
+    b.textContent = (value + ' + ').repeat(9)
+    b.style.color = $('#ink').value
+  })
   redraw()
 }
 function quote() {
   const qty = Number($('#qty').value),
-    price = qty >= 50 ? 95 : qty >= 20 ? 110 : 125
+    price = stock[roll][2] - (qty >= 50 ? 30 : qty >= 20 ? 15 : 0)
+  $('.spec').textContent =
+    stock[roll][0] +
+    ' · ' +
+    stock[roll][1] +
+    ' mm × 50 m. Save ₹15 per roll from 20 rolls or ₹30 from 50.'
   $('.count').textContent = qty
   $('.total').textContent = formatINR(price) + ' × ' + qty + ' rolls = ' + formatINR(price * qty)
 }
@@ -131,9 +146,61 @@ $('.save').onclick = () =>
   saveDemo('Stamp-Loop', [
     'Stamp Loop · Sample quote',
     ($('#print').value.trim() || 'Stamp Loop').toUpperCase(),
-    $('#ink').selectedOptions[0].textContent + ' ink on black · 48 mm × 50 m',
+    $('#ink').selectedOptions[0].textContent + ' ink on black · ' + stock[roll][1] + ' mm × 50 m',
     $('.total').textContent,
   ])
-refresh()
 quote()
 document.fonts.ready.then(refresh)
+
+// The width affects the stock price. Round the run up to the next pack of five.
+stock.forEach(([name, width, price, usage], i) => {
+  const b = document.createElement('button')
+  b.innerHTML = `<i style="--band:${width / 48}em" aria-hidden="true"></i><strong>${name}</strong>${width} mm · ₹${price} / roll<small>${usage}</small>`
+  b.setAttribute('aria-pressed', roll === i)
+  b.onclick = () => {
+    roll = i
+    all('.rolls button').forEach((button, j) => button.setAttribute('aria-pressed', j === i))
+    quote()
+  }
+  $('.rolls').append(b)
+})
+function estimate() {
+  const boxes = $('#boxes'),
+    length = $('#length')
+  const valid = [boxes, length].every((input) => input.value && input.checkValidity())
+  const units = Math.ceil((+boxes.value * +length.value) / 25000) * 5
+  $('.apply').disabled = !valid || units > 100
+  $('.estimate').textContent = !valid
+    ? 'Enter 1–5,000 boxes and 10–500 cm per box.'
+    : units +
+      ' rolls in packs of five · ' +
+      units * 50 +
+      ' m of tape.' +
+      (units > 100 ? ' This run exceeds the 100-roll demo limit.' : '')
+  return units
+}
+$('#boxes').oninput = $('#length').oninput = estimate
+$('.apply').onclick = () => {
+  $('#qty').value = estimate()
+  quote()
+  $('#quote').scrollIntoView()
+}
+$('.png').onclick = () => {
+  const proof = document.createElement('canvas')
+  proof.width = 2048
+  proof.height = stock[roll][1] * 4
+  const ctx = proof.getContext('2d')
+  ctx.fillStyle = '#181619'
+  ctx.fillRect(0, 0, proof.width, proof.height)
+  const scale = Math.min(1, proof.height / tape.height)
+  ctx.fillStyle = ctx.createPattern(tape, 'repeat-x')
+  ctx.translate(0, (proof.height - tape.height * scale) / 2)
+  ctx.scale(scale, scale)
+  ctx.fillRect(0, 0, proof.width / scale, tape.height)
+  const link = document.createElement('a')
+  link.href = proof.toDataURL()
+  link.download = 'Stamp-Loop-' + stock[roll][1] + 'mm.png'
+  link.click()
+}
+refresh()
+estimate()

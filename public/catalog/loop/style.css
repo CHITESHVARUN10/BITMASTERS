@@ -149,3 +149,79 @@ small {
     font-size: 16cqw;
   }
 }
+.stock {
+  padding: 6cqw;
+  background: #181619;
+  color: #fff5dc;
+}
+.stock h2 {
+  font-size: clamp(44px, 7vw, 140px);
+}
+.rolls,
+.run {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1em;
+  margin: 2em 0;
+}
+.rolls button {
+  min-width: 0;
+  text-align: left;
+  background: #fff5dc;
+  overflow: hidden;
+  padding: 1.2em;
+  line-height: 1.36;
+}
+.rolls button[aria-pressed='true'] {
+  background: #deff69;
+  box-shadow:
+    0 0 0 3px #181619,
+    0 0 0 5px #deff69;
+}
+.rolls strong {
+  display: block;
+  font-size: 1.25em;
+}
+.rolls i {
+  display: block;
+  overflow: hidden;
+  font:
+    800 clamp(22px, 2.8vw, 58px)/1 Poster,
+    sans-serif;
+  background: #181619;
+  padding-block: calc(var(--band) * 0.6);
+  white-space: nowrap;
+  transform: rotate(-7deg);
+  margin: 0.4em -2em 1em;
+}
+.rolls small {
+  font-weight: 500;
+}
+.run {
+  align-items: end;
+  gap: 2em;
+}
+.apply:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.stock .estimate {
+  max-width: 100%;
+  margin: 0;
+}
+.png,
+.save {
+  margin: 0 0.35em 0.5em 0;
+}
+@media (max-width: 650px) {
+  .rolls {
+    grid-template-columns: 1fr;
+  }
+  .run {
+    grid-template-columns: 1fr 1fr;
+    gap: 1em;
+  }
+  .run button {
+    grid-column: 1/-1;
+  }
+}

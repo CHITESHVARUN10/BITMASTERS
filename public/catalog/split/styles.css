@@ -180,3 +180,9 @@ footer button{margin-left:auto}
 }
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.race{transform:none!important}h1 span:last-child{transform:none!important}}
+
+.pace-sheet{margin-block:1.4em;padding:1.4em 0;border-block:1px solid #939cb2}
+.pace-sheet h3{font-size:1.6em;letter-spacing:-.04em;margin-bottom:.8em}
+.pace-sheet select,.pace-sheet input{display:block;font:inherit;color:#fff;width:100%;padding:.75em .8em;border:1px solid #778195;background:#090a0c;margin:.5em 0 1em;border-radius:4px}
+.split-board>div{display:flex;justify-content:space-between;gap:.25em;font-variant-numeric:tabular-nums;padding:.8em .4em;background:linear-gradient(to right,#285469 var(--distance),#17232d var(--distance));margin-bottom:3px}
+.bib .finish,.comparison{color:var(--ice);font-weight:700}

@@ -187,3 +187,6 @@ footer button{margin-left:auto}
 @media(max-width:420px){.demo-text{display:none}.demo-link{margin-left:auto}}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.paint{transform:none!important}}
+.site{--shop-paper:var(--cream);--shop-back:#ffda8e;--shop-title:600 clamp(22px,2.45vw,45px)/1.1 Fraunces,serif;--shop-cta:var(--ink);--shop-edge:24px}
+.shop-collection{border-bottom:2px solid var(--ink)}
+.shop-shelf span{color:var(--red);font-weight:600}

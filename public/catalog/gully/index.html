@@ -8,6 +8,7 @@
 <meta name="description" content="A neighbourhood marketplace demo: order a cake from the bakehouse, book a cycle repair or reserve a plant. Nothing is sold or sent.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../assets/collection.css">
 </head>
 <body>
 <!--
@@ -28,7 +29,7 @@
     </b>
     <button type="button" data-go="street">The lane</button>
     <button type="button" data-go="lane">Shop hours</button>
-    <button type="button" class="solid" data-go="counter">Start an order</button>
+    <button type="button" class="solid" data-go="collection">Shop the lane</button>
   </header>
 
   <div class="awning">
@@ -50,7 +51,9 @@
     </div>
   </div>
 
-  <section id="counter" aria-labelledby="counter-title">
+  <div class="shop-collection" id="collection"><h2>Fresh on the lane</h2><div class="shop-shelf"></div></div>
+ <dialog class="shop-product" aria-labelledby="product-title"></dialog>
+ <section id="counter" aria-labelledby="counter-title">
     <div class="shops" role="group" aria-label="Choose a shop">
       <button type="button">Bakehouse</button>
       <button type="button">Cycle works</button>
@@ -158,6 +161,7 @@
   </footer>
 </main>
 
-<script src="app.js"></script>
+<script src="../assets/collection.js" defer></script>
+<script defer src="app.js"></script>
 </body>
 </html>

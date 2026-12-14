@@ -109,7 +109,11 @@
         <div class="barcode" aria-hidden="true"></div>
         <p class="pass-line"></p>
         <p class="pass-meet">Meet at the Bandra Fort entrance by 6:45 pm. Look for the leader holding your pace flag.</p>
-        <button type="button" class="ghost ics">Download calendar file</button>
+        <div class="pace-sheet"><h3>My split sheet</h3><label>How to pace the loop<select id="strategy"><option value="0">Even splits</option><option value="1">Quicker finish</option><option value="-1">Quicker start</option></select></label>
+<div class="split-board"></div><p class="finish"></p>
+<label>Actual finish in minutes<input type="number" id="actual" min="1" max="180" step=".1" placeholder="Log your time"></label>
+<p class="comparison" aria-live="polite"></p></div>
+<button type="button" class="ghost ics">Download calendar file</button>
         <small>Sample pass only. No registration was made.</small>
       </div>
     </div>

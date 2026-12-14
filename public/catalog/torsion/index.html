@@ -52,6 +52,18 @@
           These sounds are made in your browser. Change chords while a sound is playing or save the
           settings for later.
         </p>
+        <div class="sequencer">
+          <h3>Build a four-bar loop.</h3>
+          <p>Choose a chord for each bar. Each bar lasts four beats.</p>
+          <div class="steps"></div>
+          <label
+            >Tempo · <span id="bpm">96</span> bpm
+            <input id="tempo" type="range" min="50" max="180" value="96"
+          /></label>
+          <button class="start-loop" aria-pressed="false">Play loop</button
+          ><button class="render-loop">Download WAV ↓</button>
+          <div role="status" class="audio-status"></div>
+        </div>
         <button class="preset">Save patch ↓</button>
       </section>
     </main>

@@ -8,13 +8,15 @@
     <link rel="stylesheet" href="../assets/base.css" />
     <link rel="stylesheet" href="style.css" />
     <script src="../assets/demo.js" defer></script>
-    <script src="app.js" defer></script>
+    <script src="../assets/collection.js" defer></script>
+    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="../assets/collection.css" />
   </head>
   <body>
     <main>
       <header>
         <a class="back" href="/#catalog">← Catalog <small>Demo</small></a
-        ><b>Sona Atelier</b><a href="#visit">Private viewing ↘</a>
+        ><b>Sona Atelier</b><a href="#collection">Collection ↘</a>
       </header>
       <section class="piece">
         <div
@@ -37,6 +39,7 @@
           </p>
           <div class="price">₹86,000 <small>per pair</small></div>
           <a class="cta" href="#visit">Book a private viewing</a>
+          <a href="#collection" class="browse">Explore matching pieces</a>
           <details>
             <summary>Materials &amp; dimensions</summary>
             18k yellow gold, emerald, diamond and pearl. Each earring measures 42 mm from stud to fringe.
@@ -51,12 +54,21 @@
         <span>Inspect the craft</span><button>Emerald</button><button>Filigree</button
         ><button>Pearls</button><button>Hide lens</button>
       </div>
+      <div class="shop-collection" id="collection">
+        <h2>The emerald edit</h2>
+        <div class="shop-shelf"></div>
+      </div>
+      <dialog class="shop-product" aria-labelledby="product-title"></dialog>
       <section id="visit">
         <div>
           <h2>See it in<br />the light.</h2>
-          <p>Try on the pair at our Mumbai salon. Choose a day and a time to prepare a viewing card.</p>
+          <p>
+            Try on your selection at our Mumbai salon. Choose a day and a time to prepare a viewing card.
+          </p>
         </div>
         <form>
+          <fieldset class="shortlist"><legend>Your viewing tray</legend></fieldset>
+          <p class="selection"></p>
           <label>Date <input type="date" required /></label>
           <fieldset>
             <legend>Time in Mumbai</legend>

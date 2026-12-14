@@ -321,3 +321,35 @@ input[type='radio'] {
     margin-top: 2em;
   }
 }
+main {
+  --shop-paper: #071f1b;
+  --shop-back: radial-gradient(ellipse at 38% 42%, #165447, #062820 70%);
+  --shop-title: 420 clamp(22px, 2.45vw, 50px)/1.1 Play, serif;
+  --shop-cta: var(--gold);
+}
+.shop-collection {
+  border-top: 1px solid #f7dfad42;
+}
+.shop-shelf span,
+.browse {
+  color: var(--gold);
+}
+.copy .browse {
+  display: block;
+  color: #68431d;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-bottom: 1.5em;
+}
+.shortlist {
+  display: grid;
+  gap: 0.65em;
+  margin-bottom: 0;
+}
+.shortlist input {
+  accent-color: var(--gold);
+}
+#visit .selection {
+  margin: 0.8em 0 1.5em;
+  color: var(--gold);
+}

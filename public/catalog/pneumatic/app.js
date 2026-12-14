@@ -181,21 +181,26 @@ function update(e) {
     (express ? 'Express · 1–2 business days' : 'Standard · 3–5 business days') +
     (packing ? ' · Packing included' : '')
   $('.total b').textContent = formatINR(sum)
+  shipment(0)
 }
 $('.swap').onclick = () => {
   ;[from.value, to.value] = [to.value, from.value]
   update()
 }
-all('select,input').forEach((el) => (el.onchange = update))
+all('.sky select,.sky input').forEach((el) => (el.onchange = update))
 all('.dispatch').forEach((b, i) => (b.onclick = () => $(i ? '#record' : '#proof').scrollIntoView()))
 $('.save').onclick = () =>
   saveDemo('ParcelPop', [
     'ParcelPop · Sample waybill',
+    $('.waybill').textContent,
+    $('#window').value + ' IST',
+    $('.arrival').textContent,
     $('.route').textContent,
     $('.plan').textContent,
     'Estimate ' + $('.total b').textContent,
     'Demo only. No shipment booked.',
   ])
+let step = 0
 update()
 new ResizeObserver(route).observe(sky)
 let frame
@@ -212,3 +217,73 @@ addEventListener(
 )
 less.addEventListener('change', track)
 route()
+
+// A local waybill advances one scan at a time. Editing the quote restarts the journey.
+function shipment(n) {
+  const express = $('[name=speed]:checked').value === '1'
+  const delivery = express ? 2 : 4
+  const origin = cities[from.value],
+    dest = cities[to.value]
+  const events = [
+    'Label ready in ' + origin,
+    'Picked up in ' + origin,
+    'Departed ' + origin + ' hub',
+    'Out for delivery in ' + dest,
+    'Delivered in ' + dest,
+  ]
+  const days = [0, 1, 1, 1 + delivery, 1 + delivery]
+  function dateAfter(days) {
+    const date = new Date(Date.now() + 19800000)
+    while (days > 0) {
+      date.setUTCDate(date.getUTCDate() + 1)
+      if (![0, 6].includes(date.getUTCDay())) days--
+    }
+    return date.toLocaleDateString('en-IN', {
+      timeZone: 'UTC',
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    })
+  }
+  step = n
+  $('.waybill').textContent =
+    'PP–' +
+    [
+      from.value,
+      to.value,
+      $('#weight').value,
+      Number(express),
+      Number($('#pack').checked),
+      $('#window').selectedIndex,
+    ].join('')
+  $('.arrival').textContent =
+    'Sample delivery by ' + dateAfter(1 + delivery) + ' · ' + $('.total b').textContent
+  $('.scan').textContent = [
+    'Simulate pickup',
+    'Scan at origin hub',
+    'Start last mile',
+    'Mark delivered',
+    'Restart tracking',
+  ][step]
+  $('#tracking ol').replaceChildren(
+    ...events.map((label, i) => {
+      const li = document.createElement('li')
+      li.textContent = label
+      li.dataset.scanned = i <= step
+      if (i <= step)
+        li.append(
+          Object.assign(document.createElement('small'), {
+            textContent: dateAfter(days[i]) + (i === 1 ? ' · ' + $('#window').value : ''),
+          }),
+        )
+      if (i === step) li.setAttribute('aria-current', 'step')
+      return li
+    }),
+  )
+  $('.event').textContent =
+    step === 4
+      ? 'Delivery complete in this simulation.'
+      : 'Demo scans only. No pickup has been requested.'
+}
+$('.scan').onclick = () => shipment((step + 1) % 5)
+$('#window').onchange = () => shipment(0)

@@ -378,3 +378,93 @@ main .total {
     font-size: 10cqw;
   }
 }
+.follow {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+#tracking {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 6vw;
+  padding: 8vw;
+}
+#tracking h2 {
+  font-size: clamp(44px, 6vw, 130px);
+}
+#tracking select {
+  display: block;
+  margin: 0.6em 0;
+  padding: 0.65em;
+  border-radius: 7px;
+  background: var(--white);
+}
+.scan {
+  background: var(--navy);
+  color: white;
+  padding: 1em 1.3em;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.scan-card {
+  background: var(--white);
+  padding: 8%;
+  border-radius: 10px;
+  box-shadow: 0 1em 3em #14386625;
+}
+.waybill {
+  display: block;
+  border-bottom: 2px dashed #18356852;
+  padding-bottom: 1em;
+  letter-spacing: 0.12em;
+}
+.scan-card ol {
+  list-style: none;
+  padding: 0 0 0 10px;
+  margin: 2em 0;
+}
+.scan-card li {
+  border-left: 2px solid #cad0dc;
+  padding: 0 0 1.35em 1.4em;
+  position: relative;
+  color: #657087;
+}
+.scan-card li:last-child {
+  padding-bottom: 0;
+  border: 0;
+}
+.scan-card li:before {
+  content: '';
+  position: absolute;
+  left: -0.48em;
+  top: 0.27em;
+  width: 0.84em;
+  height: 0.84em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.scan-card li[data-scanned='true'] {
+  border-color: var(--orange);
+  color: var(--navy);
+  font-weight: 750;
+}
+.scan-card li[aria-current]:before {
+  color: var(--orange);
+  box-shadow: 0 0 0 5px #ffc1ac;
+}
+.scan-card small {
+  display: block;
+  font-weight: 450;
+}
+#tracking .event {
+  font-size: 0.87em;
+  margin: 0;
+}
+@media (max-width: 720px) {
+  #tracking {
+    grid-template-columns: 1fr;
+    gap: 2em;
+    padding: 12vw 6vw;
+  }
+}

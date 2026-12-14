@@ -10,33 +10,69 @@ type Group = (typeof groups)[number]
 
 // These are sample businesses. Keep them separate from the projects a founder publishes.
 const demos = [
-  ['loupe', 'Sona Atelier', 'Fine jewellery', 'Storefronts', 'Inspect a setting and plan a viewing.'],
-  ['pneumatic', 'ParcelPop', 'Courier', 'Services', 'Compare delivery rates and make a waybill.'],
+  [
+    'loupe',
+    'Sona Atelier',
+    'Fine jewellery',
+    'Storefronts',
+    'Inspect a setting and shortlist pieces for a viewing.',
+  ],
+  [
+    'pneumatic',
+    'ParcelPop',
+    'Courier',
+    'Services',
+    'Price a shipment and track it from pickup to delivery.',
+  ],
   [
     'cutaway',
     'Form & Field',
     'Architecture',
     'Interactive tools',
-    'Explore a building and plan a space.',
+    'Divide a floor plan into rooms and compare two briefs.',
   ],
-  ['split', 'Night Shift', 'Running club', 'Services', 'Choose a pace and preview a run pass.'],
-  ['bloom', 'Petal House', 'Florist', 'Storefronts', 'Compose a bouquet and write a gift card.'],
+  [
+    'split',
+    'Night Shift',
+    'Running club',
+    'Services',
+    'Find your crew and plan each kilometre of a 5K.',
+  ],
+  [
+    'bloom',
+    'Petal House',
+    'Florist',
+    'Storefronts',
+    'Choose flowers, personalise bouquets and build a gift bag.',
+  ],
   [
     'loop',
     'Stamp Loop',
     'Custom printing',
     'Interactive tools',
-    'Print your own words on a moving roll of tape.',
+    'Design a tape roll, estimate quantities and export a proof.',
   ],
   [
     'gully',
     'Gully Market',
     'Local marketplace',
     'Storefronts',
-    'Build an order for a neighbourhood shop.',
+    'Shop the lane and track a custom order.',
   ],
-  ['torsion', 'Prism Audio', 'Sound design', 'Interactive tools', 'Play a chord and adjust its sound.'],
-  ['open-file', 'Paper Trail', 'Travel planning', 'Services', 'Plan a trip around your interests.'],
+  [
+    'torsion',
+    'Prism Audio',
+    'Sound design',
+    'Interactive tools',
+    'Arrange four bars and download your loop as a WAV.',
+  ],
+  [
+    'open-file',
+    'Paper Trail',
+    'Travel planning',
+    'Services',
+    'Reorder travel days, add stops and price a group trip.',
+  ],
 ] as const
 
 // Lead with a demo that suits each edition. Keep the same order within each collection.

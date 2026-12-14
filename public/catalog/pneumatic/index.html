@@ -85,10 +85,31 @@
             <div class="total">Estimate <b></b></div>
           </div>
           <button class="save">Save waybill</button><a href="#" class="again">New route ↑</a>
+          <p><a class="follow" href="#tracking">Track this parcel ↓</a></p>
           <p>Demo prices only. This doesn’t book a pickup.</p>
         </section>
         <div class="end"></div>
       </div>
+      <section id="tracking">
+        <div>
+          <div class="tag">Tracking simulator</div>
+          <h2>Follow the box.</h2>
+          <p class="route"></p>
+          <label
+            >Pickup window in IST<select id="window">
+              <option>9 am – noon</option>
+              <option>2 pm – 5 pm</option>
+            </select></label
+          >
+          <p class="arrival"></p>
+          <button class="scan">Simulate pickup</button>
+        </div>
+        <div class="scan-card">
+          <strong class="waybill"></strong>
+          <ol aria-live="polite"></ol>
+          <p class="event"></p>
+        </div>
+      </section>
       <section id="team">
         <h2>Before you ship.</h2>
         <p>

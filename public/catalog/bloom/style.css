@@ -240,3 +240,83 @@ small {
     padding: 0.8em 1.1em;
   }
 }
+main {
+  --shop-paper: #fff5e9;
+  --shop-back: radial-gradient(#fae7cd, #f3d9cc);
+  --shop-title: 480 clamp(25px, 2.65vw, 54px)/1.1 Bod, serif;
+  --shop-cta: #5c1536;
+  --shop-edge: 50% 50% 3px 3px;
+}
+.shop-shelf .shop-art img,
+.shop-page .shop-art img {
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+}
+.shop-collection {
+  background: #ffeddf;
+}
+.variety {
+  margin-top: 1.2em;
+  font-size: 1.2em;
+}
+.change,
+.bag a,
+.save-bag {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.bag-add,
+.bag .cta {
+  padding: 1em 1.4em;
+  margin: 8px;
+  border-radius: 50px;
+  background: #5c1536;
+  color: white;
+  font-weight: 600;
+}
+.preview .cta {
+  padding: 1em 0.7em;
+  background: transparent;
+  color: #5c1536;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.bag {
+  padding: 5vw 7vw 8vw;
+  background: #ffebdc;
+}
+.bouquets > div {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #5c153650;
+  padding: 1.2em 0;
+}
+.bouquets p {
+  flex: 1 1 260px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.bouquets button {
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid #5c153650;
+  border-radius: 30px;
+}
+.bag-total {
+  margin: 1.3em 0;
+  font-size: 1.3em;
+}
+.review {
+  margin-top: 1em;
+}
+.note svg {
+  width: 98px;
+}
+.note-art > * {
+  width: 98px;
+  height: 98px;
+  object-fit: contain;
+}

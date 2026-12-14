@@ -144,7 +144,31 @@
   presets.forEach(b => b.onclick = () => { time.value = b.dataset.time; renderPace(); });
   nameInput.oninput = () => { if (!pass.hidden) drawPass(); };
 
+  // Distribute seconds across five kilometres without changing the target total.
+  function splits() {
+    const target = Number(time.value) * 60;
+    const slope = Number($('#strategy').value);
+    const grid = $('.split-board');
+    grid.replaceChildren();
+    let elapsed = 0;
+    const clock = seconds => Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    for (let i=0;i<5;i++) {
+      const seconds = target/5 + slope * (2-i)*12;
+      elapsed += seconds;
+      const part=document.createElement('div');
+      part.style.setProperty('--distance', (i+1)*20+'%');
+      part.innerHTML = `<span>${i+1} km</span><b>${clock(seconds)} / km</b><span>${clock(elapsed)}</span>`;
+      grid.append(part);
+    }
+    const finish=19*60+Number(time.value);
+    $('.finish').textContent='Target finish · '+ Math.floor(finish/60)+':'+String(finish%60).padStart(2,'0')+' IST';
+    const actual=$('#actual');
+    const delta=Math.round(+actual.value*60-target);
+    $('.comparison').textContent=!actual.value?'':!actual.checkValidity()?'Enter 1–180 minutes.':delta===0?'Right on target.':clock(Math.abs(delta))+(delta>0?' behind target.':' ahead of target.');
+  }
+  $('#strategy').onchange=$('#actual').oninput=splits;
   function drawPass() {
+    splits();
     const g = groupFor(+time.value);
     const who = nameInput.value.trim() || 'Runner';
     const full = g.left === 0;
@@ -175,7 +199,7 @@
       `DTSTART:${ymd}T133000Z`, `DTEND:${ymd}T150000Z`, // 7:00 to 8:30 pm IST
       `SUMMARY:Night Shift Friday run (${g.name}${g.left === 0 ? ', waitlist' : ''})`,
       'LOCATION:Bandra Fort entrance\\, Mumbai',
-      'DESCRIPTION:Sample running event. Meet at 6:45 pm.',
+      'DESCRIPTION:Meet at 6:45 pm. '+time.value+' min. '+$('#strategy').selectedOptions[0].textContent+'.',
       'END:VEVENT', 'END:VCALENDAR',
     ].join('\r\n');
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));

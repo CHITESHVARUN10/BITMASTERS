@@ -8,14 +8,16 @@
     <link rel="stylesheet" href="../assets/base.css" />
     <link rel="stylesheet" href="style.css" />
     <script src="../assets/demo.js" defer></script>
-    <script src="app.js" defer></script>
+    <script src="../assets/collection.js" defer></script>
+    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="../assets/collection.css" />
   </head>
   <body>
     <main>
       <div class="mast">
         <header>
           <a class="back" href="/#catalog">← Catalog <small>Demo</small></a
-          ><b>Petal House</b><a href="#order">Send flowers ↘</a>
+          ><b>Petal House</b><a href="#collection">Shop stems ↘</a>
         </header>
         <div class="flower">
           <img src="peony.webp" width="1024" height="1024" alt="A ruffled coral peony in full bloom" />
@@ -24,12 +26,19 @@
         <div class="intro">
           <h1>Peonies,<br />in season.</h1>
           <p>Coral blooms, eucalyptus and a handwritten note, tied by hand in Mumbai.</p>
-          <a class="cta" href="#order">Compose a bouquet</a>
+          <a class="cta" href="#collection">Choose your flowers</a>
         </div>
       </div>
+      <div class="shop-collection" id="collection">
+        <h2>At the flower bar</h2>
+        <div class="shop-shelf"></div>
+      </div>
+      <dialog class="shop-product" aria-labelledby="product-title"></dialog>
       <section id="order">
         <div class="options">
           <h2>For someone<br />special.</h2>
+          <p class="variety"></p>
+          <a class="change" href="#collection">Change flower</a>
           <fieldset>
             <legend>Choose your stems</legend>
             <button>Five</button><button>Nine</button><button>Fifteen</button>
@@ -57,15 +66,25 @@
         </div>
         <div class="preview">
           <div class="note">
-            <img src="peony.webp" width="98" height="98" alt="" />
+            <div class="note-art"></div>
             <p></p>
             <span>Petal House</span>
           </div>
           <output aria-live="polite"></output>
-          <button class="cta">Save bouquet details ↓</button
+          <button class="bag-add">Add to bag</button><button class="cta">Save bouquet details ↓</button
           ><small>Sample order only. No payment or delivery.</small>
         </div>
       </section>
+      <div class="bag" hidden>
+        <h2>Your flower bag</h2>
+        <div class="bouquets"></div>
+        <p class="bag-total" aria-live="polite"></p>
+        <a href="#collection">Keep shopping</a><button class="cta checkout">Review order</button>
+        <div class="review" hidden>
+          <p>Sample order ready. No payment or delivery.</p>
+          <button class="save-bag">Download order summary ↓</button>
+        </div>
+      </div>
     </main>
   </body>
 </html>

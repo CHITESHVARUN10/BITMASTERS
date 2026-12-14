@@ -153,3 +153,52 @@ section p {
     padding-block: 14cqw;
   }
 }
+.sequencer {
+  border-block: 1px solid #aacbff66;
+  padding: 2em 0;
+  margin: 2.5em 0;
+}
+.sequencer h3 {
+  font-size: clamp(28px, 3.4vw, 64px);
+  letter-spacing: -0.05em;
+  margin-bottom: 0.4em;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1em;
+  margin-block: 1.5em;
+}
+.steps label {
+  padding: 1em;
+  background: #203265;
+  border-radius: 10px;
+  border-top: 5px solid #6a91ef;
+}
+.steps [aria-current='true'] {
+  background: #254cd2;
+  border-color: #92f6fc;
+}
+.sequencer button {
+  border: 1px solid #96dfff;
+  border-radius: 40px;
+  padding: 0.9em 1.4em;
+  margin: 1.5em 0.7em 0.5em 0;
+}
+.start-loop {
+  background: #96dfff;
+  color: #111e49;
+  font-weight: 650;
+}
+.audio-status {
+  margin-top: 0.75em;
+}
+@media (max-width: 660px) {
+  .steps {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65em;
+  }
+  .sequencer button {
+    margin-top: 0.7em;
+  }
+}

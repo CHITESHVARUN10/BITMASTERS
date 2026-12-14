@@ -150,10 +150,17 @@ async function toggle() {
     $('.state').textContent = 'Audio unavailable in this browser.'
   }
 }
-all('.play').forEach((b) => (b.onclick = toggle))
+all('.play').forEach(
+  (b) =>
+    (b.onclick = () => {
+      clearLoop()
+      toggle()
+    }),
+)
 all('.keys button').forEach(
   (b, i) =>
     (b.onclick = () => {
+      clearLoop()
       chord = i
       update()
     }),
@@ -161,6 +168,7 @@ all('.keys button').forEach(
 all('select,input').forEach((el) => (el.oninput = update))
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && playing) {
+    clearLoop()
     playing = false
     update()
   }
@@ -168,9 +176,132 @@ document.addEventListener('visibilitychange', () => {
 $('.preset').onclick = () =>
   saveDemo('Prism-patch', [
     'Prism Audio',
+    sequence.map((index) => all('.keys button')[index].textContent).join(' / ') +
+      ' · ' +
+      $('#tempo').value +
+      ' bpm',
     all('.keys button')[chord].textContent,
     $('select').selectedOptions[0].textContent,
     'Brightness ' + $('#tone').value + ' Hz',
     'Volume ' + $('#level').value + '%',
   ])
 update()
+
+// A four-bar progression shares the synth controls with single-chord mode.
+const sequence = [0, 1, 2, 3]
+let timer,
+  bar = -1
+const barLength = () => 240 / Number($('#tempo').value)
+sequence.forEach((id, i) => {
+  const label = document.createElement('label')
+  label.append('Bar ' + (i + 1))
+  const select = document.createElement('select')
+  all('.keys button').forEach((b, k) => select.add(new Option(b.textContent, k)))
+  select.value = id
+  select.onchange = () => {
+    sequence[i] = Number(select.value)
+    if (i === bar) {
+      chord = sequence[i]
+      update()
+    }
+  }
+  label.append(select)
+  $('.steps').append(label)
+})
+function clearLoop() {
+  clearTimeout(timer)
+  bar = -1
+  $('.start-loop').textContent = 'Play loop'
+  $('.start-loop').setAttribute('aria-pressed', false)
+  all('.steps label').forEach((label) => label.removeAttribute('aria-current'))
+}
+function advance() {
+  bar = (bar + 1) % sequence.length
+  chord = sequence[bar]
+  all('.steps label').forEach((label, i) => label.setAttribute('aria-current', i === bar))
+  update()
+  timer = setTimeout(advance, barLength() * 1000)
+}
+$('.start-loop').onclick = async () => {
+  if (bar !== -1) {
+    clearLoop()
+    playing = false
+    update()
+    return
+  }
+  if (!playing) await toggle()
+  if (!playing) {
+    $('.audio-status').textContent = 'Audio unavailable in this browser.'
+    return
+  }
+  $('.start-loop').textContent = 'Stop loop'
+  $('.start-loop').setAttribute('aria-pressed', true)
+  advance()
+}
+$('#tempo').oninput = () => {
+  $('#bpm').textContent = $('#tempo').value
+}
+
+// Render one cycle without starting playback. Write mono PCM so the file opens
+// in a regular player or a music editor.
+$('.render-loop').onclick = async function () {
+  this.disabled = true
+  const status = $('.audio-status')
+  status.textContent = 'Rendering four bars…'
+  try {
+    const rate = 44100,
+      duration = barLength(),
+      samples = Math.round(duration * 4 * rate)
+    const mix = new OfflineAudioContext(1, samples, rate)
+    const low = mix.createBiquadFilter(),
+      volume = mix.createGain()
+    low.frequency.value = Number($('#tone').value)
+    low.connect(volume).connect(mix.destination)
+    volume.gain.value = 0
+    volume.gain.setTargetAtTime(Number($('#level').value) / 1300, 0, 0.033)
+    volume.gain.setTargetAtTime(0, duration * 4 - 0.075, 0.012)
+    for (let i = 0; i < 4; i++) {
+      const osc = mix.createOscillator()
+      osc.type = $('.board select').value
+      sequence.forEach((id, k) => {
+        const hz = 440 * 2 ** ((chords[id][i] - 69) / 12)
+        if (!k) osc.frequency.value = hz
+        else osc.frequency.setTargetAtTime(hz, duration * k, 0.027)
+      })
+      osc.connect(low)
+      osc.start()
+    }
+    const data = (await mix.startRendering()).getChannelData(0)
+    const wav = new DataView(new ArrayBuffer(44 + samples * 2))
+    const text = (at, str) => [...str].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)))
+    text(0, 'RIFF')
+    text(8, 'WAVEfmt ')
+    text(36, 'data')
+    for (const [offset, v] of [
+      [4, 36 + samples * 2],
+      [16, 16],
+      [24, rate],
+      [28, rate * 2],
+      [40, samples * 2],
+    ])
+      wav.setUint32(offset, v, true)
+    for (const [offset, v] of [
+      [20, 1],
+      [22, 1],
+      [32, 2],
+      [34, 16],
+    ])
+      wav.setUint16(offset, v, true)
+    data.forEach((sample, i) => wav.setInt16(44 + i * 2, clamp(sample, -1, 1) * 32767, true))
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }))
+    a.download = 'Prism-loop.wav'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+    status.textContent = 'WAV ready · ' + (4 * duration).toFixed(1) + ' seconds'
+  } catch {
+    status.textContent = 'Audio export is unavailable. You can still save the patch.'
+  } finally {
+    this.disabled = false
+  }
+}

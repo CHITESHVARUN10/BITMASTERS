@@ -307,5 +307,27 @@
   /* ---- Boot ---------------------------------------------------------------------------------- */
   renderHours();
   renderShop(0);
+  // Carry the selected item into the shop's live order pad.
+  const drawings=[
+    '<ellipse cx="150" cy="220" rx="115" ry="25" fill="#fff6d8"/><path d="M54 120v72a96 30 0 0 0 192 0v-72" fill="#ea8f30"/><path d="M54 156v13a96 30 0 0 0 192 0v-13a96 30 0 0 1-192 0" fill="#fff1c5"/><ellipse cx="150" cy="120" rx="96" ry="32" fill="#fff5d0"/><ellipse cx="150" cy="120" rx="79" ry="24" fill="#f3a823"/><path d="M115 115q23-38 70 0q-37 30-70 0" fill="#ffce44"/><circle cx="150" cy="99" r="15" fill="#be392b"/><path d="M150 87q5-26 27-23" fill="none"/>',
+    '<g fill="none" stroke-width="9"><circle cx="77" cy="181" r="51"/><circle cx="226" cy="181" r="51"/><path d="M77 181l54-70h64l-51 70zm67 0-25-94m107 94-43-107h31" stroke="#be392b"/><path d="M100 85h40"/></g><circle cx="144" cy="181" r="10" fill="#fffef2"/>',
+    '<g fill="#23835b"><path d="M138 182Q79 157 78 58Q137 96 138 182M150 178Q119 91 155 24Q184 94 150 178M160 182Q177 78 229 68Q228 146 160 182"/><path d="M146 180Q65 177 51 116Q124 130 146 180M152 183Q179 138 233 130Q208 182 152 183" fill="#80a234"/></g><path d="M89 170h122l-19 84h-86z" fill="#c4472c"/><rect x="80" y="168" width="140" height="25" rx="5" fill="#f88955"/>'
+  ]
+  collection([
+    ['mango','Alphonso cake','Mango slices folded into a light vanilla sponge with fresh cream. The small cake serves four to six.','Pick a serving size, a message and a collection day.'],
+    ['cycle','Brake tune-up','A check of both levers, cable tension and brake alignment at Kaka Cycle Works.','Choose a bicycle and drop-off slot. Parts are quoted separately.'],
+    ['snake','Snake plant','Upright green leaves for a shelf or a shaded corner. A plain nursery pot is included.','Compare pots, check the light at home and choose collection or lane delivery.']
+  ].map(([slug,name,description,detail],i)=>({
+    slug,name,description,detail,i,target:'#counter',unit:['for 4–6','per cycle','with pot'][i],
+    price:SHOPS[i].groups[0].options[1][1],action:['Personalise cake','Plan repair','Choose a pot'][i],
+    art:`<svg viewBox="0 0 300 300" aria-hidden="true" style="background:${['#ffc346','#f4a688','#d7e6a7'][i]}"><g stroke="#103f36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${drawings[i]}</g></svg>`
+  })),({i})=>{
+    state[i].pick=SHOPS[i].groups.map(g=>g.pick)
+    state[i].pick[0]=1
+    if(i===2)state[i].pick[1]=0
+    state[i].placed=null
+    state[i].qty=1
+    renderShop(i)
+  })
   parallax();
 })();

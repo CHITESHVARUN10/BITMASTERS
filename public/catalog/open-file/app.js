@@ -113,25 +113,42 @@
   let page = 0, mounted = false;
 
   /* ---- Itinerary logic ------------------------------------------------------- */
+  // Retain the original route IDs so notes follow an outing when days move.
+  let order = [];
+  const additions = new Map();
+  function resetRoute() {
+    order = [];
+    additions.clear();
+  }
+  const starts = $('.first-day');
+  starts.onchange = update;
+  function dayLabel(i) {
+    const day = starts.valueAsDate;
+    if (!day) return 'Day ' + (i + 1);
+    day.setUTCDate(day.getUTCDate() + i);
+    return day.toLocaleDateString('en-IN', {weekday:'short', day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  }
   function buildPlan() {
     const d = DESTINATIONS[pick.dest];
     const n = pick.days;
     const days = [];
+    if (order.length !== n - 1) order = Array.from({length:n-1}, (_, i) => i);
     for (let i = 0; i < n - 1; i++) {
-      const b = d.beats[i];
+      const id = order[i];
+      const b = d.beats[id];
       const lines = [{ text: 'Morning: ' + b.am }];
       if (pick.pace === 'slow') lines.push({ text: 'The rest of the day is yours: a long lunch, a book, a nap.' });
       else {
         lines.push({ text: 'Afternoon: ' + b.pm });
         if (pick.pace === 'packed') lines.push({ text: 'Evening: ' + b.eve });
       }
-      days.push({ title: `Day ${i + 1}: ${b.t}`, lines });
+      days.push({ id, title: dayLabel(i) + " · " + b.t, lines });
     }
-    days.push({ title: `Day ${n}: Departure`, lines: [{ text: 'Slow breakfast, then ' + d.depart.charAt(0).toLowerCase() + d.depart.slice(1) }], depart: true });
+    days.push({ title: dayLabel(n-1) + " · Departure", lines: [{ text: 'Slow breakfast, then ' + d.depart.charAt(0).toLowerCase() + d.depart.slice(1) }], depart: true });
     // Slot each chosen extra into its preferred day (never the departure day).
     pick.extras.forEach(key => {
       const e = EXTRAS[key], idx = Math.min(e.day, n - 1) - 1;
-      days[idx].lines.push({ text: 'Added: ' + e.label + '.', extra: true });
+      days[order.indexOf(idx)].lines.push({ text: 'Added: ' + e.label + '.', extra: true });
     });
     // Rough, rounded cost per person (indicative only).
     let total = d.base * STAY[pick.stay].mult * n + MOVE[pick.move].perDay * n / pick.people;
@@ -195,6 +212,13 @@
   }
   function choose(g, value) {
     if (g.type === 'multi') { pick.extras.has(value) ? pick.extras.delete(value) : pick.extras.add(value); return; }
+    if (['dest','days'].includes(g.key) && String(value) !== String(pick[g.key])) {
+      if (g.key === 'dest') resetRoute();
+      else {
+        order = order.filter(id=>id<Number(value)-1);
+        while(order.length<Number(value)-1)order.push(order.length);
+      }
+    }
     pick[g.key] = typeof pick[g.key] === 'number' ? Number(value) : value;
   }
   function showSeason() {
@@ -221,7 +245,9 @@
     const cost = $('.cost');
     cost.replaceChildren('About ', Object.assign(document.createElement('b'), { textContent: rupees(perPerson) }), ' per person, flights not included.' + (notes.length ? ' ' + notes.join(' ') : ''));
     const ol = $('.days');
-    ol.replaceChildren(...days.map(day => {
+    $('.edit-tip').textContent=order.length>2?'Move the days between arrival and departure, or add a stop. Your edits are included in the download.':'Add a stop to your itinerary. Choose five or seven days to rearrange outings.';
+    $('.group-cost').textContent='Group estimate · '+rupees(perPerson*pick.people);
+    ol.replaceChildren(...days.map((day,index) => {
       const li = document.createElement('li');
       if (day.depart) li.className = 'depart';
       const strong = document.createElement('strong');
@@ -232,6 +258,31 @@
         if (l.extra) s.className = 'extra';
         return s;
       }));
+      if (!day.depart) {
+        const controls=document.createElement('div');
+        controls.className='change-day';
+        for (const dir of [-1,1]) {
+          const button=document.createElement('button');
+          button.textContent=dir<0?'↑ Earlier':'↓ Later';
+          const to=index+dir;
+          button.disabled=index===0||to<1||to>=order.length;
+          button.setAttribute('aria-label',day.title+(dir<0?', move earlier':', move later'));
+          button.onclick=()=>{
+            [order[index],order[to]]=[order[to],order[index]];
+            update();
+            $('.days').children[to].querySelector('input').focus();
+          };
+          controls.append(button);
+        }
+        const note=document.createElement('input');
+        note.setAttribute('aria-label','Extra stop for '+day.title);
+        note.placeholder='Add a stop or reminder';
+        note.maxLength=160;
+        note.value=additions.get(day.id)||'';
+        note.oninput=()=>{additions.set(day.id,note.value);$('.status').textContent='';$('.manual')?.remove();};
+        if (index>0 && order.length>2) li.append(controls);
+        li.append(note);
+      }
       return li;
     }));
   }
@@ -244,8 +295,9 @@
       `Paper Trail, draft itinerary (demo)`,
       `${d.name}, ${pick.days} days, ${pick.people} traveller${pick.people > 1 ? 's' : ''}`,
       `Pace: ${PACE[pick.pace]}. Stay: ${STAY[pick.stay].label}. Getting around: ${MOVE[pick.move].label}. Food: ${pick.food}.`,
-      ...days.map(day => day.title + '\n' + day.lines.map(l => '  - ' + l.text).join('\n')),
+      ...days.map(day => day.title + '\n' + day.lines.map(l => '  - ' + l.text).join('\n') + (additions.get(day.id)?.trim() ? '\n  - '+additions.get(day.id).trim() : '')),
       `Indicative cost: about ${rupees(perPerson)} per person, flights not included.` + (notes.length ? '\n' + notes.join('\n') : ''),
+      "Group estimate: "+rupees(perPerson*pick.people),
       wishes ? 'Notes for the planner: ' + wishes : 'Notes for the planner: none yet',
       'Sample draft only. Nothing has been booked or quoted.',
     ].join('\n\n');
@@ -273,7 +325,7 @@
   };
   $('.clear').onclick = () => {
     Object.assign(pick, { dest: null, days: 5, people: 2, pace: 'balanced', stay: 'homestay', move: 'driver', food: 'Eats everything' });
-    pick.extras.clear();
+    resetRoute(); starts.value=''; pick.extras.clear();
     $('.wishes textarea').value = '';
     render(0); update();
     go($('#folder'));

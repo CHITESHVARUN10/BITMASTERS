@@ -118,8 +118,53 @@
     return { t, m2, share, low, high, weeks, ground, upper: m2 - ground };
   }
 
+  const functions = [
+    ['Dining','Counter','Kitchen','Pantry'],
+    ['Reception','Waiting','Consulting','Office'],
+    ['Display','Checkout','Fitting','Stock'],
+    ['Workspace','Lobby','Living','Storage']
+  ];
+  const rooms = $('#rooms');
+  let pinned;
+  function layout(b) {
+    return [b.ground,b.upper].map((size,i)=>{
+      const main = Math.round(size * Number(rooms.value)/100);
+      return [[functions[type][2*i],main],[functions[type][2*i+1],size-main]];
+    });
+  }
+  function drawRooms(b) {
+    $('.ratio').textContent=rooms.value+'%';
+    $('.drawings').innerHTML=layout(b).map((pair,i)=>`
+      <div class="drawing"><strong>${i?'Upper':'Ground'} floor · ${b.t.name}</strong>
+        <div class="footprint" style="grid-template-columns:${rooms.value}fr ${100-rooms.value}fr">
+          ${pair.map(([room,area])=>`<div><b>${room}</b>${area} m²</div>`).join('')}
+        </div></div>`).join('');
+    if(!pinned)return;
+    const delta=b.ground-pinned.b.ground;
+    const duration=b.weeks-pinned.b.weeks;
+    const main=Number(rooms.value)-Number(pinned.ratio);
+    const change=n=>n>0?'+'+n:String(n);
+    $('.difference').textContent=`Pinned · ${pinned.b.t.name}, ${pinned.b.m2} m², ${pinned.ratio}% main rooms. Current change · ${change(main)} percentage points for main rooms, ${change(delta)} m² downstairs, ${change(duration)} weeks. Previous budget ${inr(pinned.b.low)} to ${inr(pinned.b.high)}.`;
+  }
+  $('.pin-plan').onclick=()=>{
+    pinned={b:brief(),type,ratio:rooms.value,priorities:[...priorities]};
+    $('.restore').disabled=false;
+    $('.pin-plan').textContent='Replace draft';
+    drawRooms(pinned.b);
+  };
+  $('.restore').onclick=()=>{
+    type=pinned.type;
+    area.value=pinned.b.m2;
+    split.value=pinned.b.share;
+    rooms.value=pinned.ratio;
+    priorities.clear();
+    pinned.priorities.forEach(p=>priorities.add(p));
+    reopen();
+  };
+  rooms.oninput=()=>reopen();
   function update() {
     const b = brief();
+    drawRooms(b);
     $('.sampleName').textContent = company();
     $('.mockAction').textContent = `${b.t.name}, ${b.m2} m²`;
     select(typeButtons, type);
@@ -181,6 +226,7 @@
       `Project: ${company()}`,
       `Type: ${b.t.name}, ${b.m2} m² (${Math.round(b.m2 * 10.764)} sq ft)`,
       `Floors: ground ${b.ground} m² public, upper ${b.upper} m² private`,
+      ...layout(b).map(pair=>pair.map(([room,size])=>room+' '+size+' m²').join(', ')),
       `Priorities: ${priorities.size ? [...priorities].join(', ') : 'none chosen yet'}`,
       `Indicative budget: ${inr(b.low)} to ${inr(b.high)}; ${b.weeks} to ${b.weeks + 4} weeks`,
       '',

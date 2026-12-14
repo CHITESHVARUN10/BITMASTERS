@@ -64,7 +64,7 @@
     <div>
       <h2 id="try-title">Brief a space.</h2>
       <p>Tell us what the building is for, how big it is and how much of it should be open to the public. The card on the right works out floor areas, a rough budget and a timeline as you go.</p>
-      <small>A sample of the briefs we ask every client to write.</small>
+      <a href="#plan" class="plan-jump">Explore the room layout ↓</a>
     </div>
     <div class="review">
       <div class="sample">
@@ -111,7 +111,19 @@
     </div>
   </section>
 
-  <section id="studio" aria-labelledby="studio-title">
+  <section class="sketch" id="plan">
+  <div><h2>Inside the brief.</h2>
+    <p>Adjust how much of each floor goes to the main room. Pin a draft, change the brief and compare the two layouts.</p>
+    <label>Main room on each floor <output class="ratio"></output>
+      <input id="rooms" type="range" min="40" max="80" step="5" value="65"></label>
+    <div class="compare-controls"><button type="button" class="pin-plan">Pin this draft</button>
+      <button type="button" class="restore" disabled>Restore draft</button></div>
+    <p class="difference" role="status"></p>
+    <a href="#try">Edit the brief ↑</a>
+  </div>
+  <div><div class="drawings"></div><small>Concept diagram · Excludes walls and circulation</small></div>
+</section>
+<section id="studio" aria-labelledby="studio-title">
     <h2 id="studio-title">Upstairs at Form &amp; Field</h2>
     <div class="team">
       <p>Zoya Pathan, Ishaan Bhatt and Nandini Rao trained at architecture schools in Pune and Ahmedabad and have worked on small commercial interiors for over a decade. The person who answers your questions also draws the details and visits the site.</p>
