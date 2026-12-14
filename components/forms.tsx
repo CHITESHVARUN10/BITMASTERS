@@ -348,6 +348,10 @@ export function Editor({
     ),
     bill: (
       <>
+        <p className="wide">
+          BitMasters will digitally sign and save this PDF. Check the details before issuing it. Sharing
+          with the client is a separate step.
+        </p>
         {field('type', 'Document', ['Invoice', 'Quotation', 'Receipt'])}
         {field('title', 'Title', 'text', true)}
         {field('deadline', 'Due or valid until', 'date')}
@@ -484,7 +488,7 @@ export function Editor({
         {fields[mode]}
         <div className="wide">
           <button className="pill">
-            {mode === 'mail' ? 'Send email' : mode === 'bill' ? 'Generate PDF' : 'Save changes'}
+            {mode === 'mail' ? 'Send email' : mode === 'bill' ? 'Sign and save PDF' : 'Save changes'}
           </button>
         </div>
       </form>

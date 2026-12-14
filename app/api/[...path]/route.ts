@@ -418,6 +418,7 @@ async function handle(req: NextRequest) {
       total = cents(subtotal + v.tax - v.discount),
       balance = cents(total - v.paid - v.tds)
     if (balance < 0 || total < 0) return fail('Check the discount, payments and TDS amounts.')
+    if (!process.env.PDF_SIGNING_IDENTITY) throw new SigningUnavailable()
     const counter = await d
       .collection('counts')
       .findOneAndUpdate(

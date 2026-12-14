@@ -1,5 +1,4 @@
 import { createIdentity } from '../scripts/signing-key.mjs'
-const identity = await createIdentity('BitMasters test')
 import { MongoMemoryServer } from 'mongodb-memory-server-core'
 import { MongoClient } from 'mongodb'
 import { spawn } from 'node:child_process'
@@ -7,6 +6,7 @@ import { ContentInfo, SignedData } from 'pkijs'
 import { randomBytes, createHash, verify as checkSignature, X509Certificate } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { setTimeout as wait } from 'node:timers/promises'
+const identity = await createIdentity('BitMasters test')
 const mongo = await MongoMemoryServer.create({ binary: { version: '8.0.12' } })
 const uri = mongo.getUri('test')
 const client = await new MongoClient(uri).connect()
@@ -382,7 +382,7 @@ try {
   assert.equal(JSON.stringify(await customer('state')).includes('Confidential'), false)
   assert.equal((await other('state')).records.length, 1)
   console.log('PASS portal separation, private notes, protected uploads, messages and approvals')
-  const bill = await founder('bill', {
+  const billInput = {
     type: 'Invoice',
     project,
     title: 'Design',
@@ -394,7 +394,8 @@ try {
     paid: 12000,
     tds: 1500,
     body: 'Thank you',
-  })
+  }
+  const bill = await founder('bill', billInput)
   await customer('pdf/' + bill.id, null, 403)
   const hashFile = (bytes) => createHash('sha256').update(bytes).digest('hex')
   const archived = await client.db().collection('records').findOne({ kind: 'bill' })
@@ -440,6 +441,23 @@ try {
   assert.equal(paid.payments.length, 1)
   assert.deepEqual(await founder('pdf/' + bill.id), pdf)
   assert.deepEqual(await customer('pdf/' + bill.id), pdf)
+  for (const type of ['Quotation', 'Receipt']) {
+    const issued = await founder('bill', { ...billInput, type })
+    const copy = await founder('pdf/' + issued.id)
+    const verified = await founder('verify-pdf/' + issued.id, { sha256: hashFile(copy) })
+    assert.equal(verified.valid, true)
+    assert.equal(verified.fingerprint, archived.signature.fingerprint)
+    assert.equal((await founder(verifyPath, { sha256: hashFile(copy) })).valid, false)
+  }
+  const legacy = { ...archived, number: 'BM-LEGACY', shared: true }
+  delete legacy._id
+  delete legacy.issuedPdf
+  delete legacy.signature
+  const { insertedId } = await client.db().collection('records').insertOne(legacy)
+  await founder('verify-pdf/' + insertedId, proof, 409)
+  const firstCopies = await Promise.all([founder('pdf/' + insertedId), customer('pdf/' + insertedId)])
+  assert.deepEqual(firstCopies[0], firstCopies[1])
+  console.log('PASS quotations, receipts, stable originals and legacy issuance')
   const galleryUpload = new FormData()
   galleryUpload.append('file', upload.get('file'))
   const picture = (await founder('upload', galleryUpload)).path
