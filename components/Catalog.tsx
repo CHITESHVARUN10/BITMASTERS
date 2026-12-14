@@ -159,7 +159,13 @@ export default function Catalog({ theme, discuss }: { theme: string; discuss: (n
             >
               <span>{number(i + 1)}</span>
               {layout !== 'gallery' && (
-                <img src={`/catalog/previews/${id}.webp`} loading="lazy" alt="" />
+                <img
+                  src={`/catalog/previews/${id}-320.webp`}
+                  width="320"
+                  height="208"
+                  loading="lazy"
+                  alt=""
+                />
               )}
               <strong>{title}</strong>
               {layout === 'index' && <ArrowRight size={20} aria-hidden />}
@@ -195,6 +201,9 @@ export default function Catalog({ theme, discuss }: { theme: string; discuss: (n
             let offset = i - selected
             if (Math.abs(offset) > count / 2) offset -= Math.sign(offset) * count
             const active = i === selected
+            const preview = `/catalog/previews/${id}`
+            // Only the front and two neighbouring prints on each side are visible.
+            const offstage = layout === 'gallery' && Math.abs(offset) > 2
             return (
               <div
                 key={id}
@@ -210,9 +219,19 @@ export default function Catalog({ theme, discuss }: { theme: string; discuss: (n
                   aria-label={`Open ${title} demo in a new tab`}
                 >
                   <img
-                    width="800"
-                    height="520"
-                    src={`/catalog/previews/${id}.webp`}
+                    width="2400"
+                    height="1560"
+                    src={`${preview}.webp`}
+                    srcSet={`${preview}-320.webp 320w, ${preview}-960.webp 960w, ${preview}-1600.webp 1600w, ${preview}.webp 2400w`}
+                    sizes={
+                      offstage
+                        ? '1px'
+                        : layout === 'gallery'
+                          ? active
+                            ? '(max-width: 880px) 85vw, 54vw'
+                            : '30vw'
+                          : '(max-width: 880px) 100vw, 70vw'
+                    }
                     loading="lazy"
                     decoding="async"
                     alt=""

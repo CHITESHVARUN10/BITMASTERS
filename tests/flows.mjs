@@ -195,9 +195,12 @@ try {
     const html = await response.text()
     assert.match(html, /href="\/#catalog"/)
     assert.match(html, /content="noindex"/)
-    const cover = await fetch(base + '/catalog/previews/' + slug + '.webp')
-    assert.equal(cover.headers.get('content-type'), 'image/webp', slug)
-    await cover.arrayBuffer()
+    for (const suffix of ['-320', '-960', '-1600', '']) {
+      const cover = await fetch(base + '/catalog/previews/' + slug + suffix + '.webp')
+      assert.equal(cover.status, 200, slug + suffix)
+      assert.equal(cover.headers.get('content-type'), 'image/webp', slug + suffix)
+      await cover.arrayBuffer()
+    }
     for (const [, asset] of html.matchAll(/(?:href|src)="([^"]+\.(?:js|css|svg|webp))"/g)) {
       const file = await fetch(new URL(asset, response.url))
       assert.equal(file.status, 200, slug + ' / ' + asset)
@@ -246,6 +249,7 @@ try {
     assert.match(section, /aria-label="Next demo"/)
     for (const slug of catalog) {
       assert.ok(section.includes('href="/catalog/' + slug + '/index.html"'), theme + ' / ' + slug)
+      assert.ok(section.includes('/catalog/previews/' + slug + '.webp 2400w'), theme + ' / ' + slug)
     }
     assert.match(preview, /Project details/)
     assert.match(preview, /In-house/)

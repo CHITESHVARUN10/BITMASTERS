@@ -71,6 +71,9 @@
   grid-area: picker;
   position: relative;
 }
+.demo-picker img {
+  height: auto;
+}
 .demo-stage {
   grid-area: stage;
   isolation: isolate;
