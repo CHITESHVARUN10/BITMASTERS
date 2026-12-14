@@ -83,15 +83,10 @@ function surface(shape: number, u: number, v: number, index: number, harbour: bo
   }
 }
 
-export const particles: Scene = (root, site, motion) => {
-  const canvas = root.querySelector('canvas')!
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return { render() {} }
-  const harbour = site.theme === 'Monsoon'
+export function surfaces(rows: number, harbour: boolean) {
   const rand = random(817)
-  const rows = harbour ? (innerWidth < 700 ? 32 : 54) : innerWidth < 700 ? 48 : 86,
-    cols = rows * 3
-  const count = cols * rows
+  const cols = rows * 3,
+    count = cols * rows
   const shapes: Float32Array[] = []
   function pointsFor(shape: number) {
     if (shapes[shape]) return shapes[shape]
@@ -113,11 +108,17 @@ export const particles: Scene = (root, site, motion) => {
     shapes[shape] = points
     return points
   }
-  // Flux uses one seeded stream in chapter order. Monsoon can defer each surface until needed.
-  if (!harbour) for (let i = 0; i <= 6; i++) pointsFor(i)
-  const palette = harbour
-    ? ['#21b5bf', '#66e4d6', '#c1fff1', '#ff9960', site.accent, '#fffbe7']
-    : ['#3958ca', '#387bd5', '#20bdce', '#68decd', site.accent, '#ecffe7']
+  return pointsFor
+}
+export const particles: Scene = (root, site, motion) => {
+  const canvas = root.querySelector('canvas')!
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return { render() {} }
+  const rows = innerWidth < 700 ? 48 : 86
+  const count = rows * rows * 3
+  const pointsFor = surfaces(rows, false)
+  for (let shape = 0; shape <= 6; shape++) pointsFor(shape)
+  const palette = ['#3958ca', '#387bd5', '#20bdce', '#68decd', site.accent, '#ecffe7']
   let x = 0,
     y = 0,
     goalX = 0,
@@ -126,24 +127,22 @@ export const particles: Scene = (root, site, motion) => {
     position = 0,
     t = 0
   const paint = () => {
-    if (harbour && !position) return
     const w = canvas.width,
       h = canvas.height
     const chapter = Math.floor(position)
     const from = pointsFor(chapter),
       to = t ? pointsFor(Math.min(6, chapter + 1)) : from
     const blend = Math.sin(t * PI)
-    const phoneTurn = harbour ? 0.18 * Math.max(0, 1 - abs(position - 2)) : 0
-    const axis = phoneTurn + 0.35 + 0.26 * sin(position * 2.5) + x + blend * 0.82
+    const axis = 0.35 + 0.26 * sin(position * 2.5) + x + blend * 0.82
     const tilt = 0.16 + y + 0.38 * Math.cos(position * 2)
     const ca = cos(axis),
       sa = sin(axis),
       ct = cos(tilt),
       st = sin(tilt)
-    const radius = Math.min(w, h) * (harbour ? 0.4 - 0.11 * blend : 0.49 - 0.088 * Math.min(1, position))
+    const radius = Math.min(w, h) * (0.49 - 0.088 * Math.min(1, position))
     ctx.clearRect(0, 0, w, h)
-    ctx.globalCompositeOperation = harbour ? 'source-over' : 'lighter'
-    const dot = Math.max(1.1, (radius / rows) * (harbour ? 0.54 : 0.38))
+    ctx.globalCompositeOperation = 'lighter'
+    const dot = Math.max(1.1, (radius / rows) * 0.38)
     for (let i = 0; i < count; i++) {
       const k = i * 3
       const scatter = blend * 0.23
@@ -165,12 +164,6 @@ export const particles: Scene = (root, site, motion) => {
       const dx = w / 2 + radius * scale * a
       const dy = h / 2 + radius * scale * vertical
       ctx.fillRect(dx, dy, size, size)
-      // A few longer cross-shaped highlights pick up the light of the harbour.
-      if (harbour && i % 173 === 0 && depth > 0) {
-        ctx.fillStyle = palette[5]
-        ctx.fillRect(dx - size, dy, size * 3, size * 0.4)
-        ctx.fillRect(dx, dy - size * 1.6, size * 0.4, size * 4)
-      }
     }
   }
   function move() {
@@ -181,7 +174,7 @@ export const particles: Scene = (root, site, motion) => {
     if (abs(goalX - x) + abs(goalY - y) > 0.002) frame = requestAnimationFrame(move)
   }
   function pointer(event: PointerEvent) {
-    if (event.pointerType !== 'mouse' || (harbour && !position)) return
+    if (event.pointerType !== 'mouse') return
     const box = canvas.getBoundingClientRect()
     if (box.bottom < 0 || box.top > innerHeight) return
     goalX = (event.clientX / innerWidth - 0.5) * 0.52
@@ -191,21 +184,11 @@ export const particles: Scene = (root, site, motion) => {
   if (motion && site.cursor) window.addEventListener('pointermove', pointer)
   return {
     render(p) {
-      const chapter = Math.max(harbour ? 1 : 0, Math.floor(p))
+      const chapter = Math.floor(p)
       const phase = Math.min(1, Math.max(0, (p - chapter - 0.18) / 0.64))
       t = phase * phase * (3 - 2 * phase)
-      if (harbour) {
-        // Let the cover breathe. Each new service moves the same cloud across the water.
-        const reveal = Math.min(1, Math.max(0, (p - 0.28) / 0.6))
-        root.style.setProperty('--light', String(reveal))
-        root.style.setProperty('--bank', String((chapter % 2 ? -1 : 1) * cos(PI * t)))
-        root.style.setProperty('--rise', String(sin(PI * t)))
-        position = reveal ? Math.max(1, p) : 0
-        if (!reveal) return
-      } else {
-        position = p
-        root.style.setProperty('--intro', String(Math.max(0, 1 - p * 1.4)))
-      }
+      position = p
+      root.style.setProperty('--intro', String(Math.max(0, 1 - p * 1.4)))
       const size = Math.min(1500, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)))
       if (canvas.width !== size) canvas.width = canvas.height = size
       paint()

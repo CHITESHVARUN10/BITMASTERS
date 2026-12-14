@@ -291,40 +291,21 @@
   background: radial-gradient(ellipse at 50% 105%, #fff8e9 69%, transparent 71%) 0 0/8% 100%;
 }
 /* The service cards trade sides. Keep the light field on the open side of the harbour. */
-.harbour-lights {
-  --crossing: 24vw;
-  --arc: 7svh;
+.harbour-lights,
+.harbour-lights canvas {
   position: absolute;
-  z-index: 1;
-  width: min(46vw, 78svh);
-  aspect-ratio: 1;
-  left: 50%;
-  top: 43%;
-  opacity: var(--light, 0);
-  transform: translate(
-      calc(-50% + var(--bank, 0) * var(--crossing)),
-      calc(-50% + var(--rise, 0) * var(--arc) + (1 - var(--light, 0)) * 23svh)
-    )
-    scale(calc(0.45 + var(--light, 0) * 0.55));
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
 }
-.harbour-lights::before {
-  content: '';
-  position: absolute;
-  inset: -12%;
-  background: radial-gradient(closest-side, #031e36ec 0%, #06223ed9 43%, #03314995 66%, transparent);
-  opacity: calc(1 - var(--night) * 0.66);
+.harbour-lights {
+  z-index: 1;
+  opacity: var(--light, 0);
+  background: linear-gradient(180deg, #031f3930, #02244744 48%, #01264112 75%, transparent);
 }
 .harbour-lights canvas {
   display: block;
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-@media (max-width: 1050px) {
-  .harbour-lights {
-    --crossing: 26vw;
-    width: min(43vw, 70svh);
-  }
 }
 @media (max-width: 840px) {
   .Monsoon #services .story-page {
@@ -334,12 +315,6 @@
   }
   .Monsoon #services article:nth-child(odd) {
     justify-content: center;
-  }
-  .harbour-lights {
-    --crossing: 6vw;
-    --arc: 44svh;
-    width: min(76vw, 36svh);
-    top: 19%;
   }
 }
 @media (max-height: 550px) and (min-width: 600px) {
@@ -361,11 +336,5 @@
   }
   .Monsoon .story-sequence {
     margin: 0 0 5px;
-  }
-  .harbour-lights {
-    --crossing: 29vw;
-    --arc: 7svh;
-    width: min(37vw, 72svh);
-    top: 43%;
   }
 }

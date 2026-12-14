@@ -1,11 +1,11 @@
 import Showcase, { type Scene } from './Showcase'
-import { particles } from './particleField'
+import { harbourLights } from './harbourLights'
 import { type EditionProps, random } from './shared'
 import '@fontsource-variable/bodoni-moda/standard.css'
 import './monsoon.css'
 
 const sail: Scene = (root, site, motion) => {
-  const lights = particles(root, site, motion)
+  const lights = harbourLights(root, site, motion)
   return {
     render(position) {
       const t = motion ? position / 6 : 0
